@@ -14,7 +14,14 @@ from experiment.config import DEFAULT_CONTEXT_FILE, SPECS, STRATEGIES
 from experiment.context_builder import materialize_compact_contexts
 from experiment.extract import extract_typescript_code
 from experiment.prompt_builder import build_base_task, materialize_prompts, render_prompt
-from experiment.providers import GeminiProvider, GenerationResult, GroqProvider
+from experiment.providers import (
+    DailyQuotaExhaustedError,
+    GeminiProvider,
+    GenerationResult,
+    GroqProvider,
+    _with_retries,
+    parse_retry_after_seconds,
+)
 
 
 class TestPromptStandardization(unittest.TestCase):
@@ -291,6 +298,163 @@ class TestEndToEndMockedPipeline(unittest.TestCase):
             self.assertEqual(res.api_model_resolved, "gemini-3.6-flash")
             _, kwargs = mock_client.models.generate_content.call_args
             self.assertEqual(kwargs["config"].temperature, 0.0)
+
+
+class TestRateLimitingAndPacing(unittest.TestCase):
+    def test_parse_retry_after_from_groq_gemini_and_headers(self) -> None:
+        self.assertAlmostEqual(
+            parse_retry_after_seconds(RuntimeError("Rate limit reached. Please try again in 47.2s.")),
+            47.2,
+        )
+        self.assertAlmostEqual(
+            parse_retry_after_seconds(RuntimeError("Please try again in 2m15.5s")),
+            135.5,
+        )
+        self.assertAlmostEqual(
+            parse_retry_after_seconds(RuntimeError("Please try again in 850ms")),
+            0.85,
+        )
+        self.assertAlmostEqual(
+            parse_retry_after_seconds(RuntimeError("RESOURCE_EXHAUSTED: Please retry in 32.4s.")),
+            32.4,
+        )
+        header_exc = RuntimeError("429 Too Many Requests")
+        header_exc.response = SimpleNamespace(headers={"Retry-After": "60"})
+        self.assertAlmostEqual(parse_retry_after_seconds(header_exc), 60.0)
+        self.assertIsNone(parse_retry_after_seconds(RuntimeError("Unknown syntax error")))
+
+    def test_with_retries_uses_retry_after_and_flags_daily_quota(self) -> None:
+        sleeps = []
+        calls = {"n": 0}
+
+        def flaky() -> str:
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise RuntimeError("429 Rate limit reached. Please try again in 12.5s.")
+            return "ok"
+
+        with patch("experiment.providers.time.sleep", side_effect=sleeps.append):
+            out = _with_retries(flaky, max_retries=3, max_retry_wait=120.0, retry_margin=2.0)
+        self.assertEqual(out, "ok")
+        self.assertEqual(sleeps, [14.5])
+
+        # Daily quota (TPD) or excessive wait raises DailyQuotaExhaustedError immediately without sleeping
+        sleeps.clear()
+        with patch("experiment.providers.time.sleep", side_effect=sleeps.append):
+            with self.assertRaises(DailyQuotaExhaustedError):
+                _with_retries(
+                    lambda: (_ for _ in ()).throw(
+                        RuntimeError("429 Limit reached for tokens per day (TPD). Please try again in 2h10m.")
+                    ),
+                    max_retries=5,
+                    max_retry_wait=300.0,
+                )
+        self.assertEqual(sleeps, [])
+
+    def test_rate_limiter_per_model_and_per_provider(self) -> None:
+        now = {"t": 100.0}
+        sleeps = []
+
+        def fake_clock() -> float:
+            return now["t"]
+
+        def fake_sleep(sec: float) -> None:
+            sleeps.append(round(sec, 2))
+            now["t"] += sec
+
+        limiter = runner_main.RateLimiter(
+            {"groq": 70.0, "gemini": 15.0},
+            scope="model",
+            clock_fn=fake_clock,
+            sleep_fn=fake_sleep,
+        )
+        # First call per model does not sleep
+        self.assertEqual(limiter.wait_if_needed("groq", "gpt-oss-20b"), 0.0)
+        limiter.mark_done("groq", "gpt-oss-20b")
+        # Different Groq model in 'model' scope does not sleep
+        self.assertEqual(limiter.wait_if_needed("groq", "gpt-oss-120b"), 0.0)
+        limiter.mark_done("groq", "gpt-oss-120b")
+        # 20s later, same model sleeps remaining 50s
+        now["t"] += 20.0
+        waited = limiter.wait_if_needed("groq", "gpt-oss-20b")
+        self.assertAlmostEqual(waited, 50.0)
+        self.assertEqual(sleeps, [50.0])
+
+        # Provider scope blocks across models of the same provider
+        sleeps.clear()
+        prov_limiter = runner_main.RateLimiter(
+            {"groq": 70.0},
+            scope="provider",
+            clock_fn=fake_clock,
+            sleep_fn=fake_sleep,
+        )
+        prov_limiter.mark_done("groq", "gpt-oss-20b")
+        now["t"] += 10.0
+        waited2 = prov_limiter.wait_if_needed("groq", "gpt-oss-120b")
+        self.assertAlmostEqual(waited2, 60.0)
+
+    def test_interleaved_job_schedule_rotates_models(self) -> None:
+        models = [runner_main.MODEL_BY_SLUG["gemini-3.6-flash"], runner_main.MODEL_BY_SLUG["gpt-oss-20b"]]
+        jobs = runner_main.build_job_schedule(
+            ["zero-shot"],
+            models,
+            runs=1,
+            specs=["auth", "bankaccounts"],
+            interleave_models=True,
+        )
+        slugs = [m.slug for _, m, _, _ in jobs]
+        self.assertEqual(slugs, ["gemini-3.6-flash", "gpt-oss-20b", "gemini-3.6-flash", "gpt-oss-20b"])
+
+    def test_rate_safe_defers_quota_exhausted_model_and_continues_others(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            pdir = Path(tmp) / "prompts"
+            cdir = Path(tmp) / "contexts"
+            odir = Path(tmp) / "results"
+            materialize_prompts(pdir)
+            materialize_compact_contexts(DEFAULT_CONTEXT_FILE, cdir)
+
+            fake_groq = MagicMock()
+            fake_groq.generate.side_effect = DailyQuotaExhaustedError("TPD exhausted", retry_after_seconds=3600.0)
+
+            fake_gemini = MagicMock()
+            fake_gemini.generate.side_effect = lambda **kw: TestEndToEndMockedPipeline()._fake_result(
+                "gemini",
+                kw["api_model"],
+                "describe('Suite', () => { it('ok', () => { cy.visit('/'); }); });",
+            )
+
+            with patch.object(runner_main, "GroqProvider", return_value=fake_groq), patch.object(
+                runner_main, "GeminiProvider", return_value=fake_gemini
+            ), patch("main.time.sleep"):
+                rc = runner_main.main(
+                    [
+                        "--rate-safe",
+                        "--strategies",
+                        "zero-shot",
+                        "--models",
+                        "gpt-oss-20b",
+                        "gemini-3.6-flash",
+                        "--specs",
+                        "auth",
+                        "bankaccounts",
+                        "--runs",
+                        "1",
+                        "--prompts-dir",
+                        str(pdir),
+                        "--contexts-dir",
+                        str(cdir),
+                        "--output-dir",
+                        str(odir),
+                    ]
+                )
+                # Exit code 2 signals deferred/incomplete jobs; Gemini completed both specs, Groq stopped after first quota error
+                self.assertEqual(rc, 2)
+                self.assertEqual(fake_groq.generate.call_count, 1)
+                self.assertEqual(fake_gemini.generate.call_count, 2)
+
+                groq_meta = json.loads((odir / "zero-shot" / "gpt-oss-20b" / "run_1" / "auth.meta.json").read_text(encoding="utf-8"))
+                self.assertEqual(groq_meta["status"], "quota_exhausted")
+                self.assertFalse(runner_main.is_already_completed(odir / "zero-shot" / "gpt-oss-20b" / "run_1" / "auth.meta.json"))
 
 
 if __name__ == "__main__":

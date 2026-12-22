@@ -3,12 +3,27 @@
 from __future__ import annotations
 
 import os
+import re
 import time
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, Optional, TypeVar
 
 T = TypeVar("T")
+
+_DURATION_PART_RE = re.compile(r"(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m(?!s))?(?:(\d+(?:\.\d+)?)s)?(?:(\d+(?:\.\d+)?)ms)?", re.I)
+_RETRY_HINT_RE = re.compile(
+    r"(?:try again in|retry in|retry after|retrydelay[\"']?\s*[:=]\s*[\"']?)\s*([0-9]+(?:\.[0-9]+)?(?:h|ms|m|s)(?:[0-9]+(?:\.[0-9]+)?(?:m|s|ms))*)",
+    re.I,
+)
+
+
+class DailyQuotaExhaustedError(RuntimeError):
+    """Raised when an API reports a daily quota (RPD/TPD) or an excessive retry wait."""
+
+    def __init__(self, message: str, retry_after_seconds: Optional[float] = None) -> None:
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
 
 
 @dataclass
@@ -34,6 +49,69 @@ class GenerationResult:
         d.pop("reasoning_text", None)
         d["has_reasoning_text"] = bool(self.reasoning_text)
         return d
+
+
+def _parse_duration_token(token: str) -> Optional[float]:
+    token = token.strip()
+    if not token:
+        return None
+    if re.fullmatch(r"\d+(?:\.\d+)?", token):
+        return float(token)
+    m = _DURATION_PART_RE.fullmatch(token)
+    if not m or not any(m.groups()):
+        return None
+    hours, minutes, seconds, millis = m.groups()
+    total = 0.0
+    if hours:
+        total += float(hours) * 3600.0
+    if minutes:
+        total += float(minutes) * 60.0
+    if seconds:
+        total += float(seconds)
+    if millis:
+        total += float(millis) / 1000.0
+    return total
+
+
+def parse_retry_after_seconds(exc: Exception) -> Optional[float]:
+    """Extract recommended wait time in seconds from HTTP headers or provider error text."""
+    response = getattr(exc, "response", None)
+    headers = getattr(response, "headers", None) if response is not None else None
+    if headers is not None:
+        lower_headers = {str(k).lower(): str(v) for k, v in dict(headers).items()}
+        for header_name in ("retry-after", "x-ratelimit-reset-tokens", "x-ratelimit-reset-requests"):
+            raw_val = lower_headers.get(header_name)
+            if raw_val:
+                parsed = _parse_duration_token(raw_val)
+                if parsed is not None:
+                    return parsed
+
+    msg = str(exc)
+    match = _RETRY_HINT_RE.search(msg)
+    if match:
+        return _parse_duration_token(match.group(1))
+    return None
+
+
+def is_daily_quota_error(
+    exc: Exception,
+    retry_after_s: Optional[float],
+    max_retry_wait: float,
+) -> bool:
+    """Detect daily quota exhaustion (RPD/TPD) or retry windows longer than max_retry_wait."""
+    if retry_after_s is not None and retry_after_s > max_retry_wait:
+        return True
+    msg = str(exc).lower()
+    daily_signals = (
+        "tokens per day",
+        "requests per day",
+        "(tpd)",
+        "(rpd)",
+        "perday",
+        "daily limit",
+        "daily quota",
+    )
+    return any(sig in msg for sig in daily_signals)
 
 
 def _is_retryable_error(exc: Exception) -> bool:
@@ -64,19 +142,35 @@ def _with_retries(
     fn: Callable[[], T],
     max_retries: int = 4,
     base_backoff: float = 5.0,
+    max_retry_wait: float = 300.0,
+    retry_margin: float = 2.0,
 ) -> T:
     attempt = 0
     while True:
         try:
             return fn()
         except Exception as exc:
+            retry_after = parse_retry_after_seconds(exc)
+            if is_daily_quota_error(exc, retry_after, max_retry_wait):
+                raise DailyQuotaExhaustedError(
+                    f"Daily quota or excessive wait ({retry_after}s > {max_retry_wait}s): {exc}",
+                    retry_after_seconds=retry_after,
+                ) from exc
+
             attempt += 1
             if attempt > max_retries or not _is_retryable_error(exc):
                 raise
-            sleep_s = base_backoff * (2 ** (attempt - 1))
+
+            if retry_after is not None:
+                sleep_s = min(retry_after + retry_margin, max_retry_wait)
+                reason = f"Retry-After={retry_after:.1f}s + {retry_margin:.0f}s margin"
+            else:
+                sleep_s = min(base_backoff * (2 ** (attempt - 1)), max_retry_wait)
+                reason = "exponential backoff"
+
             print(
                 f"  [retry {attempt}/{max_retries}] {type(exc).__name__}: {exc}. "
-                f"Sleeping {sleep_s:.1f}s..."
+                f"Sleeping {sleep_s:.1f}s ({reason})..."
             )
             time.sleep(sleep_s)
 
@@ -109,6 +203,7 @@ class GroqProvider:
         max_tokens: int = 8192,
         seed: Optional[int] = None,
         max_retries: int = 4,
+        max_retry_wait: float = 300.0,
     ) -> GenerationResult:
         kwargs: Dict[str, Any] = {
             "model": api_model,
@@ -127,6 +222,7 @@ class GroqProvider:
         resp = _with_retries(
             lambda: self._client.chat.completions.create(**kwargs),
             max_retries=max_retries,
+            max_retry_wait=max_retry_wait,
         )
         latency = round(time.perf_counter() - t0, 3)
 
@@ -187,6 +283,7 @@ class GeminiProvider:
         max_tokens: int = 8192,
         seed: Optional[int] = None,
         max_retries: int = 4,
+        max_retry_wait: float = 300.0,
     ) -> GenerationResult:
         cfg_kwargs: Dict[str, Any] = {
             "system_instruction": system_context,
@@ -206,6 +303,7 @@ class GeminiProvider:
                 config=config,
             ),
             max_retries=max_retries,
+            max_retry_wait=max_retry_wait,
         )
         latency = round(time.perf_counter() - t0, 3)
 

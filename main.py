@@ -17,7 +17,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from experiment.config import (
     CONTEXT_MODES,
@@ -36,7 +36,91 @@ from experiment.config import (
 from experiment.context_builder import load_compact_context, materialize_compact_contexts
 from experiment.extract import extract_typescript_code
 from experiment.prompt_builder import load_prompt, materialize_prompts
-from experiment.providers import GeminiProvider, GroqProvider
+from experiment.providers import DailyQuotaExhaustedError, GeminiProvider, GroqProvider
+
+RATE_SAFE_DEFAULTS: Dict[str, Any] = {
+    "groq_delay": 70.0,
+    "gemini_delay": 15.0,
+    "max_retries": 8,
+    "max_retry_wait": 300.0,
+}
+
+
+class RateLimiter:
+    """Tracks minimum cooldown intervals per (provider, model) or per provider."""
+
+    def __init__(
+        self,
+        provider_intervals: Dict[str, float],
+        *,
+        scope: str = "model",
+        clock_fn: Optional[Callable[[], float]] = None,
+        sleep_fn: Optional[Callable[[float], None]] = None,
+    ) -> None:
+        if scope not in ("model", "provider"):
+            raise ValueError(f"Unsupported cooldown scope '{scope}'. Expected 'model' or 'provider'.")
+        self._intervals = {k: max(0.0, float(v)) for k, v in provider_intervals.items()}
+        self._scope = scope
+        self._clock_fn = clock_fn
+        self._sleep_fn = sleep_fn
+        self._last_finished: Dict[str, float] = {}
+
+    def _now(self) -> float:
+        return self._clock_fn() if self._clock_fn is not None else time.monotonic()
+
+    def _sleep(self, seconds: float) -> None:
+        if self._sleep_fn is not None:
+            self._sleep_fn(seconds)
+        else:
+            time.sleep(seconds)
+
+    def _bucket_key(self, provider: str, model_slug: str) -> str:
+        return f"{provider}:{model_slug}" if self._scope == "model" else provider
+
+    def wait_if_needed(self, provider: str, model_slug: str) -> float:
+        interval = self._intervals.get(provider, 0.0)
+        if interval <= 0.0:
+            return 0.0
+        key = self._bucket_key(provider, model_slug)
+        last = self._last_finished.get(key)
+        if last is None:
+            return 0.0
+        elapsed = self._now() - last
+        remaining = interval - elapsed
+        if remaining > 0.0:
+            print(f"  [pacing] Cooling down {key} for {remaining:.1f}s (min interval {interval:.0f}s)...")
+            self._sleep(remaining)
+            return remaining
+        return 0.0
+
+    def mark_done(self, provider: str, model_slug: str) -> None:
+        key = self._bucket_key(provider, model_slug)
+        self._last_finished[key] = self._now()
+
+
+def build_job_schedule(
+    strategies: Sequence[str],
+    models: Sequence[ModelSpec],
+    runs: int,
+    specs: Sequence[str],
+    *,
+    interleave_models: bool = False,
+) -> List[Tuple[str, ModelSpec, int, str]]:
+    """Order experiment jobs either per-model sequentially or round-robin across models."""
+    jobs: List[Tuple[str, ModelSpec, int, str]] = []
+    if interleave_models:
+        for strategy in strategies:
+            for run_num in range(1, runs + 1):
+                for spec_id in specs:
+                    for model in models:
+                        jobs.append((strategy, model, run_num, spec_id))
+    else:
+        for strategy in strategies:
+            for model in models:
+                for run_num in range(1, runs + 1):
+                    for spec_id in specs:
+                        jobs.append((strategy, model, run_num, spec_id))
+    return jobs
 
 
 def load_dotenv_if_available() -> None:
@@ -170,13 +254,50 @@ def build_parser() -> argparse.ArgumentParser:
         "--delay",
         type=float,
         default=3.0,
-        help="Delay in seconds between consecutive API calls to respect rate limits (default: 3.0).",
+        help="Default minimum cooldown in seconds between consecutive calls per bucket (default: 3.0).",
+    )
+    parser.add_argument(
+        "--groq-delay",
+        type=float,
+        default=None,
+        help="Override minimum cooldown in seconds for GroqCloud calls (e.g., 70 for 8k TPM free tier).",
+    )
+    parser.add_argument(
+        "--gemini-delay",
+        type=float,
+        default=None,
+        help="Override minimum cooldown in seconds for Gemini API calls (e.g., 15 for safe RPM pacing).",
+    )
+    parser.add_argument(
+        "--cooldown-scope",
+        choices=["model", "provider"],
+        default="model",
+        help="Track cooldown per '(provider, model)' (default, optimal with --interleave-models) or per 'provider'.",
+    )
+    parser.add_argument(
+        "--interleave-models",
+        action="store_true",
+        help="Schedule calls round-robin across models so each model cools down while others run.",
+    )
+    parser.add_argument(
+        "--rate-safe",
+        action="store_true",
+        help=(
+            "Enable conservative rate-limit preset for full batches: "
+            "groq-delay=70s, gemini-delay=15s, --interleave-models, max-retries=8, --resume."
+        ),
     )
     parser.add_argument(
         "--max-retries",
         type=int,
-        default=4,
-        help="Maximum retry attempts with exponential backoff on rate-limit/transient errors (default: 4).",
+        default=None,
+        help="Maximum retry attempts with Retry-After/exponential backoff (default: 4, or 8 with --rate-safe).",
+    )
+    parser.add_argument(
+        "--max-retry-wait",
+        type=float,
+        default=300.0,
+        help="Max seconds to wait on a single Retry-After before deferring a model as daily-quota exhausted (default: 300).",
     )
     parser.add_argument(
         "--resume",
@@ -265,7 +386,34 @@ def main(argv: Optional[List[str]] = None) -> int:
             prompts_cache[(strategy, spec_id)] = load_prompt(strategy, spec_id, args.prompts_dir)
 
     selected_models: List[ModelSpec] = [MODEL_BY_SLUG[slug] for slug in args.models]
-    total_jobs = len(args.strategies) * len(selected_models) * args.runs * len(args.specs)
+
+    # Resolve effective rate-limiting & scheduling controls
+    interleave_models = bool(args.interleave_models or args.rate_safe)
+    resume_enabled = bool(args.resume or args.rate_safe)
+    max_retries = (
+        args.max_retries
+        if args.max_retries is not None
+        else (RATE_SAFE_DEFAULTS["max_retries"] if args.rate_safe else 4)
+    )
+    groq_delay = (
+        args.groq_delay
+        if args.groq_delay is not None
+        else (RATE_SAFE_DEFAULTS["groq_delay"] if args.rate_safe else args.delay)
+    )
+    gemini_delay = (
+        args.gemini_delay
+        if args.gemini_delay is not None
+        else (RATE_SAFE_DEFAULTS["gemini_delay"] if args.rate_safe else args.delay)
+    )
+
+    jobs = build_job_schedule(
+        args.strategies,
+        selected_models,
+        args.runs,
+        args.specs,
+        interleave_models=interleave_models,
+    )
+    total_jobs = len(jobs)
 
     print("=== Standardized Experiment Plan ===")
     print(f"Context mode   : {args.context_mode}")
@@ -277,6 +425,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"Specs          : {', '.join(args.specs)}")
     print(f"Runs per pair  : {args.runs}")
     print(f"Decoding       : temperature={args.temperature}, top_p={args.top_p}, seed={args.seed}")
+    print(
+        f"Pacing         : groq={groq_delay:.0f}s, gemini={gemini_delay:.0f}s "
+        f"(scope={args.cooldown_scope}, interleave={interleave_models}, "
+        f"max_retries={max_retries}, max_retry_wait={args.max_retry_wait:.0f}s, resume={resume_enabled})"
+    )
     print(f"Total API calls: {total_jobs}")
     print(f"Output dir     : {args.output_dir}")
 
@@ -291,123 +444,156 @@ def main(argv: Optional[List[str]] = None) -> int:
     if "gemini" in needed_providers:
         providers["gemini"] = GeminiProvider()
 
+    limiter = RateLimiter(
+        {"groq": groq_delay, "gemini": gemini_delay},
+        scope=args.cooldown_scope,
+    )
+
     manifest_path = args.output_dir / "run_manifest.jsonl"
     completed = 0
     skipped = 0
+    quota_deferred = 0
     failed = 0
-    job_idx = 0
+    exhausted_models: set[str] = set()
 
-    for strategy in args.strategies:
-        for model in selected_models:
-            api_model = overrides.get(model.slug, model.api_model)
-            max_tokens = args.max_tokens if args.max_tokens is not None else model.default_max_tokens
-            provider = providers[model.provider]
+    for job_idx, (strategy, model, run_num, spec_id) in enumerate(jobs, 1):
+        api_model = overrides.get(model.slug, model.api_model)
+        max_tokens = args.max_tokens if args.max_tokens is not None else model.default_max_tokens
+        provider = providers[model.provider]
+        spec = SPEC_BY_ID[spec_id]
 
-            for run_num in range(1, args.runs + 1):
-                run_dir = args.output_dir / strategy / model.slug / f"run_{run_num}"
-                run_dir.mkdir(parents=True, exist_ok=True)
+        run_dir = args.output_dir / strategy / model.slug / f"run_{run_num}"
+        run_dir.mkdir(parents=True, exist_ok=True)
 
-                for spec_id in args.specs:
-                    job_idx += 1
-                    spec = SPEC_BY_ID[spec_id]
-                    system_context, context_file_str, context_sha256 = contexts_cache[spec_id]
-                    user_prompt = prompts_cache[(strategy, spec_id)]
-                    prompt_sha256 = sha256_text(user_prompt)
+        system_context, context_file_str, context_sha256 = contexts_cache[spec_id]
+        user_prompt = prompts_cache[(strategy, spec_id)]
+        prompt_sha256 = sha256_text(user_prompt)
 
-                    raw_path = run_dir / f"{spec_id}.raw.txt"
-                    spec_path = run_dir / spec.spec_filename
-                    meta_path = run_dir / f"{spec_id}.meta.json"
+        raw_path = run_dir / f"{spec_id}.raw.txt"
+        spec_path = run_dir / spec.spec_filename
+        meta_path = run_dir / f"{spec_id}.meta.json"
 
-                    if args.resume and is_already_completed(meta_path):
-                        skipped += 1
-                        print(f"[{job_idx}/{total_jobs}] SKIP {strategy} | {model.slug} | run_{run_num} | {spec_id}")
-                        continue
+        if resume_enabled and is_already_completed(meta_path):
+            skipped += 1
+            print(f"[{job_idx}/{total_jobs}] SKIP {strategy} | {model.slug} | run_{run_num} | {spec_id}")
+            continue
 
-                    print(f"[{job_idx}/{total_jobs}] RUN  {strategy} | {model.slug} ({api_model}) | run_{run_num} | {spec_id}")
-                    base_meta: Dict[str, Any] = {
-                        "strategy": strategy,
-                        "model_slug": model.slug,
-                        "model_display_name": model.display_name,
-                        "model_architecture": model.architecture,
-                        "provider": model.provider,
-                        "api_model_requested": api_model,
-                        "spec_id": spec_id,
-                        "spec_filename": spec.spec_filename,
-                        "run": run_num,
-                        "decoding": {
-                            "temperature": args.temperature,
-                            "top_p": args.top_p,
-                            "max_tokens": max_tokens,
-                            "seed": args.seed,
-                        },
-                        "context_mode": args.context_mode,
-                        "context_file": context_file_str,
-                        "context_chars": len(system_context),
-                        "context_sha256": context_sha256,
-                        "prompt_sha256": prompt_sha256,
-                    }
+        if model.slug in exhausted_models:
+            quota_deferred += 1
+            print(f"[{job_idx}/{total_jobs}] DEFER (daily quota) {strategy} | {model.slug} | run_{run_num} | {spec_id}")
+            continue
 
-                    try:
-                        result = provider.generate(
-                            api_model=api_model,
-                            system_context=system_context,
-                            user_prompt=user_prompt,
-                            temperature=args.temperature,
-                            top_p=args.top_p,
-                            max_tokens=max_tokens,
-                            seed=args.seed,
-                            max_retries=args.max_retries,
-                        )
-                        extraction = extract_typescript_code(result.raw_text)
+        limiter.wait_if_needed(model.provider, model.slug)
 
-                        raw_content = result.raw_text
-                        if result.reasoning_text:
-                            raw_content = (
-                                "=== MODEL REASONING ===\n"
-                                f"{result.reasoning_text}\n\n"
-                                "=== MODEL RESPONSE ===\n"
-                                f"{result.raw_text}"
-                            )
-                        raw_path.write_text(raw_content, encoding="utf-8", newline="\n")
-                        spec_path.write_text(extraction.code + "\n", encoding="utf-8", newline="\n")
+        print(f"[{job_idx}/{total_jobs}] RUN  {strategy} | {model.slug} ({api_model}) | run_{run_num} | {spec_id}")
+        base_meta: Dict[str, Any] = {
+            "strategy": strategy,
+            "model_slug": model.slug,
+            "model_display_name": model.display_name,
+            "model_architecture": model.architecture,
+            "provider": model.provider,
+            "api_model_requested": api_model,
+            "spec_id": spec_id,
+            "spec_filename": spec.spec_filename,
+            "run": run_num,
+            "decoding": {
+                "temperature": args.temperature,
+                "top_p": args.top_p,
+                "max_tokens": max_tokens,
+                "seed": args.seed,
+            },
+            "context_mode": args.context_mode,
+            "context_file": context_file_str,
+            "context_chars": len(system_context),
+            "context_sha256": context_sha256,
+            "prompt_sha256": prompt_sha256,
+        }
 
-                        meta = {
-                            **base_meta,
-                            "status": "ok",
-                            "generation": result.to_metadata(),
-                            "extraction": extraction.to_diagnostics(),
-                            "artifacts": {
-                                "raw_file": raw_path.relative_to(args.output_dir).as_posix(),
-                                "spec_file": spec_path.relative_to(args.output_dir).as_posix(),
-                            },
-                        }
-                        meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-                        append_manifest(manifest_path, meta)
-                        completed += 1
-                        print(
-                            f"    -> OK ({result.latency_seconds:.1f}s, "
-                            f"in={result.prompt_tokens}, out={result.completion_tokens}, "
-                            f"it={extraction.it_count}, unclosed={extraction.unclosed_fence})"
-                        )
-                    except Exception as exc:
-                        failed += 1
-                        err_meta = {
-                            **base_meta,
-                            "status": "error",
-                            "error_type": type(exc).__name__,
-                            "error_message": str(exc),
-                            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-                        }
-                        meta_path.write_text(json.dumps(err_meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-                        append_manifest(manifest_path, err_meta)
-                        print(f"    -> ERROR ({type(exc).__name__}): {exc}", file=sys.stderr)
+        try:
+            result = provider.generate(
+                api_model=api_model,
+                system_context=system_context,
+                user_prompt=user_prompt,
+                temperature=args.temperature,
+                top_p=args.top_p,
+                max_tokens=max_tokens,
+                seed=args.seed,
+                max_retries=max_retries,
+                max_retry_wait=args.max_retry_wait,
+            )
+            limiter.mark_done(model.provider, model.slug)
+            extraction = extract_typescript_code(result.raw_text)
 
-                    if args.delay > 0 and job_idx < total_jobs:
-                        time.sleep(args.delay)
+            raw_content = result.raw_text
+            if result.reasoning_text:
+                raw_content = (
+                    "=== MODEL REASONING ===\n"
+                    f"{result.reasoning_text}\n\n"
+                    "=== MODEL RESPONSE ===\n"
+                    f"{result.raw_text}"
+                )
+            raw_path.write_text(raw_content, encoding="utf-8", newline="\n")
+            spec_path.write_text(extraction.code + "\n", encoding="utf-8", newline="\n")
+
+            meta = {
+                **base_meta,
+                "status": "ok",
+                "generation": result.to_metadata(),
+                "extraction": extraction.to_diagnostics(),
+                "artifacts": {
+                    "raw_file": raw_path.relative_to(args.output_dir).as_posix(),
+                    "spec_file": spec_path.relative_to(args.output_dir).as_posix(),
+                },
+            }
+            meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            append_manifest(manifest_path, meta)
+            completed += 1
+            print(
+                f"    -> OK ({result.latency_seconds:.1f}s, "
+                f"in={result.prompt_tokens}, out={result.completion_tokens}, "
+                f"it={extraction.it_count}, unclosed={extraction.unclosed_fence})"
+            )
+        except DailyQuotaExhaustedError as exc:
+            limiter.mark_done(model.provider, model.slug)
+            exhausted_models.add(model.slug)
+            quota_deferred += 1
+            err_meta = {
+                **base_meta,
+                "status": "quota_exhausted",
+                "error_type": type(exc).__name__,
+                "error_message": str(exc),
+                "retry_after_seconds": exc.retry_after_seconds,
+                "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            }
+            meta_path.write_text(json.dumps(err_meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            append_manifest(manifest_path, err_meta)
+            print(
+                f"    -> QUOTA EXHAUSTED for {model.slug}: deferring remaining jobs for this model. "
+                f"Re-run later with --resume. ({exc})",
+                file=sys.stderr,
+            )
+        except Exception as exc:
+            limiter.mark_done(model.provider, model.slug)
+            failed += 1
+            err_meta = {
+                **base_meta,
+                "status": "error",
+                "error_type": type(exc).__name__,
+                "error_message": str(exc),
+                "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            }
+            meta_path.write_text(json.dumps(err_meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            append_manifest(manifest_path, err_meta)
+            print(f"    -> ERROR ({type(exc).__name__}): {exc}", file=sys.stderr)
 
     print("\n=== Execution Summary ===")
-    print(f"Completed: {completed} | Skipped: {skipped} | Failed: {failed} | Total planned: {total_jobs}")
-    return 0 if failed == 0 else 2
+    print(
+        f"Completed: {completed} | Skipped (resumed): {skipped} | "
+        f"Deferred (daily quota): {quota_deferred} | Failed: {failed} | Total planned: {total_jobs}"
+    )
+    if exhausted_models:
+        print(f"Models deferred due to daily quota: {', '.join(sorted(exhausted_models))}")
+    return 0 if (failed == 0 and quota_deferred == 0) else 2
 
 
 if __name__ == "__main__":
