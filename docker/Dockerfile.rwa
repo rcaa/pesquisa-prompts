@@ -1,0 +1,21 @@
+# Reproducible Cypress 5.4.0 + Node 12 environment for the Packt Cypress Real World App
+FROM cypress/included:5.4.0
+
+WORKDIR /opt
+
+# Clone the exact Packt book repository snapshot (Cypress 5.4.0).
+# cypress/included:5.4.0 already bundles git, curl, Node 12, Yarn, and the Cypress 5.4.0 binary.
+RUN git clone --depth 1 https://github.com/PacktPublishing/End-to-End-Web-Testing-with-Cypress.git /opt/packt-rwa
+
+WORKDIR /opt/packt-rwa/cypress-realworld-app
+
+# Install dependencies cleanly at image build time (reuse pre-cached Cypress 5.4.0 binary)
+RUN CYPRESS_INSTALL_BINARY=0 yarn install --frozen-lockfile --network-timeout 300000
+
+# Backup original human-written UI specs so we can restore or benchmark the human baseline anytime
+RUN cp -r cypress/tests/ui /opt/human-baseline-ui
+
+# Copy in-container evaluation harness
+COPY docker/run_eval.js /opt/run_eval.js
+
+ENTRYPOINT ["node", "/opt/run_eval.js"]
