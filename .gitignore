@@ -1,0 +1,18 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Local scratch/pilot experiment runs
+experiment/pilot_*/
+experiment/minibatch/
+
+# OS
+.DS_Store
+Thumbs.db
