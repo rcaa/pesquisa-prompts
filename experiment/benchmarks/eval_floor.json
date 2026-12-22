@@ -1,0 +1,95 @@
+{
+  "mode": "floor",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-22T20:34:19.313Z",
+  "specsCount": 1,
+  "specs": [
+    {
+      "specFile": "floor.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 0,
+        "testsTotal": 1,
+        "testsPassed": 1,
+        "testsFailed": 0,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 0,
+        "failureBreakdown": {},
+        "testDetails": [
+          {
+            "title": "Bootstrap floor loads app root",
+            "passed": true,
+            "durationMs": 772,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 1
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 445,
+          "skipped": 0,
+          "pct": 37.65
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 451,
+          "skipped": 0,
+          "pct": 35.32
+        },
+        "functions": {
+          "total": 395,
+          "covered": 22,
+          "skipped": 0,
+          "pct": 5.57
+        },
+        "branches": {
+          "total": 460,
+          "covered": 27,
+          "skipped": 0,
+          "pct": 5.87
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1182,
+      "covered": 445,
+      "skipped": 0,
+      "pct": 37.65
+    },
+    "statements": {
+      "total": 1277,
+      "covered": 451,
+      "skipped": 0,
+      "pct": 35.32
+    },
+    "functions": {
+      "total": 395,
+      "covered": 22,
+      "skipped": 0,
+      "pct": 5.57
+    },
+    "branches": {
+      "total": 460,
+      "covered": 27,
+      "skipped": 0,
+      "pct": 5.87
+    }
+  }
+}
