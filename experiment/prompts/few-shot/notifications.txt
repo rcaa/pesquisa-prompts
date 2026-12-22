@@ -1,0 +1,71 @@
+## Reference Examples (Unrelated Task Manager Web Application)
+
+The two examples below illustrate idiomatic Cypress 5.4.0 TypeScript acceptance tests from an unrelated Task Manager application. Follow these general testing practices (explicit state setup, legacy cy.server()/cy.route() network stubbing when needed, semantic data-test selectors, and clear assertions) while adapting completely to the Cypress Real World App codebase in the system context.
+
+### Example 1: Creating and Completing a Task
+```typescript
+/// <reference types="cypress" />
+
+describe("Task Management", () => {
+  beforeEach(() => {
+    cy.task("db:reset");
+    cy.server();
+    cy.route("POST", "/api/tasks").as("createTask");
+    cy.route("PATCH", "/api/tasks/*").as("updateTask");
+    cy.visit("/tasks");
+  });
+
+  it("creates a new task and marks it as completed", () => {
+    cy.get("[data-test=task-title-input]").type("Prepare release notes");
+    cy.get("[data-test=task-submit-btn]").click();
+
+    cy.wait("@createTask").its("status").should("equal", 201);
+    cy.get("[data-test=task-list-item]")
+      .should("contain", "Prepare release notes")
+      .first()
+      .find("[data-test=task-complete-checkbox]")
+      .click();
+
+    cy.wait("@updateTask").its("status").should("equal", 200);
+    cy.get("[data-test=task-list-item]")
+      .first()
+      .should("have.attr", "data-completed", "true");
+  });
+});
+```
+
+### Example 2: Form Validation Error Handling
+```typescript
+/// <reference types="cypress" />
+
+describe("Project Settings Validation", () => {
+  beforeEach(() => {
+    cy.task("db:reset");
+    cy.visit("/settings");
+  });
+
+  it("displays validation feedback and disables submission when required fields are empty", () => {
+    cy.get("[data-test=project-name-input]").clear().blur();
+    cy.get("[data-test=project-name-error]")
+      .should("be.visible")
+      .and("contain", "Project name is required");
+    cy.get("[data-test=settings-save-btn]").should("be.disabled");
+  });
+});
+```
+
+# CYPRESS ACCEPTANCE TEST GENERATION - NOTIFICATIONS
+
+## Task
+Generate a complete, executable Cypress acceptance test suite in TypeScript for the Notifications feature (target file: `cypress/tests/ui/notifications.spec.ts`) of the Cypress Real World App provided in the system context.
+
+## Scope
+Cover the core end-user workflows and key validation or error behaviors related to viewing unread notifications and badge counts, triggering notifications from user actions (likes, comments, payments), and dismissing notifications.
+
+## Requirements
+- Inspect the application source code, backend routes, Cypress configuration (`cypress.json`), plugins, and custom support commands (`cypress/support/commands.ts`) in the system context to ensure compatibility with the project's exact Cypress version, selectors, and helpers.
+- Include all required setup hooks (e.g., database seeding and authentication when needed) and meaningful assertions validating visible UI behavior and state changes.
+- Do not import external packages that are not installed in `package.json`, and do not leave placeholders, TODOs, or omitted code sections.
+
+## Output Format
+Following the general style of the reference examples above while matching the exact architecture and APIs of the Cypress Real World App, provide only the complete TypeScript test file inside a single fenced ```typescript code block.

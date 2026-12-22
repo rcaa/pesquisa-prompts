@@ -1,0 +1,700 @@
+# COMPACT CONTEXT: bankaccounts (cypress-realworld-app, Cypress 5.4.0, ground-truth UI specs excluded)
+Express API mount paths (backend/app.ts, apiUrl=http://localhost:3001):
+  /login, /logout, /checkAuth (backend/auth.ts)
+  /users (backend/user-routes.ts), /bankAccounts (backend/bankaccount-routes.ts)
+  /transactions (backend/transaction-routes.ts), /likes (backend/like-routes.ts)
+  /comments (backend/comment-routes.ts), /notifications (backend/notification-routes.ts)
+  /testData (backend/testdata-routes.ts)
+
+--- FILE: package.json ---
+{
+  "name": "cypress-realworld-app",
+  "version": "1.0.0",
+  "dependencies": {
+    "axios": "0.20.0",
+    "dinero.js": "1.8.1",
+    "faker": "5.1.0",
+    "formik": "2.2.0",
+    "react": "16.13.1",
+    "react-router-dom": "5.2.0",
+    "xstate": "4.13.0",
+    "yup": "0.29.3"
+  },
+  "devDependencies": {
+    "@cypress/code-coverage": "3.8.2",
+    "@cypress/instrument-cra": "1.3.2",
+    "cypress": "5.4.0",
+    "nyc": "15.1.0"
+  }
+}
+
+--- FILE: cypress.json ---
+{
+  "baseUrl": "http://localhost:3000",
+  "projectId": "7s5okt",
+  "integrationFolder": "cypress/tests",
+  "viewportHeight": 1000,
+  "viewportWidth": 1280,
+  "firefoxGcInterval": null,
+  "retries": {
+    "runMode": 2,
+    "openMode": 1
+  },
+  "env": {
+    "apiUrl": "http://localhost:3001",
+    "mobileViewportWidthBreakpoint": 414,
+    "coverage": false,
+    "codeCoverage": {
+      "url": "http://localhost:3001/__coverage__"
+    }
+  }
+}
+
+--- FILE: cypress/plugins/index.ts ---
+import _ from "lodash";
+import axios from "axios";
+import dotenv from "dotenv";
+import Promise from "bluebird";
+import { percyHealthCheck } from "@percy/cypress/task";
+import codeCoverageTask from "@cypress/code-coverage/task";
+dotenv.config();
+export default (on, config) => {
+config.env.defaultPassword = process.env.SEED_DEFAULT_USER_PASSWORD;
+config.env.paginationPageSize = process.env.PAGINATION_PAGE_SIZE;
+const testDataApiEndpoint = `${config.env.apiUrl}/testData`;
+const queryDatabase = ({ entity, query }, callback) => {
+const fetchData = async (attrs) => {
+const { data } = await axios.get(`${testDataApiEndpoint}/${entity}`);
+return callback(data, attrs);
+};
+return Array.isArray(query) ? Promise.map(query, fetchData) : fetchData(query);
+};
+on("task", {
+percyHealthCheck,
+async "db:seed"() {
+const { data } = await axios.post(`${testDataApiEndpoint}/seed`);
+return data;
+},
+"filter:database"(queryPayload) {
+return queryDatabase(queryPayload, (data, attrs) => _.filter(data.results, attrs));
+},
+"find:database"(queryPayload) {
+return queryDatabase(queryPayload, (data, attrs) => _.find(data.results, attrs));
+},
+});
+codeCoverageTask(on, config);
+return config;
+};
+
+--- FILE: cypress/support/commands.ts ---
+import { pick } from "lodash/fp";
+import { format as formatDate } from "date-fns";
+import { isMobile } from "./utils";
+Cypress.Commands.add("getBySel", (selector, ...args) => {
+return cy.get(`[data-test=${selector}]`, ...args);
+});
+Cypress.Commands.add("getBySelLike", (selector, ...args) => {
+return cy.get(`[data-test*=${selector}]`, ...args);
+});
+Cypress.Commands.add("login", (username, password, rememberUser = false) => {
+const signinPath = "/signin";
+const log = Cypress.log({
+name: "login",
+displayName: "LOGIN",
+message: [`🔐 Authenticating | ${username}`],
+autoEnd: false,
+});
+cy.server();
+cy.route("POST", "/login").as("loginUser");
+cy.route("GET", "checkAuth").as("getUserProfile");
+cy.location("pathname", { log: false }).then((currentPath) => {
+if (currentPath !== signinPath) {
+cy.visit(signinPath);
+}
+});
+log.snapshot("before");
+cy.getBySel("signin-username").type(username);
+cy.getBySel("signin-password").type(password);
+if (rememberUser) {
+cy.getBySel("signin-remember-me").find("input").check();
+}
+cy.getBySel("signin-submit").click();
+cy.wait("@loginUser").then((loginUser: any) => {
+log.set({
+consoleProps() {
+return {
+username,
+password,
+rememberUser,
+userId: loginUser.response.body.user?.id,
+};
+},
+});
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("loginByApi", (username, password = Cypress.env("defaultPassword")) => {
+return cy.request("POST", `${Cypress.env("apiUrl")}/login`, {
+username,
+password,
+});
+});
+Cypress.Commands.add("reactComponent", { prevSubject: "element" }, ($el) => {
+if ($el.length !== 1) {
+throw new Error(`cy.component() requires element of length 1 but got ${$el.length}`);
+}
+const key = Object.keys($el.get(0)).find((key) => key.startsWith("__reactInternalInstance$"));
+const domFiber = $el.prop(key);
+Cypress.log({
+name: "component",
+consoleProps() {
+return {
+component: domFiber,
+};
+},
+});
+return domFiber.return;
+});
+Cypress.Commands.add("setTransactionAmountRange", (min, max) => {
+cy.getBySel("transaction-list-filter-amount-range-button")
+.scrollIntoView()
+.click({ force: true });
+return cy
+.getBySelLike("filter-amount-range-slider")
+.reactComponent()
+.its("memoizedProps")
+.invoke("onChange", null, [min / 10, max / 10]);
+});
+Cypress.Commands.add("loginByXstate", (username, password = Cypress.env("defaultPassword")) => {
+const log = Cypress.log({
+name: "loginbyxstate",
+displayName: "LOGIN BY XSTATE",
+message: [`🔐 Authenticating | ${username}`],
+autoEnd: false,
+});
+cy.server();
+cy.route("POST", "/login").as("loginUser");
+cy.route("GET", "/checkAuth").as("getUserProfile");
+cy.visit("/signin", { log: false }).then(() => {
+log.snapshot("before");
+});
+cy.window({ log: false }).then((win) => win.authService.send("LOGIN", { username, password }));
+return cy.wait("@loginUser").then((loginUser) => {
+log.set({
+consoleProps() {
+return {
+username,
+password,
+userId: loginUser.response.body.user.id,
+};
+},
+});
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("logoutByXstate", () => {
+cy.server();
+cy.route("POST", "/logout").as("logoutUser");
+const log = Cypress.log({
+name: "logoutByXstate",
+displayName: "LOGOUT BY XSTATE",
+message: [`🔒 Logging out current user`],
+autoEnd: false,
+});
+cy.window({ log: false }).then((win) => {
+log.snapshot("before");
+win.authService.send("LOGOUT");
+});
+return cy.wait("@logoutUser").then(() => {
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("switchUser", (username) => {
+cy.logoutByXstate();
+return cy.loginByXstate(username).then(() => {
+if (isMobile()) {
+cy.getBySel("sidenav-toggle").click();
+cy.getBySel("sidenav-username").contains(username);
+cy.getBySel("sidenav-toggle").click({ force: true });
+} else {
+cy.getBySel("sidenav-username").contains(username);
+}
+cy.getBySel("list-skeleton").should("not.be.visible");
+cy.getBySelLike("transaction-item").should("have.length.greaterThan", 1);
+cy.percySnapshot(`Switch to User ${username}`);
+});
+});
+Cypress.Commands.add("createTransaction", (payload) => {
+const log = Cypress.log({
+name: "createTransaction",
+displayName: "CREATE TRANSACTION",
+message: [`💸 (${payload.transactionType}): ${payload.sender.id} <> ${payload.receiver.id}`],
+autoEnd: false,
+consoleProps() {
+return payload;
+},
+});
+return cy
+.window({ log: false })
+.then((win) => {
+log.snapshot("before");
+win.createTransactionService.send("SET_USERS", payload);
+const createPayload = pick(["amount", "description", "transactionType"], payload);
+return win.createTransactionService.send("CREATE", {
+...createPayload,
+senderId: payload.sender.id,
+receiverId: payload.receiver.id,
+});
+})
+.then(() => {
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("nextTransactionFeedPage", (service, page) => {
+const log = Cypress.log({
+name: "nextTransactionFeedPage",
+displayName: "NEXT TRANSACTION FEED PAGE",
+message: [`📃 Fetching page ${page} with ${service}`],
+autoEnd: false,
+consoleProps() {
+return {
+service,
+page,
+};
+},
+});
+return cy
+.window({ log: false })
+.then((win) => {
+log.snapshot("before");
+return win[service].send("FETCH", { page });
+})
+.then(() => {
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("pickDateRange", (startDate, endDate) => {
+const log = Cypress.log({
+name: "pickDateRange",
+displayName: "PICK DATE RANGE",
+message: [`🗓 ${startDate.toDateString()} to ${endDate.toDateString()}`],
+autoEnd: false,
+consoleProps() {
+return {
+startDate,
+endDate,
+};
+},
+});
+const selectDate = (date: number) => {
+return cy.get(`[data-date='${formatDate(date, "yyyy-MM-dd")}']`).click({ force: true });
+};
+cy.wrap(startDate.getTime()).then((now) => {
+log.snapshot("before");
+cy.clock(now, ["Date"]);
+});
+cy.getBySelLike("filter-date-range-button").click({ force: true });
+cy.get(".Cal__Header__root").should("be.visible");
+selectDate(startDate);
+selectDate(endDate).then(() => {
+log.snapshot("after");
+log.end();
+});
+cy.get(".Cal__Header__root").should("not.be.visible");
+});
+Cypress.Commands.add("database", (operation, entity, query, logTask = false) => {
+const params = {
+entity,
+query,
+};
+const log = Cypress.log({
+name: "database",
+displayName: "DATABASE",
+message: [`🔎 ${operation}ing within ${entity} data`],
+autoEnd: false,
+consoleProps() {
+return params;
+},
+});
+return cy.task(`${operation}:database`, params, { log: logTask }).then((data) => {
+log.snapshot();
+log.end();
+return data;
+});
+});
+
+--- FILE: cypress/support/utils.ts ---
+export const isMobile = () => {
+return Cypress.config("viewportWidth") < Cypress.env("mobileViewportWidthBreakpoint");
+};
+
+--- FILE: backend/testdata-routes.ts ---
+import express from "express";
+import { getAllForEntity, seedDatabase } from "./database";
+import { validateMiddleware } from "./helpers";
+import { isValidEntityValidator } from "./validators";
+import { DbSchema } from "../src/models/db-schema";
+const router = express.Router();
+router.post("/seed", (req, res) => {
+seedDatabase();
+res.sendStatus(200);
+});
+router.get("/:entity", validateMiddleware([...isValidEntityValidator]), (req, res) => {
+const { entity } = req.params;
+const results = getAllForEntity(entity as keyof DbSchema);
+res.status(200);
+res.json({ results });
+});
+export default router;
+
+--- FILE: backend/bankaccount-routes.ts ---
+import express from "express";
+import {
+getBankAccountsByUserId,
+getBankAccountById,
+createBankAccountForUser,
+removeBankAccountById,
+} from "./database";
+import { ensureAuthenticated, validateMiddleware } from "./helpers";
+import { shortIdValidation, isBankAccountValidator } from "./validators";
+const router = express.Router();
+router.get("/", ensureAuthenticated, (req, res) => {
+const accounts = getBankAccountsByUserId(req.user?.id!);
+res.status(200);
+res.json({ results: accounts });
+});
+router.get(
+"/:bankAccountId",
+ensureAuthenticated,
+validateMiddleware([shortIdValidation("bankAccountId")]),
+(req, res) => {
+const { bankAccountId } = req.params;
+const account = getBankAccountById(bankAccountId);
+res.status(200);
+res.json({ account });
+}
+);
+router.post("/", ensureAuthenticated, validateMiddleware(isBankAccountValidator), (req, res) => {
+const account = createBankAccountForUser(req.user?.id!, req.body);
+res.status(200);
+res.json({ account });
+});
+router.delete(
+"/:bankAccountId",
+ensureAuthenticated,
+validateMiddleware([shortIdValidation("bankAccountId")]),
+(req, res) => {
+const { bankAccountId } = req.params;
+const account = removeBankAccountById(bankAccountId);
+res.status(200);
+res.json({ account });
+}
+);
+export default router;
+
+--- FILE: src/containers/BankAccountsContainer.tsx ---
+import React, { useEffect } from "react";
+import { useService } from "@xstate/react";
+import { Link as RouterLink, useRouteMatch } from "react-router-dom";
+import BankAccountList from "../components/BankAccountList";
+import BankAccountForm from "../components/BankAccountForm";
+import { Interpreter } from "xstate";
+import { AuthMachineContext, AuthMachineEvents } from "../machines/authMachine";
+import { DataContext, DataEvents } from "../machines/dataMachine";
+export interface Props {
+authService: Interpreter<AuthMachineContext, any, AuthMachineEvents, any>;
+bankAccountsService: Interpreter<DataContext, any, DataEvents, any>;
+}
+const BankAccountsContainer: React.FC<Props> = ({ authService, bankAccountsService }) => {
+const match = useRouteMatch();
+const [authState] = useService(authService);
+const [bankAccountsState, sendBankAccounts] = useService(bankAccountsService);
+const currentUser = authState?.context.user;
+const createBankAccount = (payload: any) => {
+sendBankAccounts("CREATE", payload);
+};
+const deleteBankAccount = (payload: any) => {
+sendBankAccounts("DELETE", payload);
+};
+useEffect(() => {
+sendBankAccounts("FETCH");
+}, [sendBankAccounts]);
+if (match.url === "/bankaccounts/new" && currentUser?.id) {
+return (
+<Paper>
+<Typography component="h2" variant="h6" color="primary" gutterBottom>
+Create Bank Account
+</Typography>
+<BankAccountForm userId={currentUser?.id} createBankAccount={createBankAccount} />
+</Paper>
+);
+}
+return (
+<Paper>
+<Grid container direction="row" justify="space-between" alignItems="center">
+<Grid item>
+<Typography component="h2" variant="h6" color="primary" gutterBottom>
+Bank Accounts
+</Typography>
+</Grid>
+<Grid item>
+<Button
+variant="contained"
+color="primary"
+size="large"
+component={RouterLink}
+to="/bankaccounts/new"
+data-test="bankaccount-new"
+>
+Create
+</Button>
+</Grid>
+</Grid>
+<BankAccountList
+bankAccounts={bankAccountsState?.context.results!}
+deleteBankAccount={deleteBankAccount}
+/>
+</Paper>
+);
+};
+export default BankAccountsContainer;
+
+--- FILE: src/components/BankAccountForm.tsx ---
+import React from "react";
+import { Formik, Form, Field, FieldProps } from "formik";
+import { string, object } from "yup";
+import { BankAccountPayload, User } from "../models";
+import { useHistory } from "react-router";
+const validationSchema = object({
+bankName: string().min(5, "Must contain at least 5 characters").required("Enter a bank name"),
+routingNumber: string()
+.length(9, "Must contain a valid routing number")
+.required("Enter a valid bank routing number"),
+accountNumber: string()
+.min(9, "Must contain at least 9 digits")
+.max(12, "Must contain no more than 12 digits")
+.required("Enter a valid bank account number"),
+});
+export interface BankAccountFormProps {
+userId: User["id"];
+createBankAccount: Function;
+onboarding?: boolean;
+}
+const BankAccountForm: React.FC<BankAccountFormProps> = ({
+userId,
+createBankAccount,
+onboarding,
+}) => {
+const history = useHistory();
+const initialValues: BankAccountPayload = {
+userId,
+bankName: "",
+accountNumber: "",
+routingNumber: "",
+};
+return (
+<Formik
+initialValues={initialValues}
+validationSchema={validationSchema}
+onSubmit={(values, { setSubmitting }) => {
+setSubmitting(true);
+createBankAccount({ ...values, userId });
+if (!onboarding) {
+history.push("/bankaccounts");
+}
+}}
+>
+{({ isValid, isSubmitting }) => (
+<Form data-test="bankaccount-form">
+<Field name="bankName">
+{({ field, meta: { error, value, initialValue, touched } }: FieldProps) => (
+<TextField
+variant="outlined"
+margin="dense"
+fullWidth
+required
+id={"bankaccount-bankName-input"}
+type="text"
+placeholder="Bank Name"
+data-test={"bankaccount-bankName-input"}
+error={(touched || value !== initialValue) && Boolean(error)}
+helperText={touched || value !== initialValue ? error : ""}
+{...field}
+/>
+)}
+</Field>
+<Field name="routingNumber">
+{({ field, meta: { error, value, initialValue, touched } }: FieldProps) => (
+<TextField
+variant="outlined"
+margin="dense"
+fullWidth
+required
+id={"bankaccount-routingNumber-input"}
+type="text"
+placeholder="Routing Number"
+data-test={"bankaccount-routingNumber-input"}
+error={(touched || value !== initialValue) && Boolean(error)}
+helperText={touched || value !== initialValue ? error : ""}
+{...field}
+/>
+)}
+</Field>
+<Field name="accountNumber">
+{({ field, meta: { error, value, initialValue, touched } }: FieldProps) => (
+<TextField
+variant="outlined"
+margin="dense"
+fullWidth
+required
+id={"bankaccount-accountNumber-input"}
+type="text"
+placeholder="Account Number"
+data-test={"bankaccount-accountNumber-input"}
+error={(touched || value !== initialValue) && Boolean(error)}
+helperText={touched || value !== initialValue ? error : ""}
+{...field}
+/>
+)}
+</Field>
+<Grid container spacing={2} direction="row" justify="flex-start" alignItems="flex-start">
+<Grid item>
+<Button
+type="submit"
+fullWidth
+variant="contained"
+color="primary"
+data-test="bankaccount-submit"
+disabled={!isValid || isSubmitting}
+>
+Save
+</Button>
+</Grid>
+</Grid>
+</Form>
+)}
+</Formik>
+);
+};
+export default BankAccountForm;
+
+--- FILE: src/components/BankAccountList.tsx ---
+import React from "react";
+import BankAccountItem from "./BankAccountItem";
+import { BankAccount } from "../models";
+import EmptyList from "./EmptyList";
+export interface BankAccountListProps {
+bankAccounts: BankAccount[];
+deleteBankAccount: Function;
+}
+const BankAccountList: React.FC<BankAccountListProps> = ({ bankAccounts, deleteBankAccount }) => {
+return (
+<>
+{bankAccounts?.length > 0 ? (
+<List data-test="bankaccount-list">
+{bankAccounts.map((bankAccount: BankAccount) => (
+<BankAccountItem
+key={bankAccount.id}
+bankAccount={bankAccount}
+deleteBankAccount={deleteBankAccount}
+/>
+))}
+</List>
+) : (
+<EmptyList entity="Bank Accounts" />
+)}
+</>
+);
+};
+export default BankAccountList;
+
+--- FILE: src/components/BankAccountItem.tsx ---
+import React from "react";
+import { BankAccount } from "../models";
+export interface BankAccountListItemProps {
+bankAccount: BankAccount;
+deleteBankAccount: Function;
+}
+const BankAccountListItem: React.FC<BankAccountListItemProps> = ({
+bankAccount,
+deleteBankAccount,
+}) => {
+return (
+<ListItem data-test={`bankaccount-list-item-${bankAccount.id}`}>
+<Grid container direction="row" justify="space-between" alignItems="flex-start">
+<Grid item>
+<Typography variant="body1" color="primary" gutterBottom>
+{bankAccount.bankName} {bankAccount.isDeleted ? "(Deleted)" : undefined}
+</Typography>
+</Grid>
+{!bankAccount.isDeleted && (
+<Grid item>
+<Button
+variant="contained"
+color="secondary"
+size="large"
+data-test="bankaccount-delete"
+onClick={() => {
+deleteBankAccount({ id: bankAccount.id });
+}}
+>
+Delete
+</Button>
+</Grid>
+)}
+</Grid>
+</ListItem>
+);
+};
+export default BankAccountListItem;
+
+--- FILE: src/components/EmptyList.tsx ---
+import React from "react";
+const EmptyList: React.FC<{ entity: string; children?: React.ReactNode }> = ({
+entity,
+children,
+}) => {
+return (
+<Box
+display="flex"
+height={600}
+min-height={600}
+alignItems="center"
+justifyContent="center"
+border={1}
+borderColor={grey[200]}
+>
+<Grid
+container
+direction="column"
+justify="center"
+alignItems="center"
+style={{ height: "100%", width: "100%" }}
+spacing={2}
+>
+<Grid item data-test="empty-list-header">
+<Typography component="h2" variant="h6" color="primary" gutterBottom>
+No {entity}
+</Typography>
+</Grid>
+<Grid item>
+<Box
+data-test="empty-list-children"
+display="flex"
+width={300}
+alignItems="center"
+justifyContent="center"
+>
+{children}
+</Box>
+</Grid>
+</Grid>
+</Box>
+);
+};
+export default EmptyList;

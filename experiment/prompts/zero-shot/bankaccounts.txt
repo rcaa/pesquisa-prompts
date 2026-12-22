@@ -1,0 +1,15 @@
+# CYPRESS ACCEPTANCE TEST GENERATION - BANK ACCOUNTS
+
+## Task
+Generate a complete, executable Cypress acceptance test suite in TypeScript for the Bank Accounts feature (target file: `cypress/tests/ui/bankaccounts.spec.ts`) of the Cypress Real World App provided in the system context.
+
+## Scope
+Cover the core end-user workflows and key validation or error behaviors related to listing bank accounts, creating a new bank account, form validation, deleting (soft-deleting) a bank account, and empty/onboarding states.
+
+## Requirements
+- Inspect the application source code, backend routes, Cypress configuration (`cypress.json`), plugins, and custom support commands (`cypress/support/commands.ts`) in the system context to ensure compatibility with the project's exact Cypress version, selectors, and helpers.
+- Include all required setup hooks (e.g., database seeding and authentication when needed) and meaningful assertions validating visible UI behavior and state changes.
+- Do not import external packages that are not installed in `package.json`, and do not leave placeholders, TODOs, or omitted code sections.
+
+## Output Format
+Provide only the complete TypeScript test file inside a single fenced ```typescript code block.

@@ -1,0 +1,614 @@
+# COMPACT CONTEXT: notifications (cypress-realworld-app, Cypress 5.4.0, ground-truth UI specs excluded)
+Express API mount paths (backend/app.ts, apiUrl=http://localhost:3001):
+  /login, /logout, /checkAuth (backend/auth.ts)
+  /users (backend/user-routes.ts), /bankAccounts (backend/bankaccount-routes.ts)
+  /transactions (backend/transaction-routes.ts), /likes (backend/like-routes.ts)
+  /comments (backend/comment-routes.ts), /notifications (backend/notification-routes.ts)
+  /testData (backend/testdata-routes.ts)
+
+--- FILE: package.json ---
+{
+  "name": "cypress-realworld-app",
+  "version": "1.0.0",
+  "dependencies": {
+    "axios": "0.20.0",
+    "dinero.js": "1.8.1",
+    "faker": "5.1.0",
+    "formik": "2.2.0",
+    "react": "16.13.1",
+    "react-router-dom": "5.2.0",
+    "xstate": "4.13.0",
+    "yup": "0.29.3"
+  },
+  "devDependencies": {
+    "@cypress/code-coverage": "3.8.2",
+    "@cypress/instrument-cra": "1.3.2",
+    "cypress": "5.4.0",
+    "nyc": "15.1.0"
+  }
+}
+
+--- FILE: cypress.json ---
+{
+  "baseUrl": "http://localhost:3000",
+  "projectId": "7s5okt",
+  "integrationFolder": "cypress/tests",
+  "viewportHeight": 1000,
+  "viewportWidth": 1280,
+  "firefoxGcInterval": null,
+  "retries": {
+    "runMode": 2,
+    "openMode": 1
+  },
+  "env": {
+    "apiUrl": "http://localhost:3001",
+    "mobileViewportWidthBreakpoint": 414,
+    "coverage": false,
+    "codeCoverage": {
+      "url": "http://localhost:3001/__coverage__"
+    }
+  }
+}
+
+--- FILE: cypress/plugins/index.ts ---
+import _ from "lodash";
+import axios from "axios";
+import dotenv from "dotenv";
+import Promise from "bluebird";
+import { percyHealthCheck } from "@percy/cypress/task";
+import codeCoverageTask from "@cypress/code-coverage/task";
+dotenv.config();
+export default (on, config) => {
+config.env.defaultPassword = process.env.SEED_DEFAULT_USER_PASSWORD;
+config.env.paginationPageSize = process.env.PAGINATION_PAGE_SIZE;
+const testDataApiEndpoint = `${config.env.apiUrl}/testData`;
+const queryDatabase = ({ entity, query }, callback) => {
+const fetchData = async (attrs) => {
+const { data } = await axios.get(`${testDataApiEndpoint}/${entity}`);
+return callback(data, attrs);
+};
+return Array.isArray(query) ? Promise.map(query, fetchData) : fetchData(query);
+};
+on("task", {
+percyHealthCheck,
+async "db:seed"() {
+const { data } = await axios.post(`${testDataApiEndpoint}/seed`);
+return data;
+},
+"filter:database"(queryPayload) {
+return queryDatabase(queryPayload, (data, attrs) => _.filter(data.results, attrs));
+},
+"find:database"(queryPayload) {
+return queryDatabase(queryPayload, (data, attrs) => _.find(data.results, attrs));
+},
+});
+codeCoverageTask(on, config);
+return config;
+};
+
+--- FILE: cypress/support/commands.ts ---
+import { pick } from "lodash/fp";
+import { format as formatDate } from "date-fns";
+import { isMobile } from "./utils";
+Cypress.Commands.add("getBySel", (selector, ...args) => {
+return cy.get(`[data-test=${selector}]`, ...args);
+});
+Cypress.Commands.add("getBySelLike", (selector, ...args) => {
+return cy.get(`[data-test*=${selector}]`, ...args);
+});
+Cypress.Commands.add("login", (username, password, rememberUser = false) => {
+const signinPath = "/signin";
+const log = Cypress.log({
+name: "login",
+displayName: "LOGIN",
+message: [`🔐 Authenticating | ${username}`],
+autoEnd: false,
+});
+cy.server();
+cy.route("POST", "/login").as("loginUser");
+cy.route("GET", "checkAuth").as("getUserProfile");
+cy.location("pathname", { log: false }).then((currentPath) => {
+if (currentPath !== signinPath) {
+cy.visit(signinPath);
+}
+});
+log.snapshot("before");
+cy.getBySel("signin-username").type(username);
+cy.getBySel("signin-password").type(password);
+if (rememberUser) {
+cy.getBySel("signin-remember-me").find("input").check();
+}
+cy.getBySel("signin-submit").click();
+cy.wait("@loginUser").then((loginUser: any) => {
+log.set({
+consoleProps() {
+return {
+username,
+password,
+rememberUser,
+userId: loginUser.response.body.user?.id,
+};
+},
+});
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("loginByApi", (username, password = Cypress.env("defaultPassword")) => {
+return cy.request("POST", `${Cypress.env("apiUrl")}/login`, {
+username,
+password,
+});
+});
+Cypress.Commands.add("reactComponent", { prevSubject: "element" }, ($el) => {
+if ($el.length !== 1) {
+throw new Error(`cy.component() requires element of length 1 but got ${$el.length}`);
+}
+const key = Object.keys($el.get(0)).find((key) => key.startsWith("__reactInternalInstance$"));
+const domFiber = $el.prop(key);
+Cypress.log({
+name: "component",
+consoleProps() {
+return {
+component: domFiber,
+};
+},
+});
+return domFiber.return;
+});
+Cypress.Commands.add("setTransactionAmountRange", (min, max) => {
+cy.getBySel("transaction-list-filter-amount-range-button")
+.scrollIntoView()
+.click({ force: true });
+return cy
+.getBySelLike("filter-amount-range-slider")
+.reactComponent()
+.its("memoizedProps")
+.invoke("onChange", null, [min / 10, max / 10]);
+});
+Cypress.Commands.add("loginByXstate", (username, password = Cypress.env("defaultPassword")) => {
+const log = Cypress.log({
+name: "loginbyxstate",
+displayName: "LOGIN BY XSTATE",
+message: [`🔐 Authenticating | ${username}`],
+autoEnd: false,
+});
+cy.server();
+cy.route("POST", "/login").as("loginUser");
+cy.route("GET", "/checkAuth").as("getUserProfile");
+cy.visit("/signin", { log: false }).then(() => {
+log.snapshot("before");
+});
+cy.window({ log: false }).then((win) => win.authService.send("LOGIN", { username, password }));
+return cy.wait("@loginUser").then((loginUser) => {
+log.set({
+consoleProps() {
+return {
+username,
+password,
+userId: loginUser.response.body.user.id,
+};
+},
+});
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("logoutByXstate", () => {
+cy.server();
+cy.route("POST", "/logout").as("logoutUser");
+const log = Cypress.log({
+name: "logoutByXstate",
+displayName: "LOGOUT BY XSTATE",
+message: [`🔒 Logging out current user`],
+autoEnd: false,
+});
+cy.window({ log: false }).then((win) => {
+log.snapshot("before");
+win.authService.send("LOGOUT");
+});
+return cy.wait("@logoutUser").then(() => {
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("switchUser", (username) => {
+cy.logoutByXstate();
+return cy.loginByXstate(username).then(() => {
+if (isMobile()) {
+cy.getBySel("sidenav-toggle").click();
+cy.getBySel("sidenav-username").contains(username);
+cy.getBySel("sidenav-toggle").click({ force: true });
+} else {
+cy.getBySel("sidenav-username").contains(username);
+}
+cy.getBySel("list-skeleton").should("not.be.visible");
+cy.getBySelLike("transaction-item").should("have.length.greaterThan", 1);
+cy.percySnapshot(`Switch to User ${username}`);
+});
+});
+Cypress.Commands.add("createTransaction", (payload) => {
+const log = Cypress.log({
+name: "createTransaction",
+displayName: "CREATE TRANSACTION",
+message: [`💸 (${payload.transactionType}): ${payload.sender.id} <> ${payload.receiver.id}`],
+autoEnd: false,
+consoleProps() {
+return payload;
+},
+});
+return cy
+.window({ log: false })
+.then((win) => {
+log.snapshot("before");
+win.createTransactionService.send("SET_USERS", payload);
+const createPayload = pick(["amount", "description", "transactionType"], payload);
+return win.createTransactionService.send("CREATE", {
+...createPayload,
+senderId: payload.sender.id,
+receiverId: payload.receiver.id,
+});
+})
+.then(() => {
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("nextTransactionFeedPage", (service, page) => {
+const log = Cypress.log({
+name: "nextTransactionFeedPage",
+displayName: "NEXT TRANSACTION FEED PAGE",
+message: [`📃 Fetching page ${page} with ${service}`],
+autoEnd: false,
+consoleProps() {
+return {
+service,
+page,
+};
+},
+});
+return cy
+.window({ log: false })
+.then((win) => {
+log.snapshot("before");
+return win[service].send("FETCH", { page });
+})
+.then(() => {
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("pickDateRange", (startDate, endDate) => {
+const log = Cypress.log({
+name: "pickDateRange",
+displayName: "PICK DATE RANGE",
+message: [`🗓 ${startDate.toDateString()} to ${endDate.toDateString()}`],
+autoEnd: false,
+consoleProps() {
+return {
+startDate,
+endDate,
+};
+},
+});
+const selectDate = (date: number) => {
+return cy.get(`[data-date='${formatDate(date, "yyyy-MM-dd")}']`).click({ force: true });
+};
+cy.wrap(startDate.getTime()).then((now) => {
+log.snapshot("before");
+cy.clock(now, ["Date"]);
+});
+cy.getBySelLike("filter-date-range-button").click({ force: true });
+cy.get(".Cal__Header__root").should("be.visible");
+selectDate(startDate);
+selectDate(endDate).then(() => {
+log.snapshot("after");
+log.end();
+});
+cy.get(".Cal__Header__root").should("not.be.visible");
+});
+Cypress.Commands.add("database", (operation, entity, query, logTask = false) => {
+const params = {
+entity,
+query,
+};
+const log = Cypress.log({
+name: "database",
+displayName: "DATABASE",
+message: [`🔎 ${operation}ing within ${entity} data`],
+autoEnd: false,
+consoleProps() {
+return params;
+},
+});
+return cy.task(`${operation}:database`, params, { log: logTask }).then((data) => {
+log.snapshot();
+log.end();
+return data;
+});
+});
+
+--- FILE: cypress/support/utils.ts ---
+export const isMobile = () => {
+return Cypress.config("viewportWidth") < Cypress.env("mobileViewportWidthBreakpoint");
+};
+
+--- FILE: backend/testdata-routes.ts ---
+import express from "express";
+import { getAllForEntity, seedDatabase } from "./database";
+import { validateMiddleware } from "./helpers";
+import { isValidEntityValidator } from "./validators";
+import { DbSchema } from "../src/models/db-schema";
+const router = express.Router();
+router.post("/seed", (req, res) => {
+seedDatabase();
+res.sendStatus(200);
+});
+router.get("/:entity", validateMiddleware([...isValidEntityValidator]), (req, res) => {
+const { entity } = req.params;
+const results = getAllForEntity(entity as keyof DbSchema);
+res.status(200);
+res.json({ results });
+});
+export default router;
+
+--- FILE: backend/notification-routes.ts ---
+import express from "express";
+import {
+createNotifications,
+updateNotificationById,
+getUnreadNotificationsByUserId,
+} from "./database";
+import { ensureAuthenticated, validateMiddleware } from "./helpers";
+import {
+isNotificationsBodyValidator,
+shortIdValidation,
+isNotificationPatchValidator,
+} from "./validators";
+const router = express.Router();
+router.get("/", ensureAuthenticated, (req, res) => {
+const notifications = getUnreadNotificationsByUserId(req.user?.id!);
+res.status(200);
+res.json({ results: notifications });
+});
+router.post(
+"/bulk",
+ensureAuthenticated,
+validateMiddleware([...isNotificationsBodyValidator]),
+(req, res) => {
+const { items } = req.body;
+const notifications = createNotifications(req.user?.id!, items);
+res.status(200);
+res.json({ results: notifications });
+}
+);
+router.patch(
+"/:notificationId",
+ensureAuthenticated,
+validateMiddleware([shortIdValidation("notificationId"), ...isNotificationPatchValidator]),
+(req, res) => {
+const { notificationId } = req.params;
+updateNotificationById(req.user?.id!, notificationId, req.body);
+res.sendStatus(204);
+}
+);
+export default router;
+
+--- FILE: src/containers/NotificationsContainer.tsx ---
+import React, { useEffect } from "react";
+import { Interpreter } from "xstate";
+import { useService } from "@xstate/react";
+import { NotificationUpdatePayload } from "../models";
+import NotificationList from "../components/NotificationList";
+import { DataContext, DataSchema, DataEvents } from "../machines/dataMachine";
+import { AuthMachineContext, AuthMachineEvents } from "../machines/authMachine";
+export interface Props {
+authService: Interpreter<AuthMachineContext, any, AuthMachineEvents, any>;
+notificationsService: Interpreter<DataContext, DataSchema, DataEvents, any>;
+}
+const NotificationsContainer: React.FC<Props> = ({ authService, notificationsService }) => {
+const [authState] = useService(authService);
+const [notificationsState, sendNotifications] = useService(notificationsService);
+useEffect(() => {
+sendNotifications({ type: "FETCH" });
+}, [authState, sendNotifications]);
+const updateNotification = (payload: NotificationUpdatePayload) =>
+sendNotifications("UPDATE", payload);
+return (
+<Paper>
+<Typography component="h2" variant="h6" color="primary" gutterBottom>
+Notifications
+</Typography>
+<NotificationList
+notifications={notificationsState?.context?.results!}
+updateNotification={updateNotification}
+/>
+</Paper>
+);
+};
+export default NotificationsContainer;
+
+--- FILE: src/components/NotificationList.tsx ---
+import React from "react";
+import NotificationListItem from "./NotificationListItem";
+import { NotificationResponseItem } from "../models";
+import EmptyList from "./EmptyList";
+import { ReactComponent as RemindersIllustration } from "../svgs/undraw_reminders_697p.svg";
+export interface NotificationsListProps {
+notifications: NotificationResponseItem[];
+updateNotification: Function;
+}
+const NotificationsList: React.FC<NotificationsListProps> = ({
+notifications,
+updateNotification,
+}) => {
+return (
+<>
+{notifications?.length > 0 ? (
+<List data-test="notifications-list">
+{notifications.map((notification: NotificationResponseItem) => (
+<NotificationListItem
+key={notification.id}
+notification={notification}
+updateNotification={updateNotification}
+/>
+))}
+</List>
+) : (
+<EmptyList entity="Notifications">
+<RemindersIllustration style={{ height: 200, width: 250, marginBottom: 30 }} />
+</EmptyList>
+)}
+</>
+);
+};
+export default NotificationsList;
+
+--- FILE: src/components/NotificationListItem.tsx ---
+import React from "react";
+import { NotificationResponseItem } from "../models";
+import {
+isCommentNotification,
+isLikeNotification,
+isPaymentNotification,
+isPaymentRequestedNotification,
+isPaymentReceivedNotification,
+} from "../utils/transactionUtils";
+export interface NotificationListItemProps {
+notification: NotificationResponseItem;
+updateNotification: Function;
+}
+const NotificationListItem: React.FC<NotificationListItemProps> = ({
+notification,
+updateNotification,
+}) => {
+const theme = useTheme();
+let listItemText = undefined;
+let listItemIcon = undefined;
+const xsBreakpoint = useMediaQuery(theme.breakpoints.only("xs"));
+if (isCommentNotification(notification)) {
+listItemIcon = <CommentIcon />;
+listItemText = `${notification.userFullName} commented on a transaction.`;
+}
+if (isLikeNotification(notification)) {
+listItemIcon = <LikeIcon />;
+listItemText = `${notification.userFullName} liked a transaction.`;
+}
+if (isPaymentNotification(notification)) {
+if (isPaymentRequestedNotification(notification)) {
+listItemIcon = <PaymentIcon />;
+listItemText = `${notification.userFullName} requested payment.`;
+} else if (isPaymentReceivedNotification(notification)) {
+listItemIcon = <MonetizationOnIcon />;
+listItemText = `${notification.userFullName} received payment.`;
+}
+}
+return (
+<ListItem data-test={`notification-list-item-${notification.id}`}>
+<ListItemIcon>{listItemIcon!}</ListItemIcon>
+<ListItemText primary={listItemText} />
+{xsBreakpoint && (
+<IconButton
+aria-label="mark as read"
+color="primary"
+onClick={() => updateNotification({ id: notification.id, isRead: true })}
+data-test={`notification-mark-read-${notification.id}`}
+>
+<CheckIcon />
+</IconButton>
+)}
+{!xsBreakpoint && (
+<Button
+color="primary"
+size="small"
+onClick={() => updateNotification({ id: notification.id, isRead: true })}
+data-test={`notification-mark-read-${notification.id}`}
+>
+Dismiss
+</Button>
+)}
+</ListItem>
+);
+};
+export default NotificationListItem;
+
+--- FILE: src/components/NavBar.tsx ---
+import React from "react";
+import clsx from "clsx";
+import { Link as RouterLink, useLocation } from "react-router-dom";
+import { Interpreter } from "xstate";
+import { DataContext, DataEvents } from "../machines/dataMachine";
+import { useService } from "@xstate/react";
+import TransactionNavTabs from "./TransactionNavTabs";
+import { ReactComponent as RWALogo } from "../svgs/rwa-logo.svg";
+import { ReactComponent as RWALogoIcon } from "../svgs/rwa-icon-logo.svg";
+const drawerWidth = 240;
+interface NavBarProps {
+drawerOpen: boolean;
+toggleDrawer: Function;
+notificationsService: Interpreter<DataContext, any, DataEvents, any>;
+}
+const NavBar: React.FC<NavBarProps> = ({ drawerOpen, toggleDrawer, notificationsService }) => {
+const match = useLocation();
+const theme = useTheme();
+const [notificationsState] = useService(notificationsService);
+const allNotifications = notificationsState?.context?.results;
+const xsBreakpoint = useMediaQuery(theme.breakpoints.only("xs"));
+return (
+<AppBar position="absolute" className={clsx(classes.appBar, drawerOpen && classes.appBarShift)}>
+<Toolbar>
+<IconButton
+data-test="sidenav-toggle"
+edge="start"
+color="inherit"
+aria-label="open drawer"
+onClick={() => toggleDrawer()}
+>
+<MenuIcon data-test="drawer-icon" />
+</IconButton>
+<Typography
+component="h1"
+variant="h6"
+color="inherit"
+noWrap
+data-test="app-name-logo"
+>
+<Link to="/" style={{ color: "#fff", textDecoration: "none" }} component={RouterLink}>
+{xsBreakpoint ? (
+<RWALogoIcon />
+) : (
+<RWALogo />
+)}
+</Link>
+</Typography>
+<Button
+variant="contained"
+color="inherit"
+component={RouterLink}
+to="/transaction/new"
+data-test="nav-top-new-transaction"
+>
+<AttachMoneyIcon /> New
+</Button>
+<IconButton
+color="inherit"
+component={RouterLink}
+to="/notifications"
+data-test="nav-top-notifications-link"
+>
+<Badge
+badgeContent={allNotifications ? allNotifications.length : undefined}
+data-test="nav-top-notifications-count"
+classes={{ badge: classes.customBadge }}
+>
+<NotificationsIcon />
+</Badge>
+</IconButton>
+</Toolbar>
+{(match.pathname === "/" || RegExp("/(?:public|contacts|personal)").test(match.pathname)) && (
+<TransactionNavTabs />
+)}
+</AppBar>
+);
+};
+export default NavBar;

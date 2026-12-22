@@ -1,0 +1,15 @@
+# CYPRESS ACCEPTANCE TEST GENERATION - TRANSACTION FEEDS
+
+## Task
+Generate a complete, executable Cypress acceptance test suite in TypeScript for the Transaction Feeds feature (target file: `cypress/tests/ui/transaction-feeds.spec.ts`) of the Cypress Real World App provided in the system context.
+
+## Scope
+Cover the core end-user workflows and key validation or error behaviors related to browsing public, contacts, and personal transaction feeds, pagination, navigation drawer behavior, and filtering transactions by date range and amount range.
+
+## Requirements
+- Inspect the application source code, backend routes, Cypress configuration (`cypress.json`), plugins, and custom support commands (`cypress/support/commands.ts`) in the system context to ensure compatibility with the project's exact Cypress version, selectors, and helpers.
+- Include all required setup hooks (e.g., database seeding and authentication when needed) and meaningful assertions validating visible UI behavior and state changes.
+- Do not import external packages that are not installed in `package.json`, and do not leave placeholders, TODOs, or omitted code sections.
+
+## Approach (Chain-of-Thought)
+Before writing the test code, think through the task step by step. Explicitly reason about the relevant routes, Cypress version APIs, setup hooks, selectors, custom commands, and user scenarios from the project context. After your reasoning, provide the final complete TypeScript test file inside a single fenced ```typescript code block.

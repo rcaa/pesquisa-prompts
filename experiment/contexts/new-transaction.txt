@@ -1,0 +1,970 @@
+# COMPACT CONTEXT: new-transaction (cypress-realworld-app, Cypress 5.4.0, ground-truth UI specs excluded)
+Express API mount paths (backend/app.ts, apiUrl=http://localhost:3001):
+  /login, /logout, /checkAuth (backend/auth.ts)
+  /users (backend/user-routes.ts), /bankAccounts (backend/bankaccount-routes.ts)
+  /transactions (backend/transaction-routes.ts), /likes (backend/like-routes.ts)
+  /comments (backend/comment-routes.ts), /notifications (backend/notification-routes.ts)
+  /testData (backend/testdata-routes.ts)
+
+--- FILE: package.json ---
+{
+  "name": "cypress-realworld-app",
+  "version": "1.0.0",
+  "dependencies": {
+    "axios": "0.20.0",
+    "dinero.js": "1.8.1",
+    "faker": "5.1.0",
+    "formik": "2.2.0",
+    "react": "16.13.1",
+    "react-router-dom": "5.2.0",
+    "xstate": "4.13.0",
+    "yup": "0.29.3"
+  },
+  "devDependencies": {
+    "@cypress/code-coverage": "3.8.2",
+    "@cypress/instrument-cra": "1.3.2",
+    "cypress": "5.4.0",
+    "nyc": "15.1.0"
+  }
+}
+
+--- FILE: cypress.json ---
+{
+  "baseUrl": "http://localhost:3000",
+  "projectId": "7s5okt",
+  "integrationFolder": "cypress/tests",
+  "viewportHeight": 1000,
+  "viewportWidth": 1280,
+  "firefoxGcInterval": null,
+  "retries": {
+    "runMode": 2,
+    "openMode": 1
+  },
+  "env": {
+    "apiUrl": "http://localhost:3001",
+    "mobileViewportWidthBreakpoint": 414,
+    "coverage": false,
+    "codeCoverage": {
+      "url": "http://localhost:3001/__coverage__"
+    }
+  }
+}
+
+--- FILE: cypress/plugins/index.ts ---
+import _ from "lodash";
+import axios from "axios";
+import dotenv from "dotenv";
+import Promise from "bluebird";
+import { percyHealthCheck } from "@percy/cypress/task";
+import codeCoverageTask from "@cypress/code-coverage/task";
+dotenv.config();
+export default (on, config) => {
+config.env.defaultPassword = process.env.SEED_DEFAULT_USER_PASSWORD;
+config.env.paginationPageSize = process.env.PAGINATION_PAGE_SIZE;
+const testDataApiEndpoint = `${config.env.apiUrl}/testData`;
+const queryDatabase = ({ entity, query }, callback) => {
+const fetchData = async (attrs) => {
+const { data } = await axios.get(`${testDataApiEndpoint}/${entity}`);
+return callback(data, attrs);
+};
+return Array.isArray(query) ? Promise.map(query, fetchData) : fetchData(query);
+};
+on("task", {
+percyHealthCheck,
+async "db:seed"() {
+const { data } = await axios.post(`${testDataApiEndpoint}/seed`);
+return data;
+},
+"filter:database"(queryPayload) {
+return queryDatabase(queryPayload, (data, attrs) => _.filter(data.results, attrs));
+},
+"find:database"(queryPayload) {
+return queryDatabase(queryPayload, (data, attrs) => _.find(data.results, attrs));
+},
+});
+codeCoverageTask(on, config);
+return config;
+};
+
+--- FILE: cypress/support/commands.ts ---
+import { pick } from "lodash/fp";
+import { format as formatDate } from "date-fns";
+import { isMobile } from "./utils";
+Cypress.Commands.add("getBySel", (selector, ...args) => {
+return cy.get(`[data-test=${selector}]`, ...args);
+});
+Cypress.Commands.add("getBySelLike", (selector, ...args) => {
+return cy.get(`[data-test*=${selector}]`, ...args);
+});
+Cypress.Commands.add("login", (username, password, rememberUser = false) => {
+const signinPath = "/signin";
+const log = Cypress.log({
+name: "login",
+displayName: "LOGIN",
+message: [`🔐 Authenticating | ${username}`],
+autoEnd: false,
+});
+cy.server();
+cy.route("POST", "/login").as("loginUser");
+cy.route("GET", "checkAuth").as("getUserProfile");
+cy.location("pathname", { log: false }).then((currentPath) => {
+if (currentPath !== signinPath) {
+cy.visit(signinPath);
+}
+});
+log.snapshot("before");
+cy.getBySel("signin-username").type(username);
+cy.getBySel("signin-password").type(password);
+if (rememberUser) {
+cy.getBySel("signin-remember-me").find("input").check();
+}
+cy.getBySel("signin-submit").click();
+cy.wait("@loginUser").then((loginUser: any) => {
+log.set({
+consoleProps() {
+return {
+username,
+password,
+rememberUser,
+userId: loginUser.response.body.user?.id,
+};
+},
+});
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("loginByApi", (username, password = Cypress.env("defaultPassword")) => {
+return cy.request("POST", `${Cypress.env("apiUrl")}/login`, {
+username,
+password,
+});
+});
+Cypress.Commands.add("reactComponent", { prevSubject: "element" }, ($el) => {
+if ($el.length !== 1) {
+throw new Error(`cy.component() requires element of length 1 but got ${$el.length}`);
+}
+const key = Object.keys($el.get(0)).find((key) => key.startsWith("__reactInternalInstance$"));
+const domFiber = $el.prop(key);
+Cypress.log({
+name: "component",
+consoleProps() {
+return {
+component: domFiber,
+};
+},
+});
+return domFiber.return;
+});
+Cypress.Commands.add("setTransactionAmountRange", (min, max) => {
+cy.getBySel("transaction-list-filter-amount-range-button")
+.scrollIntoView()
+.click({ force: true });
+return cy
+.getBySelLike("filter-amount-range-slider")
+.reactComponent()
+.its("memoizedProps")
+.invoke("onChange", null, [min / 10, max / 10]);
+});
+Cypress.Commands.add("loginByXstate", (username, password = Cypress.env("defaultPassword")) => {
+const log = Cypress.log({
+name: "loginbyxstate",
+displayName: "LOGIN BY XSTATE",
+message: [`🔐 Authenticating | ${username}`],
+autoEnd: false,
+});
+cy.server();
+cy.route("POST", "/login").as("loginUser");
+cy.route("GET", "/checkAuth").as("getUserProfile");
+cy.visit("/signin", { log: false }).then(() => {
+log.snapshot("before");
+});
+cy.window({ log: false }).then((win) => win.authService.send("LOGIN", { username, password }));
+return cy.wait("@loginUser").then((loginUser) => {
+log.set({
+consoleProps() {
+return {
+username,
+password,
+userId: loginUser.response.body.user.id,
+};
+},
+});
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("logoutByXstate", () => {
+cy.server();
+cy.route("POST", "/logout").as("logoutUser");
+const log = Cypress.log({
+name: "logoutByXstate",
+displayName: "LOGOUT BY XSTATE",
+message: [`🔒 Logging out current user`],
+autoEnd: false,
+});
+cy.window({ log: false }).then((win) => {
+log.snapshot("before");
+win.authService.send("LOGOUT");
+});
+return cy.wait("@logoutUser").then(() => {
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("switchUser", (username) => {
+cy.logoutByXstate();
+return cy.loginByXstate(username).then(() => {
+if (isMobile()) {
+cy.getBySel("sidenav-toggle").click();
+cy.getBySel("sidenav-username").contains(username);
+cy.getBySel("sidenav-toggle").click({ force: true });
+} else {
+cy.getBySel("sidenav-username").contains(username);
+}
+cy.getBySel("list-skeleton").should("not.be.visible");
+cy.getBySelLike("transaction-item").should("have.length.greaterThan", 1);
+cy.percySnapshot(`Switch to User ${username}`);
+});
+});
+Cypress.Commands.add("createTransaction", (payload) => {
+const log = Cypress.log({
+name: "createTransaction",
+displayName: "CREATE TRANSACTION",
+message: [`💸 (${payload.transactionType}): ${payload.sender.id} <> ${payload.receiver.id}`],
+autoEnd: false,
+consoleProps() {
+return payload;
+},
+});
+return cy
+.window({ log: false })
+.then((win) => {
+log.snapshot("before");
+win.createTransactionService.send("SET_USERS", payload);
+const createPayload = pick(["amount", "description", "transactionType"], payload);
+return win.createTransactionService.send("CREATE", {
+...createPayload,
+senderId: payload.sender.id,
+receiverId: payload.receiver.id,
+});
+})
+.then(() => {
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("nextTransactionFeedPage", (service, page) => {
+const log = Cypress.log({
+name: "nextTransactionFeedPage",
+displayName: "NEXT TRANSACTION FEED PAGE",
+message: [`📃 Fetching page ${page} with ${service}`],
+autoEnd: false,
+consoleProps() {
+return {
+service,
+page,
+};
+},
+});
+return cy
+.window({ log: false })
+.then((win) => {
+log.snapshot("before");
+return win[service].send("FETCH", { page });
+})
+.then(() => {
+log.snapshot("after");
+log.end();
+});
+});
+Cypress.Commands.add("pickDateRange", (startDate, endDate) => {
+const log = Cypress.log({
+name: "pickDateRange",
+displayName: "PICK DATE RANGE",
+message: [`🗓 ${startDate.toDateString()} to ${endDate.toDateString()}`],
+autoEnd: false,
+consoleProps() {
+return {
+startDate,
+endDate,
+};
+},
+});
+const selectDate = (date: number) => {
+return cy.get(`[data-date='${formatDate(date, "yyyy-MM-dd")}']`).click({ force: true });
+};
+cy.wrap(startDate.getTime()).then((now) => {
+log.snapshot("before");
+cy.clock(now, ["Date"]);
+});
+cy.getBySelLike("filter-date-range-button").click({ force: true });
+cy.get(".Cal__Header__root").should("be.visible");
+selectDate(startDate);
+selectDate(endDate).then(() => {
+log.snapshot("after");
+log.end();
+});
+cy.get(".Cal__Header__root").should("not.be.visible");
+});
+Cypress.Commands.add("database", (operation, entity, query, logTask = false) => {
+const params = {
+entity,
+query,
+};
+const log = Cypress.log({
+name: "database",
+displayName: "DATABASE",
+message: [`🔎 ${operation}ing within ${entity} data`],
+autoEnd: false,
+consoleProps() {
+return params;
+},
+});
+return cy.task(`${operation}:database`, params, { log: logTask }).then((data) => {
+log.snapshot();
+log.end();
+return data;
+});
+});
+
+--- FILE: cypress/support/utils.ts ---
+export const isMobile = () => {
+return Cypress.config("viewportWidth") < Cypress.env("mobileViewportWidthBreakpoint");
+};
+
+--- FILE: backend/testdata-routes.ts ---
+import express from "express";
+import { getAllForEntity, seedDatabase } from "./database";
+import { validateMiddleware } from "./helpers";
+import { isValidEntityValidator } from "./validators";
+import { DbSchema } from "../src/models/db-schema";
+const router = express.Router();
+router.post("/seed", (req, res) => {
+seedDatabase();
+res.sendStatus(200);
+});
+router.get("/:entity", validateMiddleware([...isValidEntityValidator]), (req, res) => {
+const { entity } = req.params;
+const results = getAllForEntity(entity as keyof DbSchema);
+res.status(200);
+res.json({ results });
+});
+export default router;
+
+--- FILE: backend/transaction-routes.ts ---
+import express from "express";
+import { remove, isEmpty, slice, concat } from "lodash/fp";
+import {
+getTransactionsForUserContacts,
+createTransaction,
+updateTransactionById,
+getPublicTransactionsDefaultSort,
+getTransactionByIdForApi,
+getTransactionsForUserForApi,
+getPublicTransactionsByQuery,
+} from "./database";
+import { ensureAuthenticated, validateMiddleware } from "./helpers";
+import {
+sanitizeTransactionStatus,
+sanitizeRequestStatus,
+isTransactionQSValidator,
+isTransactionPayloadValidator,
+shortIdValidation,
+isTransactionPatchValidator,
+isTransactionPublicQSValidator,
+} from "./validators";
+import { getPaginatedItems } from "../src/utils/transactionUtils";
+const router = express.Router();
+router.get(
+"/",
+ensureAuthenticated,
+validateMiddleware([
+sanitizeTransactionStatus,
+sanitizeRequestStatus,
+...isTransactionQSValidator,
+]),
+(req, res) => {
+const transactions = getTransactionsForUserForApi(req.user?.id!, req.query);
+const { totalPages, data: paginatedItems } = getPaginatedItems(
+req.query.page,
+req.query.limit,
+transactions
+);
+res.status(200);
+res.json({
+pageData: {
+page: res.locals.paginate.page,
+limit: res.locals.paginate.limit,
+hasNextPages: res.locals.paginate.hasNextPages(totalPages),
+totalPages,
+},
+results: paginatedItems,
+});
+}
+);
+router.get(
+"/contacts",
+ensureAuthenticated,
+validateMiddleware([
+sanitizeTransactionStatus,
+sanitizeRequestStatus,
+...isTransactionQSValidator,
+]),
+(req, res) => {
+const transactions = getTransactionsForUserContacts(req.user?.id!, req.query);
+const { totalPages, data: paginatedItems } = getPaginatedItems(
+req.query.page,
+req.query.limit,
+transactions
+);
+res.status(200);
+res.json({
+pageData: {
+page: res.locals.paginate.page,
+limit: res.locals.paginate.limit,
+hasNextPages: res.locals.paginate.hasNextPages(totalPages),
+totalPages,
+},
+results: paginatedItems,
+});
+}
+);
+router.get(
+"/public",
+ensureAuthenticated,
+validateMiddleware(isTransactionPublicQSValidator),
+(req, res) => {
+const isFirstPage = req.query.page === 1;
+let transactions = !isEmpty(req.query)
+? getPublicTransactionsByQuery(req.user?.id!, req.query)
+:
+getPublicTransactionsDefaultSort(req.user?.id!);
+const { contactsTransactions, publicTransactions } = transactions;
+let publicTransactionsWithContacts;
+if (isFirstPage) {
+const firstFiveContacts = slice(0, 5, contactsTransactions);
+publicTransactionsWithContacts = concat(firstFiveContacts, publicTransactions);
+}
+const { totalPages, data: paginatedItems } = getPaginatedItems(
+req.query.page,
+req.query.limit,
+isFirstPage ? publicTransactionsWithContacts : publicTransactions
+);
+res.status(200);
+res.json({
+pageData: {
+page: res.locals.paginate.page,
+limit: res.locals.paginate.limit,
+hasNextPages: res.locals.paginate.hasNextPages(totalPages),
+totalPages,
+},
+results: paginatedItems,
+});
+}
+);
+router.post(
+"/",
+ensureAuthenticated,
+validateMiddleware(isTransactionPayloadValidator),
+(req, res) => {
+const transactionPayload = req.body;
+const transactionType = transactionPayload.transactionType;
+remove("transactionType", transactionPayload);
+const transaction = createTransaction(req.user?.id!, transactionType, transactionPayload);
+res.status(200);
+res.json({ transaction });
+}
+);
+router.get(
+"/:transactionId",
+ensureAuthenticated,
+validateMiddleware([shortIdValidation("transactionId")]),
+(req, res) => {
+const { transactionId } = req.params;
+const transaction = getTransactionByIdForApi(transactionId);
+res.status(200);
+res.json({ transaction });
+}
+);
+router.patch(
+"/:transactionId",
+ensureAuthenticated,
+validateMiddleware([shortIdValidation("transactionId"), ...isTransactionPatchValidator]),
+(req, res) => {
+const { transactionId } = req.params;
+updateTransactionById(transactionId, req.body);
+res.sendStatus(204);
+}
+);
+export default router;
+
+--- FILE: src/containers/TransactionCreateContainer.tsx ---
+import React, { useEffect } from "react";
+import { useMachine, useService } from "@xstate/react";
+import { User, TransactionPayload } from "../models";
+import TransactionCreateStepOne from "../components/TransactionCreateStepOne";
+import TransactionCreateStepTwo from "../components/TransactionCreateStepTwo";
+import TransactionCreateStepThree from "../components/TransactionCreateStepThree";
+import { createTransactionMachine } from "../machines/createTransactionMachine";
+import { usersMachine } from "../machines/usersMachine";
+import { debounce } from "lodash/fp";
+import { Interpreter } from "xstate";
+import { AuthMachineContext, AuthMachineEvents } from "../machines/authMachine";
+import { SnackbarSchema, SnackbarContext, SnackbarEvents } from "../machines/snackbarMachine";
+export interface Props {
+authService: Interpreter<AuthMachineContext, any, AuthMachineEvents, any>;
+snackbarService: Interpreter<SnackbarContext, SnackbarSchema, SnackbarEvents, any>;
+}
+const TransactionCreateContainer: React.FC<Props> = ({ authService, snackbarService }) => {
+const [authState] = useService(authService);
+const [, sendSnackbar] = useService(snackbarService);
+const [createTransactionState, sendCreateTransaction, createTransactionService] = useMachine(
+createTransactionMachine
+);
+window.createTransactionService = createTransactionService;
+const [usersState, sendUsers] = useMachine(usersMachine);
+useEffect(() => {
+sendUsers({ type: "FETCH" });
+}, [sendUsers]);
+const sender = authState?.context?.user;
+const setReceiver = (receiver: User) => {
+sendCreateTransaction("SET_USERS", { sender, receiver });
+};
+const createTransaction = (payload: TransactionPayload) => {
+sendCreateTransaction("CREATE", payload);
+};
+const userListSearch = debounce(200, (payload: any) => sendUsers("FETCH", payload));
+const showSnackbar = (payload: SnackbarContext) => sendSnackbar("SHOW", payload);
+let activeStep;
+if (createTransactionState.matches("stepTwo")) {
+activeStep = 1;
+} else if (createTransactionState.matches("stepThree")) {
+activeStep = 3;
+} else {
+activeStep = 0;
+}
+return (
+<>
+<Stepper activeStep={activeStep}>
+<Step key={"stepOne"}>
+<StepLabel>Select Contact</StepLabel>
+</Step>
+<Step key={"stepTwo"}>
+<StepLabel>Payment</StepLabel>
+</Step>
+<Step key={"stepThree"}>
+<StepLabel>Complete</StepLabel>
+</Step>
+</Stepper>
+{createTransactionState.matches("stepOne") && (
+<TransactionCreateStepOne
+setReceiver={setReceiver}
+users={usersState.context.results!}
+userListSearch={userListSearch}
+/>
+)}
+{sender && createTransactionState.matches("stepTwo") && (
+<TransactionCreateStepTwo
+receiver={createTransactionState.context.receiver}
+sender={sender}
+createTransaction={createTransaction}
+showSnackbar={showSnackbar}
+/>
+)}
+{createTransactionState.matches("stepThree") && (
+<TransactionCreateStepThree createTransactionService={createTransactionService} />
+)}
+</>
+);
+};
+export default TransactionCreateContainer;
+
+--- FILE: src/components/TransactionCreateStepOne.tsx ---
+import React from "react";
+import UsersList from "./UsersList";
+import { User } from "../models";
+import UserListSearchForm from "./UserListSearchForm";
+export interface TransactionCreateStepOneProps {
+setReceiver: Function;
+userListSearch: Function;
+users: User[];
+}
+const TransactionCreateStepOne: React.FC<TransactionCreateStepOneProps> = ({
+setReceiver,
+userListSearch,
+users,
+}) => {
+return (
+<Paper elevation={0}>
+<UserListSearchForm userListSearch={userListSearch} />
+<UsersList users={users} setReceiver={setReceiver} />
+</Paper>
+);
+};
+export default TransactionCreateStepOne;
+
+--- FILE: src/components/TransactionCreateStepTwo.tsx ---
+import React, { useState } from "react";
+import NumberFormat from "react-number-format";
+import { Formik, Form, Field, FieldProps } from "formik";
+import { string, object, number } from "yup";
+import { User } from "../models";
+const validationSchema = object({
+amount: number().required("Please enter a valid amount"),
+description: string().required("Please enter a note"),
+senderId: string(),
+receiverId: string(),
+});
+interface NumberFormatCustomProps {
+inputRef: (instance: NumberFormat | null) => void;
+onChange: (event: { target: { value: string } }) => void;
+}
+function NumberFormatCustom(props: NumberFormatCustomProps) {
+const { inputRef, onChange, ...other } = props;
+return (
+<NumberFormat
+{...other}
+getInputRef={inputRef}
+onValueChange={(values) => {
+onChange({
+target: {
+...other,
+value: values.value,
+},
+});
+}}
+thousandSeparator
+isNumericString
+prefix="$"
+/>
+);
+}
+export interface TransactionCreateStepTwoProps {
+receiver: User;
+sender: User;
+createTransaction: Function;
+showSnackbar: Function;
+}
+interface FormValues {
+amount: number | "";
+description: string;
+senderId: string;
+receiverId: string;
+}
+const TransactionCreateStepTwo: React.FC<TransactionCreateStepTwoProps> = ({
+receiver,
+sender,
+createTransaction,
+showSnackbar,
+}) => {
+const [transactionType, setTransactionType] = useState<string>();
+const initialValues: FormValues = {
+amount: "",
+description: "",
+senderId: sender.id,
+receiverId: receiver.id,
+};
+return (
+<Paper elevation={0}>
+<Box display="flex" height={200} alignItems="center" justifyContent="center">
+<Grid container direction="column" justify="flex-start" alignItems="center">
+<Grid item>
+<Avatar src={receiver.avatar} />
+</Grid>
+<Grid item>
+<Typography component="h2" variant="h6" color="primary" gutterBottom>
+{receiver.firstName} {receiver.lastName}
+{transactionType}
+</Typography>
+</Grid>
+</Grid>
+</Box>
+<Container maxWidth="xs">
+<Formik
+initialValues={initialValues}
+validationSchema={validationSchema}
+validateOnMount={true}
+onSubmit={(values, { setSubmitting }) => {
+setSubmitting(true);
+setTransactionType(undefined);
+createTransaction({ transactionType, ...values });
+showSnackbar({
+severity: "success",
+message: "Transaction Submitted!",
+});
+}}
+>
+{({ isValid, isSubmitting }) => (
+<Form data-test="transaction-create-form">
+<Field name="amount">
+{({ field, meta: { error, value, initialValue, touched } }: FieldProps) => (
+<TextField
+variant="outlined"
+margin="dense"
+fullWidth
+required
+autoFocus
+id={"transaction-create-amount-input"}
+type="text"
+placeholder="Amount"
+data-test={"transaction-create-amount-input"}
+error={(touched || value !== initialValue) && Boolean(error)}
+helperText={touched || value !== initialValue ? error : ""}
+InputProps={{
+inputComponent: NumberFormatCustom as any,
+inputProps: { id: "amount" },
+}}
+{...field}
+/>
+)}
+</Field>
+<Field name="description">
+{({ field, meta: { error, value, initialValue, touched } }: FieldProps) => (
+<TextField
+variant="outlined"
+margin="dense"
+fullWidth
+required
+id={"transaction-create-description-input"}
+type="text"
+placeholder="Add a note"
+data-test={"transaction-create-description-input"}
+error={(touched || value !== initialValue) && Boolean(error)}
+helperText={touched || value !== initialValue ? error : ""}
+{...field}
+/>
+)}
+</Field>
+<Grid container spacing={2} direction="row" justify="center" alignItems="center">
+<Grid item>
+<Button
+type="submit"
+fullWidth
+variant="contained"
+color="primary"
+data-test="transaction-create-submit-request"
+disabled={!isValid || isSubmitting}
+onClick={() => setTransactionType("request")}
+>
+Request
+</Button>
+</Grid>
+<Grid item>
+<Button
+type="submit"
+fullWidth
+variant="contained"
+color="primary"
+data-test="transaction-create-submit-payment"
+disabled={!isValid || isSubmitting}
+onClick={() => setTransactionType("payment")}
+>
+Pay
+</Button>
+</Grid>
+</Grid>
+</Form>
+)}
+</Formik>
+</Container>
+</Paper>
+);
+};
+export default TransactionCreateStepTwo;
+
+--- FILE: src/components/TransactionCreateStepThree.tsx ---
+import React from "react";
+import { Link as RouterLink, useHistory } from "react-router-dom";
+import { Interpreter } from "xstate";
+import {
+CreateTransactionMachineContext,
+CreateTransactionMachineEvents,
+} from "../machines/createTransactionMachine";
+import { useService } from "@xstate/react";
+import { formatAmount } from "../utils/transactionUtils";
+export interface TransactionCreateStepThreeProps {
+createTransactionService: Interpreter<
+CreateTransactionMachineContext,
+any,
+CreateTransactionMachineEvents,
+any
+>;
+}
+const TransactionCreateStepThree: React.FC<TransactionCreateStepThreeProps> = ({
+createTransactionService,
+}) => {
+const history = useHistory();
+const [createTransactionState, sendCreateTransaction] = useService(createTransactionService);
+const receiver = createTransactionState?.context?.receiver;
+const transactionDetails = createTransactionState?.context?.transactionDetails;
+return (
+<Paper elevation={0}>
+<Box
+display="flex"
+justifyContent="center"
+width="95%"
+min-height={200}
+height={200}
+style={{ paddingTop: "5%" }}
+>
+<Grid container direction="row" justify="space-around" alignItems="center" spacing={4}>
+<Grid item>
+<Grid container direction="column" justify="flex-start" alignItems="center">
+<Grid item>
+<Avatar src={receiver.avatar} />
+</Grid>
+<Grid item>
+<Typography component="h2" variant="h6" color="primary" gutterBottom>
+{receiver.firstName} {receiver.lastName}
+</Typography>
+</Grid>
+</Grid>
+</Grid>
+</Grid>
+</Box>
+<Box
+display="flex"
+justifyContent="center"
+width="100%"
+height="100"
+style={{ paddingBottom: "5%" }}
+>
+<Grid container direction="row" justify="center" alignItems="center">
+<Grid item>
+<Typography component="h2" variant="h6" color="primary" gutterBottom>
+{transactionDetails?.transactionType === "payment" ? "Paid " : "Requested "}
+{transactionDetails?.amount &&
+formatAmount(parseInt(transactionDetails.amount, 10) * 100)}{" "}
+for {transactionDetails?.description}
+</Typography>
+</Grid>
+</Grid>
+</Box>
+<Box
+display="flex"
+justifyContent="center"
+width="100%"
+height="100"
+style={{ paddingBottom: "5%" }}
+>
+<Grid container direction="row" justify="space-around" alignItems="center">
+<Grid item>
+<Button
+variant="contained"
+size="small"
+component={RouterLink}
+to="/"
+data-test="new-transaction-return-to-transactions"
+>
+Return To Transactions
+</Button>
+</Grid>
+<Grid item>
+<Button
+variant="contained"
+size="small"
+onClick={() => {
+sendCreateTransaction("RESET");
+history.push("/transaction/new");
+}}
+data-test="new-transaction-create-another-transaction"
+>
+Create Another Transaction
+</Button>
+</Grid>
+</Grid>
+</Box>
+</Paper>
+);
+};
+export default TransactionCreateStepThree;
+
+--- FILE: src/components/UserListSearchForm.tsx ---
+import React, { useRef } from "react";
+export interface UserListSearchFormProps {
+userListSearch: Function;
+}
+const UserListSearchForm: React.FC<UserListSearchFormProps> = ({ userListSearch }) => {
+const inputEl = useRef<HTMLInputElement>(null);
+return (
+<div>
+<form>
+<TextField
+variant="outlined"
+margin="dense"
+fullWidth
+name="q"
+type="text"
+placeholder="Search..."
+id="user-list-search-input"
+inputRef={inputEl}
+inputProps={{ "data-test": "user-list-search-input" }}
+onFocus={() => {
+if (null !== inputEl.current) {
+inputEl.current.value = "";
+inputEl.current.focus();
+}
+}}
+onChange={({ target: { value: q } }) => {
+userListSearch({ q });
+}}
+/>
+</form>
+</div>
+);
+};
+export default UserListSearchForm;
+
+--- FILE: src/components/UserListItem.tsx ---
+import React from "react";
+import { User } from "../models";
+export interface UserListItemProps {
+user: User;
+setReceiver: Function;
+index: Number;
+}
+const UserListItem: React.FC<UserListItemProps> = ({ user, setReceiver, index }) => {
+return (
+<ListItem data-test={`user-list-item-${user.id}`} onClick={() => setReceiver(user)}>
+<ListItemAvatar>
+<Avatar src={user.avatar} />
+</ListItemAvatar>
+<ListItemText
+primary={`${user.firstName} ${user.lastName}`}
+secondary={
+<span>
+<Grid
+component={"span"}
+container
+direction="row"
+justify="flex-start"
+alignItems="flex-start"
+spacing={1}
+>
+<Grid item component={"span"}>
+<b>U: </b>
+{user.username}
+</Grid>
+<Grid item component={"span"}>
+&bull;
+</Grid>
+<Grid item component={"span"}>
+<b>E: </b>
+{user.email}
+</Grid>
+<Grid item component={"span"}>
+&bull;
+</Grid>
+<Grid item component={"span"}>
+<b>P: </b>
+{user.phoneNumber}
+</Grid>
+</Grid>
+</span>
+}
+/>
+</ListItem>
+);
+};
+export default UserListItem;
