@@ -56,7 +56,7 @@ describe("Autenticação de Usuário", function () {
     const username = `novo_usuario_${new Date().getTime()}`;
 
     // Seletores baseados no arquivo SignUpForm.tsx
-    cy.getBySel("signup-first-name").type("Romario");
+    cy.getBySel("signup-first-name").type("TestUser");
     cy.getBySel("signup-last-name").type("Teste");
     cy.getBySel("signup-username").type(username);
     cy.getBySel("signup-password").type("minhasenha");

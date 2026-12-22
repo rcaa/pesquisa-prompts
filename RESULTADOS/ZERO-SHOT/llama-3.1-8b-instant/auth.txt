@@ -1,4 +1,4 @@
-PS C:\Users\romario.abilio\Documents\TESTES-TCC-OFICIAL> & C:/Users/romario.abilio/AppData/Local/Microsoft/WindowsApps/python3.11.exe c:/Users/romario.abilio/Documents/TESTES-TCC-OFICIAL/main.py
+$ python main.py
 ⏳ Enviando prompt para Groq com o modelo llama-3.1-8b-instant...
 
 ✅ Resposta da Groq:
