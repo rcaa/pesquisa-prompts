@@ -73,12 +73,15 @@ python main.py --dry-run
 ### 3. Generate Cypress Acceptance Tests (`main.py`)
 
 ```bash
-# Full standardized experiment (3 strategies × 6 models × 7 specs × 3 runs = 378 calls)
-python main.py --context-mode compact --runs 3 --resume
+# Recommended rate-safe full experiment (378 calls):
+# Sets groq=70s, gemini=15s per-model cooldowns, round-robin model interleaving,
+# Retry-After parsing (up to 8 retries), automatic daily-quota deferral, and --resume.
+python main.py --rate-safe --context-mode compact --runs 3
 
-# Run a single provider or subset (e.g., Gemini models first, or Groq with TPM pacing)
-python main.py --models gemini-3.8-flash gemini-3.6-flash gemini-3.5-flash-lite --runs 3 --delay 3 --resume
-python main.py --models gpt-oss-120b gpt-oss-20b qwen3.8-27b --runs 3 --delay 60 --resume
+# Extra-conservative provider-level cooldown (or run providers separately)
+python main.py --rate-safe --cooldown-scope provider --runs 3
+python main.py --models gemini-3.8-flash gemini-3.6-flash gemini-3.5-flash-lite --gemini-delay 15 --interleave-models --runs 3 --resume
+python main.py --models gpt-oss-120b gpt-oss-20b qwen3.8-27b --groq-delay 70 --interleave-models --runs 3 --resume
 ```
 
 Outputs are written per run under `experiment/results/<strategy>/<model>/run_<k>/` (`*.raw.txt`, `*.spec.ts`, `*.meta.json`) alongside a consolidated `run_manifest.jsonl`.
