@@ -44,12 +44,12 @@ All API calls enforce **`temperature=0.0`** and **`top_p=1.0`**, record resolved
 
 | Slug | Provider | API Model ID | Family / Architecture |
 | :--- | :--- | :--- | :--- |
-| `gemini-3.8-flash` | Google Gemini API | `gemini-3.8-flash` | Proprietary (Flash reasoning) |
-| `gemini-3.6-flash` | Google Gemini API | `gemini-3.6-flash` | Proprietary (Flash) |
+| `gemini-3.7-flash` | Google Gemini API | `gemini-3.7-flash` | Proprietary (mid-high Flash reasoning) |
+| `gemini-3.8-flash` | Google Gemini API | `gemini-3.8-flash` | Proprietary (flagship Flash reasoning) |
+| `gemini-3.6-flash` | Google Gemini API | `gemini-3.6-flash` | Proprietary (standard Flash) |
 | `gemini-3.5-flash-lite` | Google Gemini API | `gemini-3.5-flash-lite` | Proprietary (lightweight Flash) |
-| `gpt-oss-120b` | GroqCloud API | `openai/gpt-oss-120b` | Open-weight MoE (120B) |
-| `gpt-oss-20b` | GroqCloud API | `openai/gpt-oss-20b` | Open-weight MoE (20B) |
-| `qwen3.8-27b` | GroqCloud API | `qwen/qwen3.8-27b` | Open-weight dense (27B) |
+| `gpt-oss-120b` | GroqCloud API | `openai/gpt-oss-120b` | Open-weight MoE (120B reasoning) |
+| `gpt-oss-20b` | GroqCloud API | `openai/gpt-oss-20b` | Open-weight MoE (20B reasoning, `reasoning_effort=low`) |
 
 ---
 
@@ -80,8 +80,8 @@ python main.py --rate-safe --context-mode compact --runs 3
 
 # Extra-conservative provider-level cooldown (or run providers separately)
 python main.py --rate-safe --cooldown-scope provider --runs 3
-python main.py --models gemini-3.8-flash gemini-3.6-flash gemini-3.5-flash-lite --gemini-delay 15 --interleave-models --runs 3 --resume
-python main.py --models gpt-oss-120b gpt-oss-20b qwen3.8-27b --groq-delay 70 --interleave-models --runs 3 --resume
+python main.py --models gemini-3.8-flash gemini-3.7-flash gemini-3.6-flash gemini-3.5-flash-lite --gemini-delay 15 --interleave-models --runs 3 --resume
+python main.py --models gpt-oss-120b gpt-oss-20b --groq-delay 70 --interleave-models --runs 3 --resume
 ```
 
 Outputs are written per run under `experiment/results/<strategy>/<model>/run_<k>/` (`*.raw.txt`, `*.spec.ts`, `*.meta.json`) alongside a consolidated `run_manifest.jsonl`.

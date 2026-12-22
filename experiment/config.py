@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXPERIMENT_DIR = REPO_ROOT / "experiment"
@@ -81,17 +81,26 @@ class ModelSpec:
     api_model: str
     architecture: str
     default_max_tokens: int = 4096
+    reasoning_effort: Optional[str] = None
 
 
 # Active models verified live against GroqCloud API and Google Gemini API
 MODELS: List[ModelSpec] = [
+    ModelSpec(
+        slug="gemini-3.7-flash",
+        display_name="Gemini 3.7 Flash",
+        provider="gemini",
+        api_model="gemini-3.7-flash",
+        architecture="Proprietary (mid-high Flash / reasoning)",
+        default_max_tokens=32768,
+    ),
     ModelSpec(
         slug="gemini-3.8-flash",
         display_name="Gemini 3.8 Flash",
         provider="gemini",
         api_model="gemini-3.8-flash",
         architecture="Proprietary (flagship Flash / reasoning)",
-        default_max_tokens=8192,
+        default_max_tokens=32768,
     ),
     ModelSpec(
         slug="gemini-3.6-flash",
@@ -99,7 +108,7 @@ MODELS: List[ModelSpec] = [
         provider="gemini",
         api_model="gemini-3.6-flash",
         architecture="Proprietary (standard Flash)",
-        default_max_tokens=8192,
+        default_max_tokens=16384,
     ),
     ModelSpec(
         slug="gemini-3.5-flash-lite",
@@ -123,15 +132,8 @@ MODELS: List[ModelSpec] = [
         provider="groq",
         api_model="openai/gpt-oss-20b",
         architecture="MoE, 20B total (open-weight reasoning)",
-        default_max_tokens=4096,
-    ),
-    ModelSpec(
-        slug="qwen3.8-27b",
-        display_name="Qwen 3.8 27B",
-        provider="groq",
-        api_model="qwen/qwen3.8-27b",
-        architecture="Dense/Hybrid, 27B (open-weight)",
-        default_max_tokens=4096,
+        default_max_tokens=3072,
+        reasoning_effort="low",
     ),
 ]
 
