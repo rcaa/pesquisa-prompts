@@ -117,7 +117,17 @@ The Packt RWA `yarn start:ci` test environment instruments **both frontend (574 
 | **Bootstrap Floor** (`eval_floor.json`) | 1/1 trivial (`cy.visit("/")`, L4=0) | 35.32% | 5.87% | 5.57% | 37.65% |
 | **Human Baseline** (`eval_baseline.json`) | **53/53** (all 7 UI specs) | **93.97%** | **90.65%** | **91.14%** | **94.75%** |
 
-### 5. Blinded Readability Evaluation & Cohen's $\kappa$ (`readability.py`)
+### 5. Statistical Analysis & LaTeX Tables (`analyze.py`)
+
+Compute mean $\pm$ SD across repeated runs, paired Wilcoxon signed-rank tests with Holm–Bonferroni correction, Cliff's $\delta$ effect sizes, Friedman tests + Kendall's $W$, failure-mode taxonomy, and export ready-to-paste OUP *The Computer Journal* LaTeX tables:
+
+```bash
+python analyze.py --results-dir experiment/results --out-dir experiment/analysis
+```
+
+Outputs `summary_by_model_strategy.csv`, `pairwise_statistics.csv`, `friedman_statistics.csv`, `failure_taxonomy.csv`, `analysis_report.json`, and `latex_tables.tex`.
+
+### 6. Blinded Readability Evaluation & Cohen's $\kappa$ (`readability.py`)
 
 See [experiment/readability/PROTOCOL.md](experiment/readability/PROTOCOL.md) for the full 1–5 rubric and adjudication workflow:
 
