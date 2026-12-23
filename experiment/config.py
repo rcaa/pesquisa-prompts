@@ -87,12 +87,12 @@ class ModelSpec:
 # Active models verified live against GroqCloud API and Google Gemini API
 MODELS: List[ModelSpec] = [
     ModelSpec(
-        slug="gemini-3.7-flash",
-        display_name="Gemini 3.7 Flash",
+        slug="gemini-3.1-flash-lite",
+        display_name="Gemini 3.1 Flash Lite",
         provider="gemini",
-        api_model="gemini-3.7-flash",
-        architecture="Proprietary (mid-high Flash / reasoning)",
-        default_max_tokens=32768,
+        api_model="gemini-3.1-flash-lite",
+        architecture="Proprietary (lightweight Flash, gen 3.1)",
+        default_max_tokens=8192,
     ),
     ModelSpec(
         slug="gemini-3.8-flash",
