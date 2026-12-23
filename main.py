@@ -500,6 +500,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "temperature": args.temperature,
                 "top_p": args.top_p,
                 "max_tokens": max_tokens,
+                "reasoning_effort": model.reasoning_effort,
                 "seed": args.seed,
             },
             "context_mode": args.context_mode,
@@ -518,6 +519,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 top_p=args.top_p,
                 max_tokens=max_tokens,
                 seed=args.seed,
+                reasoning_effort=model.reasoning_effort,
                 max_retries=max_retries,
                 max_retry_wait=args.max_retry_wait,
             )

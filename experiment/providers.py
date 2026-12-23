@@ -202,6 +202,7 @@ class GroqProvider:
         top_p: float = 1.0,
         max_tokens: int = 8192,
         seed: Optional[int] = None,
+        reasoning_effort: Optional[str] = None,
         max_retries: int = 4,
         max_retry_wait: float = 300.0,
     ) -> GenerationResult:
@@ -217,6 +218,8 @@ class GroqProvider:
         }
         if seed is not None:
             kwargs["seed"] = seed
+        if reasoning_effort is not None:
+            kwargs["reasoning_effort"] = reasoning_effort
 
         t0 = time.perf_counter()
         resp = _with_retries(
@@ -269,7 +272,7 @@ class GeminiProvider:
         self._sdk_version = getattr(genai, "__version__", None)
         self._client = genai.Client(
             api_key=key,
-            http_options=types.HttpOptions(timeout=120_000),
+            http_options=types.HttpOptions(timeout=240_000),
         )
 
     def generate(
@@ -282,6 +285,7 @@ class GeminiProvider:
         top_p: float = 1.0,
         max_tokens: int = 8192,
         seed: Optional[int] = None,
+        reasoning_effort: Optional[str] = None,
         max_retries: int = 4,
         max_retry_wait: float = 300.0,
     ) -> GenerationResult:
