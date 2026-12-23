@@ -96,6 +96,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Skip run directories that already have an eval_<mode>.json file.",
     )
+    parser.add_argument(
+        "--aggregate-only",
+        action="store_true",
+        help="Skip evaluation and only re-aggregate all existing eval_<mode>.json files into the summary CSV.",
+    )
     return parser
 
 
@@ -103,7 +108,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    if args.mode in ("docker", "baseline", "floor"):
+    if args.mode in ("docker", "baseline", "floor") and not args.aggregate_only:
         ok, info = docker_is_ready()
         if not ok:
             print(
@@ -128,53 +133,57 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(json.dumps(data.get("suiteCoverage"), indent=2))
         return 0
 
-    run_dirs = discover_run_dirs(
-        args.results_dir,
-        strategies=args.strategies,
-        models=args.models,
-    )
-    if not run_dirs:
-        print(f"No run directories with *.spec.ts found under {args.results_dir}", file=sys.stderr)
+    eval_filename = f"eval_{args.mode}.json"
+    if not args.aggregate_only:
+        run_dirs = discover_run_dirs(
+            args.results_dir,
+            strategies=args.strategies,
+            models=args.models,
+        )
+        if not run_dirs:
+            print(f"No run directories with *.spec.ts found under {args.results_dir}", file=sys.stderr)
+            return 1
+
+        for idx, rdir in enumerate(run_dirs, 1):
+            out_file = rdir / eval_filename
+            rel = rdir.relative_to(args.results_dir)
+            if args.resume and out_file.exists():
+                print(f"[{idx}/{len(run_dirs)}] SKIP {rel}")
+                continue
+
+            print(f"[{idx}/{len(run_dirs)}] EVAL ({args.mode}) {rel}")
+            if args.mode == "static":
+                res = evaluate_suite_static(rdir, context_file=args.context)
+                out_file.write_text(json.dumps(res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                print(
+                    f"    -> specs={res['specs_count']}, it={res['total_it_blocks']}, "
+                    f"L1={res['level1_syntactic_pass_specs']}/{res['specs_count']}, "
+                    f"L2={res['level2_imports_pass_specs']}/{res['specs_count']}, "
+                    f"cy.intercept_specs={res['specs_with_cy_intercept']}"
+                )
+            else:
+                res = run_docker_eval(
+                    mode="suite",
+                    input_dir=rdir,
+                    output_file=out_file,
+                    keep_retries=args.keep_retries,
+                    image=args.image,
+                )
+                cov = res.get("suiteCoverage") or {}
+                print(
+                    f"    -> specs={res['specsCount']}, "
+                    f"branches={(cov.get('branches') or {}).get('pct')}%, "
+                    f"lines={(cov.get('lines') or {}).get('pct')}%"
+                )
+
+    # Always aggregate ALL available eval_<mode>.json files under results_dir so subset runs never wipe prior rows
+    all_eval_files = sorted(args.results_dir.glob(f"*/*/run_*/{eval_filename}"))
+    if not all_eval_files:
+        print(f"No {eval_filename} files found under {args.results_dir}", file=sys.stderr)
         return 1
 
-    eval_filename = f"eval_{args.mode}.json"
-    eval_files: List[Path] = []
-    for idx, rdir in enumerate(run_dirs, 1):
-        out_file = rdir / eval_filename
-        rel = rdir.relative_to(args.results_dir)
-        if args.resume and out_file.exists():
-            print(f"[{idx}/{len(run_dirs)}] SKIP {rel}")
-            eval_files.append(out_file)
-            continue
-
-        print(f"[{idx}/{len(run_dirs)}] EVAL ({args.mode}) {rel}")
-        if args.mode == "static":
-            res = evaluate_suite_static(rdir, context_file=args.context)
-            out_file.write_text(json.dumps(res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            print(
-                f"    -> specs={res['specs_count']}, it={res['total_it_blocks']}, "
-                f"L1={res['level1_syntactic_pass_specs']}/{res['specs_count']}, "
-                f"L2={res['level2_imports_pass_specs']}/{res['specs_count']}, "
-                f"cy.intercept_specs={res['specs_with_cy_intercept']}"
-            )
-        else:
-            res = run_docker_eval(
-                mode="suite",
-                input_dir=rdir,
-                output_file=out_file,
-                keep_retries=args.keep_retries,
-                image=args.image,
-            )
-            cov = res.get("suiteCoverage") or {}
-            print(
-                f"    -> specs={res['specsCount']}, "
-                f"branches={(cov.get('branches') or {}).get('pct')}%, "
-                f"lines={(cov.get('lines') or {}).get('pct')}%"
-            )
-        eval_files.append(out_file)
-
     csv_path = args.results_dir / f"eval_summary_{args.mode}.csv"
-    rows = aggregate_evaluations(eval_files, csv_path)
+    rows = aggregate_evaluations(all_eval_files, csv_path)
     print(f"\nAggregated {len(rows)} run(s) into {csv_path}")
     return 0
 

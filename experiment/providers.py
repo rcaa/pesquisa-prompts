@@ -110,6 +110,10 @@ def is_daily_quota_error(
         "perday",
         "daily limit",
         "daily quota",
+        "prepayment credits are depleted",
+        "code': 402",
+        'code": 402',
+        "402 resource_exhausted",
     )
     return any(sig in msg for sig in daily_signals)
 
@@ -117,8 +121,14 @@ def is_daily_quota_error(
 def _is_retryable_error(exc: Exception) -> bool:
     name = type(exc).__name__.lower()
     msg = str(exc).lower()
-    # Never retry payload-too-large / hard quota errors (HTTP 413)
-    if "413" in msg or "request too large" in msg or "reduce your message size" in msg:
+    # Never retry payload-too-large (HTTP 413) or depleted-credit billing errors (HTTP 402)
+    if (
+        "413" in msg
+        or "request too large" in msg
+        or "reduce your message size" in msg
+        or "402" in msg
+        or "prepayment credits are depleted" in msg
+    ):
         return False
     retry_signals = (
         "ratelimit",

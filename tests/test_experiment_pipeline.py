@@ -351,6 +351,19 @@ class TestRateLimitingAndPacing(unittest.TestCase):
                 )
         self.assertEqual(sleeps, [])
 
+        # Depleted prepay credits (HTTP 402) must also fail fast without retrying
+        sleeps.clear()
+        with patch("experiment.providers.time.sleep", side_effect=sleeps.append):
+            with self.assertRaises(DailyQuotaExhaustedError):
+                _with_retries(
+                    lambda: (_ for _ in ()).throw(
+                        RuntimeError("402 RESOURCE_EXHAUSTED: Your prepayment credits are depleted.")
+                    ),
+                    max_retries=5,
+                    max_retry_wait=300.0,
+                )
+        self.assertEqual(sleeps, [])
+
     def test_rate_limiter_per_model_and_per_provider(self) -> None:
         now = {"t": 100.0}
         sleeps = []
