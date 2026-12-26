@@ -282,7 +282,7 @@ class GeminiProvider:
         self._sdk_version = getattr(genai, "__version__", None)
         self._client = genai.Client(
             api_key=key,
-            http_options=types.HttpOptions(timeout=240_000),
+            http_options=types.HttpOptions(timeout=1_200_000),
         )
 
     def generate(
