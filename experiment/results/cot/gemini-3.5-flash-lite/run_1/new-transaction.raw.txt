@@ -1,0 +1,100 @@
+To generate the correct and robust Cypress acceptance test suite for the **New Transaction** feature of the Cypress Real World App, let's analyze the codebase, setup requirements, and available helpers:
+
+1. **Test File Location**: `cypress/tests/ui/new-transaction.spec.ts`.
+2. **Cypress Version & Configuration**: Cypress 5.4.0 (`cypress.json`), using `baseUrl: "http://localhost:3000"` and API URL `http://localhost:3001`.
+3. **Authentication & Setup**:
+   - Use custom commands like `cy.database("find", "users", { username: "..." })` or `cy.loginByXstate()` / `cy.login()` to authenticate.
+   - Use `cy.server()` and `cy.route()` or standard UI interaction steps.
+   - Ensure the database is seeded using `cy.task("db:seed")` before tests or in a `beforeEach` hook.
+4. **User Workflows for New Transaction**:
+   - **Step 1: Selecting a contact**:
+     - Navigate to new transaction (e.g., clicking "New" button in navigation or visiting/interacting via UI).
+     - Search for a user using `data-test="user-list-search-input"`.
+     - Select a user from the list using `data-test="user-list-item-<id>"`.
+   - **Step 2: Entering payment / request details**:
+     - Enter amount in `data-test="transaction-create-amount-input"`.
+     - Enter note in `data-test="transaction-create-description-input"`.
+     - Click either `data-test="transaction-create-submit-payment"` or `data-test="transaction-create-submit-request"`.
+   - **Step 3: Verification & Completion**:
+     - Verify success message or step three confirmation view (`data-test="new-transaction-return-to-transactions"` or `data-test="new-transaction-create-another-transaction"`).
+     - Verify that the transaction appears in the user's transaction feed or history.
+5. **Form Validation**:
+     - Check that submit buttons are disabled when required fields (amount, description) are empty or invalid.
+
+Let's write out the complete, executable TypeScript test file adhering strictly to these specifications.
+
+```typescript
+import { User } from "../../../src/models";
+
+describe("New Transaction", () => {
+  let user: User;
+  let contact: User;
+
+  beforeEach(() => {
+    cy.task("db:seed");
+    cy.database("find", "users", { username: "beverly_clark" }).then((u: User) => {
+      user = u;
+    });
+    cy.database("find", "users", { username: "heath_block" }).then((c: User) => {
+      contact = c;
+    });
+    cy.loginByXstate("beverly_clark");
+    cy.visit("/transaction/new");
+  });
+
+  it("submits a transaction payment and displays the confirmation", () => {
+    cy.getBySel("user-list-search-input").type(contact.firstName, { delay: 100 });
+    cy.getBySel(`user-list-item-${contact.id}`).click();
+
+    cy.getBySel("transaction-create-amount-input").type("35");
+    cy.getBySel("transaction-create-description-input").type("Dinner and drinks");
+    cy.getBySel("transaction-create-submit-payment").click();
+
+    cy.getBySel("new-transaction-return-to-transactions").should("be.visible");
+    cy.contains("Paid $35.00 for Dinner and drinks").should("be.visible");
+
+    cy.getBySel("new-transaction-return-to-transactions").click();
+    cy.url().should("eq", `${Cypress.config().baseUrl}/`);
+    cy.getBySelLike("transaction-item").should("contain", "Dinner and drinks");
+  });
+
+  it("submits a transaction request and displays the confirmation", () => {
+    cy.getBySel("user-list-search-input").type(contact.firstName, { delay: 100 });
+    cy.getBySel(`user-list-item-${contact.id}`).click();
+
+    cy.getBySel("transaction-create-amount-input").type("150");
+    cy.getBySel("transaction-create-description-input").type("Concert tickets");
+    cy.getBySel("transaction-create-submit-request").click();
+
+    cy.getBySel("new-transaction-return-to-transactions").should("be.visible");
+    cy.contains("Requested $150.00 for Concert tickets").should("be.visible");
+
+    cy.getBySel("new-transaction-create-another-transaction").click();
+    cy.url().should("include", "/transaction/new");
+    cy.getBySel("user-list-search-input").should("be.visible");
+  });
+
+  it("validates required fields on the transaction form", () => {
+    cy.getBySel("user-list-search-input").type(contact.firstName, { delay: 100 });
+    cy.getBySel(`user-list-item-${contact.id}`).click();
+
+    cy.getBySel("transaction-create-submit-payment").should("be.disabled");
+    cy.getBySel("transaction-create-submit-request").should("be.disabled");
+
+    cy.getBySel("transaction-create-amount-input").type("50");
+    cy.getBySel("transaction-create-submit-payment").should("be.disabled");
+
+    cy.getBySel("transaction-create-amount-input").clear();
+    cy.getBySel("transaction-create-description-input").type("Cab fare");
+    cy.getBySel("transaction-create-submit-payment").should("be.disabled");
+  });
+
+  it("searches and filters contacts correctly", () => {
+    cy.getBySel("user-list-search-input").type("Heath", { delay: 100 });
+    cy.getBySel(`user-list-item-${contact.id}`).should("be.visible");
+
+    cy.getBySel("user-list-search-input").clear().type("NonExistentUserXYZ", { delay: 100 });
+    cy.getBySelLike("user-list-item").should("not.exist");
+  });
+});
+```

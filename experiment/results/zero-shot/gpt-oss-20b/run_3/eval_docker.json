@@ -1,0 +1,706 @@
+{
+  "mode": "suite",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-23T15:41:05.973Z",
+  "specsCount": 7,
+  "specs": [
+    {
+      "specFile": "auth.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 6,
+        "testsDeclared": 9,
+        "testsTotal": 9,
+        "testsPassed": 3,
+        "testsFailed": 6,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 6,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1,
+          "timeout_or_selector_not_found": 5
+        },
+        "testDetails": [
+          {
+            "title": "Authentication Flow Sign Up should allow a new user to sign up and redirect to dashboard",
+            "passed": false,
+            "durationMs": 151,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'name' of undefined"
+          },
+          {
+            "title": "Authentication Flow Sign Up should show validation errors for missing fields",
+            "passed": false,
+            "durationMs": 4908,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<p#firstName-helper-text.MuiFormHelperText-root.MuiFormHelperText-contained.Mui-error.Mui-focused.Mui-required>' to contain text 'Last Name is required', but the text was 'First Name is required'"
+          },
+          {
+            "title": "Authentication Flow Sign Up should show error when passwords do not match",
+            "passed": false,
+            "durationMs": 4767,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: `cy.click()` failed because this element is `disabled`:\n\n`<button class=\"MuiButtonBase-root MuiButton-root MuiButton-contained makeStyles-submit-5 MuiButton-containedPrimary Mui-disabled MuiButton-fullWidth Mui-disabled\" tabindex=\"-1\" type=\"submit\" data-test=\"signup-submit\" disabled=\"\">...</button>`\n\nFix this problem, or use `{force: true}` to disable error checking.\n\nhttps://o"
+          },
+          {
+            "title": "Authentication Flow Sign In should sign in with correct credentials and redirect to dashboard",
+            "passed": true,
+            "durationMs": 1173,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication Flow Sign In should show error for incorrect password",
+            "passed": false,
+            "durationMs": 4917,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<div.MuiPaper-root.MuiAlert-root.MuiAlert-standardError.makeStyles-alertMessage-20.MuiPaper-elevation0>' to contain text 'Incorrect username or password.', but the text was 'Username or password is invalid'"
+          },
+          {
+            "title": "Authentication Flow Sign In should persist session when 'Remember me' is checked",
+            "passed": false,
+            "durationMs": 4976,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=signin-username]`, but never found it."
+          },
+          {
+            "title": "Authentication Flow Sign In should redirect to signin if accessing protected route while unauthenticated",
+            "passed": true,
+            "durationMs": 238,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication Flow Sign Out should log out and redirect to signin",
+            "passed": true,
+            "durationMs": 999,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication Flow Form Validation should disable submit button when form is invalid",
+            "passed": false,
+            "durationMs": 4201,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<button.MuiButtonBase-root.MuiButton-root.MuiButton-contained.makeStyles-submit-5.MuiButton-containedPrimary.MuiButton-fullWidth>' to be 'disabled'"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 3,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 693,
+          "skipped": 0,
+          "pct": 58.63
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 725,
+          "skipped": 0,
+          "pct": 56.77
+        },
+        "functions": {
+          "total": 395,
+          "covered": 138,
+          "skipped": 0,
+          "pct": 34.94
+        },
+        "branches": {
+          "total": 460,
+          "covered": 190,
+          "skipped": 0,
+          "pct": 41.3
+        }
+      }
+    },
+    {
+      "specFile": "bankaccounts.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 6,
+        "testsDeclared": 6,
+        "testsTotal": 6,
+        "testsPassed": 0,
+        "testsFailed": 6,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 6,
+        "failureBreakdown": {
+          "other_runtime_error": 3,
+          "timeout_or_selector_not_found": 2,
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Bank Accounts Feature Listing Bank Accounts shows a list of bank accounts for the logged in user",
+            "passed": false,
+            "durationMs": 1416,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.request()` failed on:\n\nhttp://localhost:3001/bankAccounts\n\nThe response we received from your web server was:\n\n  > 401: Unauthorized\n\nThis was considered a failure because the status code was not `2xx` or `3xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n\n-----------------------------------------------------------\n\nThe request we sent was:\n\nMe"
+          },
+          {
+            "title": "Bank Accounts Feature Creating a Bank Account shows validation errors for empty fields",
+            "passed": false,
+            "durationMs": 4745,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=bankaccount-submit]`, but never found it."
+          },
+          {
+            "title": "Bank Accounts Feature Creating a Bank Account creates a new bank account and redirects to list",
+            "passed": false,
+            "durationMs": 590,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'company' of undefined"
+          },
+          {
+            "title": "Bank Accounts Feature Deleting a Bank Account soft deletes a bank account and hides it from the list",
+            "passed": false,
+            "durationMs": 612,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.request()` failed on:\n\nhttp://localhost:3001/bankAccounts\n\nThe response we received from your web server was:\n\n  > 401: Unauthorized\n\nThis was considered a failure because the status code was not `2xx` or `3xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n\n-----------------------------------------------------------\n\nThe request we sent was:\n\nMe"
+          },
+          {
+            "title": "Bank Accounts Feature Empty State & Onboarding shows empty list message when user has no accounts",
+            "passed": false,
+            "durationMs": 584,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.request()` failed on:\n\nhttp://localhost:3001/bankAccounts\n\nThe response we received from your web server was:\n\n  > 404: Not Found\n\nThis was considered a failure because the status code was not `2xx` or `3xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n\n-----------------------------------------------------------\n\nThe request we sent was:\n\nMetho"
+          },
+          {
+            "title": "Bank Accounts Feature Empty State & Onboarding shows onboarding prompt when no accounts exist",
+            "passed": false,
+            "durationMs": 5552,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `logoutUser`. No request ever occurred.\n\nhttps://on.cypress.io/wait"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 532,
+          "skipped": 0,
+          "pct": 45.01
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 551,
+          "skipped": 0,
+          "pct": 43.15
+        },
+        "functions": {
+          "total": 395,
+          "covered": 75,
+          "skipped": 0,
+          "pct": 18.99
+        },
+        "branches": {
+          "total": 460,
+          "covered": 55,
+          "skipped": 0,
+          "pct": 11.96
+        }
+      }
+    },
+    {
+      "specFile": "new-transaction.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": false,
+        "unresolvedImports": [
+          {
+            "import": "@faker-js/faker",
+            "reason": "uninstalled_package"
+          }
+        ]
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 5,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 0,
+        "testsFailed": 5,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 5,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 5
+        },
+        "testDetails": [
+          {
+            "title": "New Transaction Flow should allow a user to create a payment transaction",
+            "passed": false,
+            "durationMs": 5599,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-list-search-input]`, but never found it."
+          },
+          {
+            "title": "New Transaction Flow should allow a user to create a request transaction",
+            "passed": false,
+            "durationMs": 4677,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-list-search-input]`, but never found it."
+          },
+          {
+            "title": "New Transaction Flow should validate form fields before submission",
+            "passed": false,
+            "durationMs": 4702,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=transaction-create-submit-payment]`, but never found it."
+          },
+          {
+            "title": "New Transaction Flow should update balances after a transaction",
+            "passed": false,
+            "durationMs": 4590,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=balance-amount]`, but never found it."
+          },
+          {
+            "title": "New Transaction Flow should allow switching users and creating transactions for each",
+            "passed": false,
+            "durationMs": 4685,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-list-search-input]`, but never found it."
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 532,
+          "skipped": 0,
+          "pct": 45.01
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 551,
+          "skipped": 0,
+          "pct": 43.15
+        },
+        "functions": {
+          "total": 395,
+          "covered": 75,
+          "skipped": 0,
+          "pct": 18.99
+        },
+        "branches": {
+          "total": 460,
+          "covered": 55,
+          "skipped": 0,
+          "pct": 11.96
+        }
+      }
+    },
+    {
+      "specFile": "notifications.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": false,
+        "unresolvedImports": [
+          {
+            "import": "@faker-js/faker",
+            "reason": "uninstalled_package"
+          }
+        ]
+      },
+      "level3_execution": {
+        "executed": false,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 0,
+        "testsPassed": 0,
+        "testsFailed": 0,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "errorSnippet": "pt/packt-rwa/cypress-realworld-app/cypress/tests/ui'\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m  Parsed request is a module\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m  using description file: /opt/packt-rwa/cypress-realworld-app/package.json (relative path: ./cypress/tests/ui)\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m    Field 'browser' doesn't contain a valid alias configuration\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m    Looked for and couldn't find the file at the following paths:\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m[/opt/packt-rwa/cypress-realworld-app/cypress/tests/ui/node_modules]\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m[/opt/packt-rwa/cypress-realworld-app/cypress/tests/node_modules]\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m[",
+        "testDetails": []
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": null
+    },
+    {
+      "specFile": "transaction-feeds.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 10,
+        "testsDeclared": 10,
+        "testsTotal": 10,
+        "testsPassed": 0,
+        "testsFailed": 10,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 10,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 9,
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction Feeds Navigation & Tabs should show the correct tab content when switching tabs",
+            "passed": false,
+            "durationMs": 5653,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=nav-transaction-tabs]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds Pagination should load next page of transactions",
+            "passed": false,
+            "durationMs": 4745,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=transaction-item]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds Date Range Filter should filter transactions by a selected date range",
+            "passed": false,
+            "durationMs": 4726,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test*=filter-date-range-button]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds Date Range Filter should clear the date range filter",
+            "passed": false,
+            "durationMs": 4703,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test*=filter-date-range-button]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds Amount Range Filter should filter transactions by amount range",
+            "passed": false,
+            "durationMs": 4731,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=transaction-list-filter-amount-range-button]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds Amount Range Filter should clear the amount range filter",
+            "passed": false,
+            "durationMs": 4735,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=transaction-list-filter-amount-range-button]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds Drawer Behavior on Mobile should open and close the navigation drawer",
+            "passed": false,
+            "durationMs": 4770,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=sidenav-toggle]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds Drawer Behavior on Mobile should open date range filter drawer on mobile",
+            "passed": false,
+            "durationMs": 4750,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=transaction-list-filter-date-range-button]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds Drawer Behavior on Mobile should open amount range filter drawer on mobile",
+            "passed": false,
+            "durationMs": 4712,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=transaction-list-filter-amount-range-button]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds Database Interaction should fetch transactions from the database via custom command",
+            "passed": false,
+            "durationMs": 638,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\nThe task 'find:database' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.\n\nThe task handler was:\n\nfunction (queryPayload) {\n            return queryDatabase(queryPayload, function (data, attrs) { return lodash_1.default.find(data.results, attrs); });\n "
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 532,
+          "skipped": 0,
+          "pct": 45.01
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 551,
+          "skipped": 0,
+          "pct": 43.15
+        },
+        "functions": {
+          "total": 395,
+          "covered": 75,
+          "skipped": 0,
+          "pct": 18.99
+        },
+        "branches": {
+          "total": 460,
+          "covered": 55,
+          "skipped": 0,
+          "pct": 11.96
+        }
+      }
+    },
+    {
+      "specFile": "transaction-view.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": false,
+        "unresolvedImports": [
+          {
+            "import": "../../src/models",
+            "reason": "missing_relative_module"
+          }
+        ]
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 5,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 0,
+        "testsFailed": 5,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 5,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 5
+        },
+        "testDetails": [
+          {
+            "title": "Transaction View should display a list of transactions and navigate to detail view",
+            "passed": false,
+            "durationMs": 1475,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'send' of undefined"
+          },
+          {
+            "title": "Transaction View should allow liking a transaction",
+            "passed": false,
+            "durationMs": 614,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'send' of undefined"
+          },
+          {
+            "title": "Transaction View should allow adding a comment to a transaction",
+            "passed": false,
+            "durationMs": 608,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'send' of undefined"
+          },
+          {
+            "title": "Transaction View should allow the receiver to accept or reject a payment request",
+            "passed": false,
+            "durationMs": 597,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'send' of undefined"
+          },
+          {
+            "title": "Transaction View should prevent liking a transaction twice",
+            "passed": false,
+            "durationMs": 582,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'send' of undefined"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 530,
+          "skipped": 0,
+          "pct": 44.84
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 549,
+          "skipped": 0,
+          "pct": 42.99
+        },
+        "functions": {
+          "total": 395,
+          "covered": 75,
+          "skipped": 0,
+          "pct": 18.99
+        },
+        "branches": {
+          "total": 460,
+          "covered": 53,
+          "skipped": 0,
+          "pct": 11.52
+        }
+      }
+    },
+    {
+      "specFile": "user-settings.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": false,
+        "unresolvedImports": [
+          {
+            "import": "../../src/models/user",
+            "reason": "missing_relative_module"
+          }
+        ]
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 4,
+        "testsDeclared": 4,
+        "testsTotal": 4,
+        "testsPassed": 0,
+        "testsFailed": 4,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 4,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 3,
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "User Settings renders the user settings form with current values",
+            "passed": false,
+            "durationMs": 5952,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-form]`, but never found it."
+          },
+          {
+            "title": "User Settings shows validation errors for required fields",
+            "passed": false,
+            "durationMs": 4886,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-form]`, but never found it."
+          },
+          {
+            "title": "User Settings shows validation error for invalid email and phone number",
+            "passed": false,
+            "durationMs": 4896,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-form]`, but never found it."
+          },
+          {
+            "title": "User Settings updates user profile successfully",
+            "passed": false,
+            "durationMs": 795,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'state' of undefined"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 532,
+          "skipped": 0,
+          "pct": 45.01
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 551,
+          "skipped": 0,
+          "pct": 43.15
+        },
+        "functions": {
+          "total": 395,
+          "covered": 75,
+          "skipped": 0,
+          "pct": 18.99
+        },
+        "branches": {
+          "total": 460,
+          "covered": 55,
+          "skipped": 0,
+          "pct": 11.96
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1182,
+      "covered": 694,
+      "skipped": 0,
+      "pct": 58.71
+    },
+    "statements": {
+      "total": 1277,
+      "covered": 726,
+      "skipped": 0,
+      "pct": 56.85
+    },
+    "functions": {
+      "total": 395,
+      "covered": 138,
+      "skipped": 0,
+      "pct": 34.94
+    },
+    "branches": {
+      "total": 460,
+      "covered": 191,
+      "skipped": 0,
+      "pct": 41.52
+    }
+  }
+}

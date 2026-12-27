@@ -1,0 +1,649 @@
+{
+  "mode": "suite",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-26T12:22:10.537Z",
+  "specsCount": 7,
+  "specs": [
+    {
+      "specFile": "auth.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 8,
+        "testsDeclared": 11,
+        "testsTotal": 11,
+        "testsPassed": 3,
+        "testsFailed": 8,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 8,
+        "failureBreakdown": {
+          "other_runtime_error": 4,
+          "timeout_or_selector_not_found": 4
+        },
+        "testDetails": [
+          {
+            "title": "Authentication User Sign-Up should allow a new user to sign up and redirect to the sign-in page",
+            "passed": true,
+            "durationMs": 2462,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication User Sign-Up should display validation errors when required fields are missing",
+            "passed": false,
+            "durationMs": 325,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.focus()` can only be called on a valid focusable element. Your subject is a: `<div class=\"MuiFormControl-root MuiTextField-root MuiFormControl-marginNormal MuiFormControl-fullWidth\" data-test=\"signup-first-name\">...</div>`\n\nhttps://on.cypress.io/focus"
+          },
+          {
+            "title": "Authentication User Sign-Up should display an error if password and confirm password do not match",
+            "passed": false,
+            "durationMs": 1436,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.blur()` can only be called on the focused element. Currently the focused element is a: `<input aria-invalid=\"true\" id=\"confirmPassword\" name=\"confirmPassword\" required=\"\" type=\"password\" class=\"MuiInputBase-input MuiOutlinedInput-input\" value=\"mismatch123\" aria-describedby=\"confirmPassword-helper-text\">`\n\nhttps://on.cypress.io/blur"
+          },
+          {
+            "title": "Authentication User Sign-Up should display an error if password is less than 4 characters",
+            "passed": false,
+            "durationMs": 401,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.blur()` can only be called on the focused element. Currently the focused element is a: `<input aria-invalid=\"true\" id=\"password\" name=\"password\" required=\"\" type=\"password\" class=\"MuiInputBase-input MuiOutlinedInput-input\" value=\"123\" aria-describedby=\"password-helper-text\">`\n\nhttps://on.cypress.io/blur"
+          },
+          {
+            "title": "Authentication User Sign-In should sign in successfully with valid credentials",
+            "passed": false,
+            "durationMs": 4740,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected 401 to equal 200"
+          },
+          {
+            "title": "Authentication User Sign-In should display an error message with invalid credentials",
+            "passed": false,
+            "durationMs": 4900,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<div.MuiPaper-root.MuiAlert-root.MuiAlert-standardError.makeStyles-alertMessage-20.MuiPaper-elevation0>' to contain 'Incorrect username or password.'"
+          },
+          {
+            "title": "Authentication User Sign-In should disable submit button when fields are invalid",
+            "passed": false,
+            "durationMs": 270,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.focus()` can only be called on a valid focusable element. Your subject is a: `<div class=\"MuiFormControl-root MuiTextField-root MuiFormControl-marginNormal MuiFormControl-fullWidth\" data-test=\"signin-username\">...</div>`\n\nhttps://on.cypress.io/focus"
+          },
+          {
+            "title": "Authentication User Sign-In should navigate to the sign-up page when clicking the sign-up link",
+            "passed": true,
+            "durationMs": 246,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication Session Management & Navigation Guards should log out an authenticated user",
+            "passed": false,
+            "durationMs": 4805,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=sidenav-signout]`, but never found it."
+          },
+          {
+            "title": "Authentication Session Management & Navigation Guards should redirect unauthenticated users to the sign-in page when accessing protected routes",
+            "passed": true,
+            "durationMs": 407,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication Session Management & Navigation Guards should remember user session when 'Remember me' is checked",
+            "passed": false,
+            "durationMs": 4839,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected 401 to equal 200"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 3,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 490,
+          "skipped": 0,
+          "pct": 41.46
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 500,
+          "skipped": 0,
+          "pct": 39.15
+        },
+        "functions": {
+          "total": 395,
+          "covered": 47,
+          "skipped": 0,
+          "pct": 11.9
+        },
+        "branches": {
+          "total": 460,
+          "covered": 77,
+          "skipped": 0,
+          "pct": 16.74
+        }
+      }
+    },
+    {
+      "specFile": "bankaccounts.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 4,
+        "testsTotal": 4,
+        "testsPassed": 3,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Bank Accounts renders the list of bank accounts for the logged-in user",
+            "passed": true,
+            "durationMs": 1345,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Bank Accounts navigates to create bank account form and creates a new bank account",
+            "passed": true,
+            "durationMs": 1698,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Bank Accounts displays validation errors for invalid inputs in bank account form",
+            "passed": false,
+            "durationMs": 820,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.blur()` can only be called on the focused element. Currently the focused element is a: `<input aria-invalid=\"true\" id=\"bankaccount-bankName-input\" name=\"bankName\" placeholder=\"Bank Name\" required=\"\" type=\"text\" class=\"MuiInputBase-input MuiOutlinedInput-input MuiInputBase-inputMarginDense MuiOutlinedInput-inputMarginDense\" value=\"Bank\" aria-describedby=\"bankaccount-bankName-input-helper-text\">"
+          },
+          {
+            "title": "Bank Accounts deletes a bank account",
+            "passed": true,
+            "durationMs": 792,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 3,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 742,
+          "skipped": 0,
+          "pct": 62.77
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 783,
+          "skipped": 0,
+          "pct": 61.32
+        },
+        "functions": {
+          "total": 395,
+          "covered": 164,
+          "skipped": 0,
+          "pct": 41.52
+        },
+        "branches": {
+          "total": 460,
+          "covered": 192,
+          "skipped": 0,
+          "pct": 41.74
+        }
+      }
+    },
+    {
+      "specFile": "new-transaction.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 4,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "New Transaction navigates to new transaction screen and searches for a contact by name, email, or phone",
+            "passed": false,
+            "durationMs": 129,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\nThe task 'find:database' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.\n\nThe task handler was:\n\nfunction (queryPayload) {\n            return queryDatabase(queryPayload, function (data, attrs) { return lodash_1.default.find(data.results, attrs); });\n "
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 424,
+          "skipped": 0,
+          "pct": 69.74
+        },
+        "statements": {
+          "total": 657,
+          "covered": 449,
+          "skipped": 0,
+          "pct": 68.34
+        },
+        "functions": {
+          "total": 161,
+          "covered": 78,
+          "skipped": 0,
+          "pct": 48.45
+        },
+        "branches": {
+          "total": 69,
+          "covered": 28,
+          "skipped": 0,
+          "pct": 40.58
+        }
+      }
+    },
+    {
+      "specFile": "notifications.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Notifications renders the list of unread notifications for a logged-in user",
+            "passed": false,
+            "durationMs": 141,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\nThe task 'find:database' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.\n\nThe task handler was:\n\nfunction (queryPayload) {\n            return queryDatabase(queryPayload, function (data, attrs) { return lodash_1.default.find(data.results, attrs); });\n "
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 424,
+          "skipped": 0,
+          "pct": 69.74
+        },
+        "statements": {
+          "total": 657,
+          "covered": 449,
+          "skipped": 0,
+          "pct": 68.34
+        },
+        "functions": {
+          "total": 161,
+          "covered": 78,
+          "skipped": 0,
+          "pct": 48.45
+        },
+        "branches": {
+          "total": 69,
+          "covered": 28,
+          "skipped": 0,
+          "pct": 40.58
+        }
+      }
+    },
+    {
+      "specFile": "transaction-feeds.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 2,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 3,
+        "testsFailed": 2,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 2,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 2
+        },
+        "testDetails": [
+          {
+            "title": "Transaction Feeds renders the public feed (Everyone) by default with transaction items",
+            "passed": true,
+            "durationMs": 1247,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feeds navigates between Everyone, Friends, and Mine transaction feeds",
+            "passed": true,
+            "durationMs": 892,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feeds filters transactions by amount range and clears the filter",
+            "passed": false,
+            "durationMs": 4669,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<p.MuiTypography-root.MuiTypography-body1.MuiTypography-colorTextSecondary>' to contain '$10 - $50'"
+          },
+          {
+            "title": "Transaction Feeds filters transactions by date range and clears the date filter",
+            "passed": false,
+            "durationMs": 5305,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: `cy.click()` failed because this element:\n\n`<svg class=\"MuiSvgIcon-root MuiChip-deleteIcon MuiChip-deleteIconOutlinedColorPrimary\" focusable=\"false\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" data-test=\"transaction-list-filter-date-clear-button\">...</svg>`\n\nis being covered by another element:\n\n`<h1 class=\"MuiTypography-root makeStyles-title-25 MuiTypography-h6 MuiTypography-colorI"
+          },
+          {
+            "title": "Transaction Feeds fetches additional transactions when requesting the next page",
+            "passed": true,
+            "durationMs": 794,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 3,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 770,
+          "skipped": 0,
+          "pct": 65.14
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 821,
+          "skipped": 0,
+          "pct": 64.29
+        },
+        "functions": {
+          "total": 395,
+          "covered": 179,
+          "skipped": 0,
+          "pct": 45.32
+        },
+        "branches": {
+          "total": 460,
+          "covered": 189,
+          "skipped": 0,
+          "pct": 41.09
+        }
+      }
+    },
+    {
+      "specFile": "transaction-view.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 0,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 5,
+        "testsFailed": 0,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 0,
+        "failureBreakdown": {},
+        "testDetails": [
+          {
+            "title": "Transaction View renders transaction detail header and details correctly",
+            "passed": true,
+            "durationMs": 1329,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction View likes a transaction and increments the like count",
+            "passed": true,
+            "durationMs": 707,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction View comments on a transaction and displays the new comment",
+            "passed": true,
+            "durationMs": 1218,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction View accepts a pending payment request as the recipient",
+            "passed": true,
+            "durationMs": 658,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction View rejects a pending payment request as the recipient",
+            "passed": true,
+            "durationMs": 651,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 5,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 815,
+          "skipped": 0,
+          "pct": 68.95
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 871,
+          "skipped": 0,
+          "pct": 68.21
+        },
+        "functions": {
+          "total": 395,
+          "covered": 199,
+          "skipped": 0,
+          "pct": 50.38
+        },
+        "branches": {
+          "total": 460,
+          "covered": 194,
+          "skipped": 0,
+          "pct": 42.17
+        }
+      }
+    },
+    {
+      "specFile": "user-settings.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 4,
+        "testsDeclared": 4,
+        "testsTotal": 4,
+        "testsPassed": 0,
+        "testsFailed": 4,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 4,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 4
+        },
+        "testDetails": [
+          {
+            "title": "User Settings should render the user settings form with initial user data",
+            "passed": false,
+            "durationMs": 4937,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-form]`, but never found it."
+          },
+          {
+            "title": "User Settings should display error messages when required fields are cleared",
+            "passed": false,
+            "durationMs": 4357,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-firstName-input]`, but never found it."
+          },
+          {
+            "title": "User Settings should display error messages for invalid email and phone number formats",
+            "passed": false,
+            "durationMs": 4278,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-email-input]`, but never found it."
+          },
+          {
+            "title": "User Settings should successfully update user profile details",
+            "passed": false,
+            "durationMs": 4277,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-firstName-input]`, but never found it."
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 640,
+          "skipped": 0,
+          "pct": 54.15
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 683,
+          "skipped": 0,
+          "pct": 53.48
+        },
+        "functions": {
+          "total": 395,
+          "covered": 131,
+          "skipped": 0,
+          "pct": 33.16
+        },
+        "branches": {
+          "total": 460,
+          "covered": 74,
+          "skipped": 0,
+          "pct": 16.09
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1186,
+      "covered": 931,
+      "skipped": 0,
+      "pct": 78.5
+    },
+    "statements": {
+      "total": 1273,
+      "covered": 994,
+      "skipped": 0,
+      "pct": 78.08
+    },
+    "functions": {
+      "total": 394,
+      "covered": 259,
+      "skipped": 0,
+      "pct": 65.74
+    },
+    "branches": {
+      "total": 454,
+      "covered": 295,
+      "skipped": 0,
+      "pct": 64.98
+    }
+  }
+}

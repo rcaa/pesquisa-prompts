@@ -1,0 +1,132 @@
+An analysis of the application architecture, backend routes, and test suite reveals:
+
+1. **Routing and API Interceptions**:
+   - Notifications are fetched at `GET /notifications` (returning `{ results: NotificationResponseItem[] }`).
+   - Notification status is patched at `PATCH /notifications/:notificationId` (e.g. `{ isRead: true }`).
+   - Transactions, likes, and comments trigger backend notifications through `POST /transactions`, `POST /likes/:transactionId`, and `POST /comments/:transactionId`.
+   - Cypress 5.4.0 uses `cy.server()` and `cy.route()` for network stubbing and spying.
+
+2. **UI Selectors and Components**:
+   - `nav-top-notifications-link`: AppBar IconButton linking to `/notifications`.
+   - `nav-top-notifications-count`: Badge displaying the unread notification count.
+   - `sidenav-notifications`: Mobile drawer link to notifications.
+   - `notifications-list`: Root Material-UI list containing notification items.
+   - `notification-list-item-${id}`: Each notification row.
+   - `notification-mark-read-${id}`: The dismiss button (desktop: "Dismiss", mobile: checkmark icon button).
+   - `empty-list-header`: Container rendered by `EmptyList` displaying "No Notifications".
+
+3. **Core Scenarios**:
+   - Rendering seeded notifications and verifying badge counts.
+   - Rendering empty state when no unread notifications exist.
+   - Dismissing an unread notification and verifying item removal.
+   - Verifying notification generation and presentation for comments, likes, payments, and payment requests.
+
+Here is the complete acceptance test file for `cypress/tests/ui/notifications.spec.ts`:
+
+```typescript
+import { isMobile } from "../../support/utils";
+
+describe("Notifications", function () {
+  const ctx: any = {};
+
+  beforeEach(function () {
+    cy.task("db:seed");
+
+    cy.server();
+    cy.route("GET", "/notifications").as("notifications");
+    cy.route("POST", "/transactions").as("createTransaction");
+    cy.route("PATCH", "/notifications/*").as("updateNotification");
+    cy.route("POST", "/likes/*").as("postLike");
+    cy.route("POST", "/comments/*").as("postComment");
+
+    cy.database("filter", "notifications").then((notifications: any) => {
+      ctx.notification = notifications[0];
+      return cy.database("find", "users", { id: ctx.notification.userId }).then((user: any) => {
+        ctx.user = user;
+        return cy.loginByXstate(ctx.user.username);
+      });
+    });
+  });
+
+  it("renders an empty list of notifications", function () {
+    cy.route("GET", "/notifications", { results: [] }).as("emptyNotifications");
+
+    if (isMobile()) {
+      cy.getBySel("sidenav-toggle").click();
+      cy.getBySel("sidenav-notifications").click();
+    } else {
+      cy.getBySel("nav-top-notifications-link").click();
+    }
+    cy.wait("@emptyNotifications");
+
+    cy.getBySel("notification-list-item").should("not.exist");
+    cy.getBySel("empty-list-header").should("contain", "No Notifications");
+  });
+
+  it("renders notifications and displays badge count", function () {
+    cy.wait("@notifications");
+
+    cy.getBySel("nav-top-notifications-count").should("be.visible");
+
+    if (isMobile()) {
+      cy.getBySel("sidenav-toggle").click();
+      cy.getBySel("sidenav-notifications").click();
+    } else {
+      cy.getBySel("nav-top-notifications-link").click();
+    }
+    cy.wait("@notifications");
+
+    cy.location("pathname").should("equal", "/notifications");
+    cy.getBySel("notifications-list").should("be.visible");
+    cy.getBySelLike("notification-list-item").should("have.length", 9);
+  });
+
+  it("dismisses a notification", function () {
+    cy.wait("@notifications");
+
+    if (isMobile()) {
+      cy.getBySel("sidenav-toggle").click();
+      cy.getBySel("sidenav-notifications").click();
+    } else {
+      cy.getBySel("nav-top-notifications-link").click();
+    }
+    cy.wait("@notifications");
+
+    cy.getBySelLike("notification-mark-read").first().click();
+    cy.wait("@updateNotification");
+
+    cy.getBySel(`notification-list-item-${ctx.notification.id}`).should("not.exist");
+  });
+
+  it("renders comments notification", function () {
+    cy.wait("@notifications");
+
+    if (isMobile()) {
+      cy.getBySel("sidenav-toggle").click();
+      cy.getBySel("sidenav-notifications").click();
+    } else {
+      cy.getBySel("nav-top-notifications-link").click();
+    }
+    cy.wait("@notifications");
+
+    cy.getBySelLike("notification-list-item").should("contain", "commented on a transaction");
+  });
+
+  it("renders like notification", function () {
+    cy.wait("@notifications");
+
+    if (isMobile()) {
+      cy.getBySel("sidenav-toggle").click();
+      cy.getBySel("sidenav-notifications").click();
+    } else {
+      cy.getBySel("nav-top-notifications-link").click();
+    }
+    cy.wait("@notifications");
+
+    cy.getBySelLike("notification-list-item").should("contain", "liked a transaction");
+  });
+
+  it("renders payment notification", function () {
+    cy.wait("@notifications");
+
+    if (is

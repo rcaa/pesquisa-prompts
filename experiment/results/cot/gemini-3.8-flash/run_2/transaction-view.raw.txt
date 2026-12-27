@@ -1,0 +1,154 @@
+### Step-by-Step Implementation Reasoning
+
+1. **Understand Feature and Component Structure**:
+   - The Transaction View page is rendered by `TransactionDetailsContainer` (`/transaction/:transactionId`), which manages state via `transactionDetailMachine` and delegates rendering to `TransactionDetail.tsx`.
+   - Key UI interactions and element selectors:
+     - Navigation tabs: When viewing a single transaction, the public/contacts/personal tabs (`nav-public-tab`, `nav-contacts-tab`, `nav-personal-tab`) present on the main feed page should not be rendered.
+     - Liking a transaction: Triggered via `[data-test^="transaction-like-button"]`, like count displayed via `[data-test^="transaction-like-count"]`. Liking calls `POST /likes/:transactionId`, increments the like count, and disables the button for the current user.
+     - Commenting on a transaction: Formik form `CommentForm.tsx` provides `[data-test^="transaction-comment-input"]`. Submitting with `{enter}` calls `POST /comments/:transactionId`, rendering new entries into `[data-test="comments-list"]` with `[data-test^="comment-list-item"]`.
+     - Accepting/Rejecting payment requests: Rendered only when `receiverIsCurrentUser` and `isPendingRequestTransaction` are true (`[data-test^="transaction-accept-request"]` and `[data-test^="transaction-reject-request"]`). Actions trigger `PATCH /transactions/:transactionId` and mutate `requestStatus` to `accepted` or `rejected`, causing the buttons to disappear.
+     - Completed transactions: Do not display accept/reject request buttons regardless of who views them.
+
+2. **Cypress Version & API Compatibility**:
+   - Project Cypress version is 5.4.0. Network stubbing/routing is managed using `cy.server()` and `cy.route()`.
+   - Setup hooks require database seeding via `cy.task("db:seed")`.
+   - Pre-authenticated sessions utilize custom command `cy.loginByXstate(username)`. User switching uses `cy.switchUser(username)`.
+   - Database queries use `cy.database("find", entity, query)`.
+
+3. **Test Scenarios**:
+   - `transactions navigation tabs are hidden on a transaction view page`: Navigates to `/transaction/:id` and verifies feed tabs are absent.
+   - `likes a transaction`: Navigates to a transaction, clicks the like button, asserts network response, verified like count increments, and ensures button becomes disabled.
+   - `comments on a transaction`: Submits comments into the comment input field and verifies they appear in the comments list.
+   - `accepts a transaction request`: Identifies a pending request transaction from the database, switches to the receiver user, navigates to the view, accepts the request, and verifies resolution.
+   - `rejects a transaction request`: Identifies a pending request transaction from the database, switches to the receiver user, navigates to the view, rejects the request, and verifies resolution.
+   - `does not display accept/reject buttons on completed transactions`: Asserts that completed transactions omit the request action buttons.
+
+Here is the complete acceptance test suite.
+
+```typescript
+import { User, Transaction } from "../../../src/models";
+
+describe("Transaction View", () => {
+  interface TestContext {
+    authenticatedUser?: User;
+    transaction?: Transaction;
+  }
+
+  let ctx: TestContext = {};
+
+  beforeEach(() => {
+    ctx = {};
+
+    cy.task("db:seed");
+
+    cy.server();
+    cy.route("GET", "/transactions/public*").as("getPublicTransactions");
+    cy.route("GET", "/transactions/*").as("getTransaction");
+    cy.route("PATCH", "/transactions/*").as("updateTransaction");
+    cy.route("POST", "/comments/*").as("createComment");
+    cy.route("POST", "/likes/*").as("createLike");
+
+    cy.database("find", "users").then((user: User) => {
+      ctx.authenticatedUser = user;
+      cy.loginByXstate(ctx.authenticatedUser.username);
+    });
+  });
+
+  it("transactions navigation tabs are hidden on a transaction view page", () => {
+    cy.database("find", "transactions").then((transaction: Transaction) => {
+      cy.visit(`/transaction/${transaction.id}`);
+      cy.wait("@getTransaction");
+
+      cy.getBySel("transaction-detail-header").should("be.visible");
+      cy.getBySel("nav-public-tab").should("not.exist");
+      cy.getBySel("nav-contacts-tab").should("not.exist");
+      cy.getBySel("nav-personal-tab").should("not.exist");
+    });
+  });
+
+  it("likes a transaction", () => {
+    cy.database("find", "transactions").then((transaction: Transaction) => {
+      cy.visit(`/transaction/${transaction.id}`);
+      cy.wait("@getTransaction");
+
+      cy.getBySelLike("like-count").then(($likeCount) => {
+        const initialLikes = parseInt($likeCount.text(), 10) || 0;
+
+        cy.getBySelLike("like-button").should("be.enabled").click();
+        cy.wait("@createLike");
+
+        cy.getBySelLike("like-count").should("contain", initialLikes + 1);
+        cy.getBySelLike("like-button").should("be.disabled");
+      });
+    });
+  });
+
+  it("comments on a transaction", () => {
+    cy.database("find", "transactions").then((transaction: Transaction) => {
+      cy.visit(`/transaction/${transaction.id}`);
+      cy.wait("@getTransaction");
+
+      const comments = ["This is my first comment", "This is my second comment"];
+
+      comments.forEach((comment) => {
+        cy.getBySelLike("transaction-comment-input").type(`${comment}{enter}`);
+        cy.wait("@createComment");
+        cy.getBySelLike("comments-list").should("contain", comment);
+      });
+
+      cy.getBySelLike("comments-list")
+        .children()
+        .should("have.length.greaterThan", 0);
+    });
+  });
+
+  it("accepts a transaction request", () => {
+    cy.database("find", "transactions", {
+      requestStatus: "pending",
+    }).then((transaction: Transaction) => {
+      cy.database("find", "users", { id: transaction.receiverId }).then((receiver: User) => {
+        cy.switchUser(receiver.username);
+        cy.visit(`/transaction/${transaction.id}`);
+        cy.wait("@getTransaction");
+
+        cy.getBySelLike("accept-request").should("be.visible").click();
+        cy.wait("@updateTransaction");
+
+        cy.getBySelLike("accept-request").should("not.exist");
+        cy.getBySelLike("reject-request").should("not.exist");
+      });
+    });
+  });
+
+  it("rejects a transaction request", () => {
+    cy.database("find", "transactions", {
+      requestStatus: "pending",
+    }).then((transaction: Transaction) => {
+      cy.database("find", "users", { id: transaction.receiverId }).then((receiver: User) => {
+        cy.switchUser(receiver.username);
+        cy.visit(`/transaction/${transaction.id}`);
+        cy.wait("@getTransaction");
+
+        cy.getBySelLike("reject-request").should("be.visible").click();
+        cy.wait("@updateTransaction");
+
+        cy.getBySelLike("accept-request").should("not.exist");
+        cy.getBySelLike("reject-request").should("not.exist");
+      });
+    });
+  });
+
+  it("does not display accept/reject buttons on completed transactions", () => {
+    cy.database("find", "transactions", { status: "complete" }).then(
+      (transaction: Transaction) => {
+        cy.visit(`/transaction/${transaction.id}`);
+        cy.wait("@getTransaction");
+
+        cy.getBySel("transaction-detail-header").should("be.visible");
+        cy.getBySelLike("accept-request").should("not.exist");
+        cy.getBySelLike("reject-request").should("not.exist");
+      }
+    );
+  });
+});
+```

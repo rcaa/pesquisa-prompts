@@ -1,0 +1,737 @@
+{
+  "mode": "suite",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-23T14:37:24.951Z",
+  "specsCount": 7,
+  "specs": [
+    {
+      "specFile": "auth.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 3,
+        "testsDeclared": 10,
+        "testsTotal": 10,
+        "testsPassed": 7,
+        "testsFailed": 3,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 3,
+        "failureBreakdown": {
+          "other_runtime_error": 2,
+          "timeout_or_selector_not_found": 1
+        },
+        "testDetails": [
+          {
+            "title": "Authentication should redirect unauthenticated user to signin page",
+            "passed": true,
+            "durationMs": 833,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication should navigate between signin and signup pages",
+            "passed": true,
+            "durationMs": 405,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication should display validation errors on invalid fields in signin form",
+            "passed": false,
+            "durationMs": 552,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.blur()` can only be called on the focused element. Currently the focused element is a: `<input aria-invalid=\"false\" id=\"password\" name=\"password\" type=\"password\" class=\"MuiInputBase-input MuiOutlinedInput-input\" value=\"abc\">`\n\nhttps://on.cypress.io/blur"
+          },
+          {
+            "title": "Authentication should display signin error on invalid credentials",
+            "passed": false,
+            "durationMs": 4988,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<div.MuiPaper-root.MuiAlert-root.MuiAlert-standardError.makeStyles-alertMessage-20.MuiPaper-elevation0>' to contain 'Incorrect username or password.'"
+          },
+          {
+            "title": "Authentication should redirect to the home page after login",
+            "passed": true,
+            "durationMs": 811,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication should remember a user session after login when remember me is checked",
+            "passed": true,
+            "durationMs": 1347,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication should allow an authenticated user to logout",
+            "passed": true,
+            "durationMs": 1032,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication should display validation errors on invalid fields in signup form",
+            "passed": false,
+            "durationMs": 706,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.blur()` can only be called on the focused element. Currently the focused element is a: `<input aria-invalid=\"true\" id=\"password\" name=\"password\" required=\"\" type=\"password\" class=\"MuiInputBase-input MuiOutlinedInput-input\" value=\"123\" aria-describedby=\"password-helper-text\">`\n\nhttps://on.cypress.io/blur"
+          },
+          {
+            "title": "Authentication should allow a visitor to sign up, log in, and complete user onboarding",
+            "passed": true,
+            "durationMs": 3786,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication should allow a newly registered user to log out from the onboarding dialog",
+            "passed": true,
+            "durationMs": 2867,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 7,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 747,
+          "skipped": 0,
+          "pct": 63.2
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 791,
+          "skipped": 0,
+          "pct": 61.94
+        },
+        "functions": {
+          "total": 395,
+          "covered": 174,
+          "skipped": 0,
+          "pct": 44.05
+        },
+        "branches": {
+          "total": 460,
+          "covered": 236,
+          "skipped": 0,
+          "pct": 51.3
+        }
+      }
+    },
+    {
+      "specFile": "bankaccounts.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 4,
+        "testsTotal": 4,
+        "testsPassed": 3,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Bank Accounts creates a new bank account",
+            "passed": true,
+            "durationMs": 2420,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Bank Accounts should display bank account form errors",
+            "passed": false,
+            "durationMs": 1208,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.blur()` can only be called on the focused element. Currently the focused element is a: `<input aria-invalid=\"true\" id=\"bankaccount-bankName-input\" name=\"bankName\" placeholder=\"Bank Name\" required=\"\" type=\"text\" class=\"MuiInputBase-input MuiOutlinedInput-input MuiInputBase-inputMarginDense MuiOutlinedInput-inputMarginDense\" value=\"The\" aria-describedby=\"bankaccount-bankName-input-helper-text\">`"
+          },
+          {
+            "title": "Bank Accounts soft deletes a bank account",
+            "passed": true,
+            "durationMs": 573,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Bank Accounts renders an empty bank account list when user has no bank accounts",
+            "passed": true,
+            "durationMs": 472,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 3,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 724,
+          "skipped": 0,
+          "pct": 61.25
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 761,
+          "skipped": 0,
+          "pct": 59.59
+        },
+        "functions": {
+          "total": 395,
+          "covered": 155,
+          "skipped": 0,
+          "pct": 39.24
+        },
+        "branches": {
+          "total": 460,
+          "covered": 172,
+          "skipped": 0,
+          "pct": 37.39
+        }
+      }
+    },
+    {
+      "specFile": "new-transaction.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 3,
+        "testsDeclared": 6,
+        "testsTotal": 6,
+        "testsPassed": 3,
+        "testsFailed": 3,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 3,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 2,
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "New Transaction navigates to the new transaction screen, selects a user and submits a transaction payment",
+            "passed": false,
+            "durationMs": 6683,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: `cy.its()` errored because the property: `statusCode` does not exist on your subject.\n\n`cy.its()` waited for the specified property `statusCode` to exist, but it never did.\n\nIf you do not expect the property `statusCode` to exist, then add an assertion such as:\n\n`cy.wrap({ foo: 'bar' }).its('quux').should('not.exist')`\n\nhttps://on.cypress.io/its"
+          },
+          {
+            "title": "New Transaction navigates to the new transaction screen, selects a user and submits a transaction request",
+            "passed": false,
+            "durationMs": 7293,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: `cy.its()` errored because the property: `statusCode` does not exist on your subject.\n\n`cy.its()` waited for the specified property `statusCode` to exist, but it never did.\n\nIf you do not expect the property `statusCode` to exist, then add an assertion such as:\n\n`cy.wrap({ foo: 'bar' }).its('quux').should('not.exist')`\n\nhttps://on.cypress.io/its"
+          },
+          {
+            "title": "New Transaction displays error messages on empty inputs and keeps submit buttons disabled until valid",
+            "passed": false,
+            "durationMs": 1302,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.clear()` failed because it requires a valid clearable element.\n\nThe element cleared was:\n\n  > `<div class=\"MuiFormControl-root MuiTextField-root MuiFormControl-marginDense MuiFormControl-fullWidth\" data-test=\"transaction-create-amount-input\">...</div>`\n\nA clearable element matches one of the following selectors:\n  'a[href]'\n  'area[href]'\n  'input'\n  'select'\n  'textarea'\n  'button'\n  'iframe'"
+          },
+          {
+            "title": "New Transaction searches for a user by name, email, or phone number",
+            "passed": true,
+            "durationMs": 6111,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "New Transaction submits a transaction payment and creates another transaction",
+            "passed": true,
+            "durationMs": 1396,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "New Transaction submits a transaction payment and returns to transactions feed",
+            "passed": true,
+            "durationMs": 1518,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 3,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 832,
+          "skipped": 0,
+          "pct": 70.39
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 879,
+          "skipped": 0,
+          "pct": 68.83
+        },
+        "functions": {
+          "total": 395,
+          "covered": 210,
+          "skipped": 0,
+          "pct": 53.16
+        },
+        "branches": {
+          "total": 460,
+          "covered": 206,
+          "skipped": 0,
+          "pct": 44.78
+        }
+      }
+    },
+    {
+      "specFile": "notifications.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 0,
+        "testsDeclared": 3,
+        "testsTotal": 3,
+        "testsPassed": 3,
+        "testsFailed": 0,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 0,
+        "failureBreakdown": {},
+        "testDetails": [
+          {
+            "title": "Notifications renders a list of notifications",
+            "passed": true,
+            "durationMs": 1378,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Notifications allows a user to dismiss a notification",
+            "passed": true,
+            "durationMs": 733,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Notifications renders an empty-list-header when there are no notifications",
+            "passed": true,
+            "durationMs": 696,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 3,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 799,
+          "skipped": 0,
+          "pct": 67.6
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 841,
+          "skipped": 0,
+          "pct": 65.86
+        },
+        "functions": {
+          "total": 395,
+          "covered": 185,
+          "skipped": 0,
+          "pct": 46.84
+        },
+        "branches": {
+          "total": 460,
+          "covered": 181,
+          "skipped": 0,
+          "pct": 39.35
+        }
+      }
+    },
+    {
+      "specFile": "transaction-feeds.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 11,
+        "testsTotal": 11,
+        "testsPassed": 10,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction Feed App Layout and Navigation Drawer toggles navigation drawer",
+            "passed": true,
+            "durationMs": 1952,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feed Transaction Feeds Browsing and Pagination renders and paginates everyone's (public) transaction feed",
+            "passed": true,
+            "durationMs": 882,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feed Transaction Feeds Browsing and Pagination renders and paginates friends' (contacts) transaction feed",
+            "passed": false,
+            "durationMs": 855,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'send' of undefined"
+          },
+          {
+            "title": "Transaction Feed Transaction Feeds Browsing and Pagination renders and paginates personal transaction feed",
+            "passed": true,
+            "durationMs": 865,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feed Transaction Item Details Navigation navigates to transaction detail when a transaction item is clicked",
+            "passed": true,
+            "durationMs": 734,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feed Transaction Feed Filters filters transactions by date range and clears the filter",
+            "passed": true,
+            "durationMs": 1481,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feed Transaction Feed Filters filters transactions by amount range and clears the filter",
+            "passed": true,
+            "durationMs": 745,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feed Transaction Feed Filters filters transactions by both date range and amount range",
+            "passed": true,
+            "durationMs": 1473,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feed Transaction Feed Filters shows empty state when no transactions match date filter",
+            "passed": true,
+            "durationMs": 1287,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feed Transaction Filters - Mobile Viewport opens and closes date range filter drawer on mobile",
+            "passed": true,
+            "durationMs": 855,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feed Transaction Filters - Mobile Viewport opens and closes amount range filter drawer on mobile",
+            "passed": true,
+            "durationMs": 932,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 10,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 865,
+          "skipped": 0,
+          "pct": 73.18
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 923,
+          "skipped": 0,
+          "pct": 72.28
+        },
+        "functions": {
+          "total": 395,
+          "covered": 231,
+          "skipped": 0,
+          "pct": 58.48
+        },
+        "branches": {
+          "total": 460,
+          "covered": 224,
+          "skipped": 0,
+          "pct": 48.7
+        }
+      }
+    },
+    {
+      "specFile": "transaction-view.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 0,
+        "testsDeclared": 7,
+        "testsTotal": 7,
+        "testsPassed": 7,
+        "testsFailed": 0,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 0,
+        "failureBreakdown": {},
+        "testDetails": [
+          {
+            "title": "Transaction View transactions navigation",
+            "passed": true,
+            "durationMs": 1362,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction View likes a transaction",
+            "passed": true,
+            "durationMs": 811,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction View comments on a transaction",
+            "passed": true,
+            "durationMs": 1183,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction View accepts a transaction request",
+            "passed": true,
+            "durationMs": 700,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction View rejects a transaction request",
+            "passed": true,
+            "durationMs": 692,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction View does not display accept/reject buttons on completed request",
+            "passed": true,
+            "durationMs": 588,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction View does not display accept/reject buttons for transaction request sender",
+            "passed": true,
+            "durationMs": 632,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 7,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 871,
+          "skipped": 0,
+          "pct": 73.69
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 931,
+          "skipped": 0,
+          "pct": 72.91
+        },
+        "functions": {
+          "total": 395,
+          "covered": 226,
+          "skipped": 0,
+          "pct": 57.22
+        },
+        "branches": {
+          "total": 460,
+          "covered": 209,
+          "skipped": 0,
+          "pct": 45.43
+        }
+      }
+    },
+    {
+      "specFile": "user-settings.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 0,
+        "testsDeclared": 3,
+        "testsTotal": 3,
+        "testsPassed": 3,
+        "testsFailed": 0,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 0,
+        "failureBreakdown": {},
+        "testDetails": [
+          {
+            "title": "User Settings renders the user settings form",
+            "passed": true,
+            "durationMs": 1304,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "User Settings should display user setting form errors",
+            "passed": true,
+            "durationMs": 1752,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "User Settings updates first name, last name, email, and phone number",
+            "passed": true,
+            "durationMs": 2217,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 3,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 827,
+          "skipped": 0,
+          "pct": 69.97
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 883,
+          "skipped": 0,
+          "pct": 69.15
+        },
+        "functions": {
+          "total": 395,
+          "covered": 205,
+          "skipped": 0,
+          "pct": 51.9
+        },
+        "branches": {
+          "total": 460,
+          "covered": 192,
+          "skipped": 0,
+          "pct": 41.74
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1182,
+      "covered": 1112,
+      "skipped": 0,
+      "pct": 94.08
+    },
+    "statements": {
+      "total": 1277,
+      "covered": 1192,
+      "skipped": 0,
+      "pct": 93.34
+    },
+    "functions": {
+      "total": 395,
+      "covered": 355,
+      "skipped": 0,
+      "pct": 89.87
+    },
+    "branches": {
+      "total": 460,
+      "covered": 419,
+      "skipped": 0,
+      "pct": 91.09
+    }
+  }
+}

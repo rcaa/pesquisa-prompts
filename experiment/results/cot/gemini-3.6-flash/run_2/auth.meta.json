@@ -1,0 +1,56 @@
+{
+  "strategy": "cot",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "model_architecture": "Proprietary (standard Flash)",
+  "provider": "gemini",
+  "api_model_requested": "gemini-3.6-flash",
+  "spec_id": "auth",
+  "spec_filename": "auth.spec.ts",
+  "run": 2,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 16384,
+    "reasoning_effort": null,
+    "seed": null
+  },
+  "context_mode": "compact",
+  "context_file": "experiment/contexts/auth.txt",
+  "context_chars": 24033,
+  "context_sha256": "42018128d2c898810573d3fcf9d1a574d96624caf6eece39da0f0a09c09e2aea",
+  "prompt_sha256": "267d9f54154af615d9d9c7f6ad6a78c26eea1fb4535398eb867a496217d8de68",
+  "status": "ok",
+  "generation": {
+    "provider": "gemini",
+    "api_model_requested": "gemini-3.6-flash",
+    "api_model_resolved": "gemini-3.6-flash",
+    "system_fingerprint": null,
+    "finish_reason": "FinishReason.STOP",
+    "prompt_tokens": 7634,
+    "completion_tokens": 1446,
+    "reasoning_tokens": 2470,
+    "total_tokens": 11550,
+    "latency_seconds": 20.302,
+    "timestamp_utc": "2026-12-23T13:24:08.348957+00:00",
+    "sdk_version": "3.12.0",
+    "has_reasoning_text": false
+  },
+  "extraction": {
+    "had_code_fence": true,
+    "unclosed_fence": false,
+    "code_block_count": 1,
+    "it_count": 9,
+    "describe_count": 5,
+    "cy_intercept_count": 0,
+    "cy_server_route_count": 0,
+    "async_await_count": 0,
+    "imports": [],
+    "code_chars": 5341,
+    "code_lines": 148
+  },
+  "artifacts": {
+    "raw_file": "cot/gemini-3.6-flash/run_2/auth.raw.txt",
+    "spec_file": "cot/gemini-3.6-flash/run_2/auth.spec.ts"
+  }
+}

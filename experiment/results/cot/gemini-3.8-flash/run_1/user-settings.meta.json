@@ -1,0 +1,59 @@
+{
+  "strategy": "cot",
+  "model_slug": "gemini-3.8-flash",
+  "model_display_name": "Gemini 3.8 Flash",
+  "model_architecture": "Proprietary (flagship Flash / reasoning)",
+  "provider": "gemini",
+  "api_model_requested": "gemini-3.8-flash",
+  "spec_id": "user-settings",
+  "spec_filename": "user-settings.spec.ts",
+  "run": 1,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 32768,
+    "reasoning_effort": null,
+    "seed": null
+  },
+  "context_mode": "compact",
+  "context_file": "experiment/contexts/user-settings.txt",
+  "context_chars": 16674,
+  "context_sha256": "92748db34e8de6c8cc123c6023d7668ad1de2d46283e5cd0eb32bd30cfee222a",
+  "prompt_sha256": "548eaf246768ffb0a2162e90e37db080cd77802b3e65206630875cecf4a3bcc1",
+  "status": "ok",
+  "generation": {
+    "provider": "gemini",
+    "api_model_requested": "gemini-3.8-flash",
+    "api_model_resolved": "gemini-3.8-flash",
+    "system_fingerprint": null,
+    "finish_reason": "FinishReason.STOP",
+    "prompt_tokens": 5448,
+    "completion_tokens": 1265,
+    "reasoning_tokens": 10229,
+    "total_tokens": 16942,
+    "latency_seconds": 74.506,
+    "timestamp_utc": "2026-12-23T13:23:48.046694+00:00",
+    "sdk_version": "3.12.0",
+    "has_reasoning_text": false
+  },
+  "extraction": {
+    "had_code_fence": true,
+    "unclosed_fence": false,
+    "code_block_count": 1,
+    "it_count": 3,
+    "describe_count": 1,
+    "cy_intercept_count": 0,
+    "cy_server_route_count": 3,
+    "async_await_count": 0,
+    "imports": [
+      "../../../src/models",
+      "../../support/utils"
+    ],
+    "code_chars": 2882,
+    "code_lines": 74
+  },
+  "artifacts": {
+    "raw_file": "cot/gemini-3.8-flash/run_1/user-settings.raw.txt",
+    "spec_file": "cot/gemini-3.8-flash/run_1/user-settings.spec.ts"
+  }
+}

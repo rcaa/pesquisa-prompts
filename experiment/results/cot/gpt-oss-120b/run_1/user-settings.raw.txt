@@ -1,0 +1,219 @@
+=== MODEL REASONING ===
+We need to generate a Cypress test suite for User Settings feature. Need to consider routes: /users for profile updates? The UI: UserSettingsContainer renders UserSettingsForm with fields: firstName, lastName, email, phoneNumber, defaultPrivacyLevel (maybe a select). The form uses data-test attributes: user-settings-firstName-input, etc., and submit button data-test=user-settings-submit. The container is likely at route /settings or similar. Need to check routes but not provided. However we can navigate via UI: maybe there is a side nav link. Use custom commands: login, loginByXstate, etc. Use cy.loginByXstate to authenticate. Use cy.visit maybe to /settings.
+
+We need to seed database before tests: use cy.task('db:seed')? In plugins, there is task "db:seed". Actually plugin defines "db:seed" as async "db:seed" returns data after POST to /testData/seed. So we can call cy.task('db:seed').
+
+Also we can use cy.database('find:database', ...) to query.
+
+Test scenarios:
+
+1. Render user settings page for logged-in user: after login, navigate to settings page, verify form fields pre-filled with user's data.
+
+2. Validation: attempt to submit empty required fields, expect validation errors.
+
+3. Invalid email format, phone number format.
+
+4. Successful update: change first name, submit, verify API call (maybe intercept PATCH /users/:id) and UI reflects updated value (maybe after reload). Use cy.intercept.
+
+Need to know endpoint for updating user: PATCH /users/:userId. Ensure auth token.
+
+We can intercept PATCH request and stub response.
+
+Implementation steps:
+
+- beforeEach: seed DB, login as default user (maybe "testuser1"? Need to know default seeded user. Could query database for first user. Use cy.task('find:database', {entity:'users', query:{username:'testuser1'}}). But we don't know username. Could use default seeded user from env? Not given. Could use loginByXstate with default credentials: username from env? Not set. In plugins, defaultPassword env variable from .env. Not known. Could use a known seeded user: maybe "testuser1" with password "password". In real world app, default user is "testuser1" password "password". We'll assume.
+
+Thus cy.loginByXstate('testuser1').
+
+After login, navigate to settings page: maybe route "/settings". Let's search code: not provided. Could be "/settings". We'll assume.
+
+Use cy.getBySel('user-settings-form') to ensure visible.
+
+Check each input's value matches user data: we can fetch via cy.database('find:database', 'users', {username:'testuser1'}). Then compare.
+
+Validation tests: clear firstName, blur, attempt submit, expect error message appears (Formik uses TextField error prop; error message displayed as helperText). The helper text appears as sibling element with class maybe .MuiFormHelperText-root. Use cy.get('[data-test=user-settings-firstName-input]').parent().find('.MuiFormHelperText-root').should('contain', 'Enter a first name').
+
+But easier: after clicking submit with empty field, the button disabled? Actually button disabled when !isValid or isSubmitting. So if field invalid, button disabled. So we can assert button is disabled.
+
+Test invalid email: type 'invalid' and assert button disabled.
+
+Test successful update: change firstName, intercept PATCH, wait, then maybe UI shows updated value after reload.
+
+Implementation details: Use cy.intercept('PATCH', '/users/*').as('updateUser').
+
+After submit, wait('@updateUser').its('response.statusCode').should('eq', 200) maybe 204.
+
+Then verify that the input now has new value.
+
+Also test defaultPrivacyLevel maybe a select; but not needed.
+
+Write test file with describe('User Settings').
+
+Add before(() => { cy.task('db:seed'); });
+
+Add beforeEach(() => { cy.loginByXstate('testuser1'); cy.visit('/settings'); });
+
+Now code.
+
+Make sure TypeScript: file extension .ts, need reference types: /// <reference types="cypress" /> at top.
+
+Use custom commands: cy.getBySel.
+
+Now produce final answer.
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Cypress Real World App – User Settings Acceptance Tests
+ *
+ * This suite validates the core user‑settings workflow:
+ *   • Rendering the settings form with the current user data
+ *   • Form field validation (required, email, phone)
+ *   • Successful profile update via the PATCH /users/:userId endpoint
+ *
+ * The tests rely on the custom commands defined in `cypress/support/commands.ts`
+ * (loginByXstate, getBySel, getBySelLike) and the database helper tasks
+ * (`db:seed`, `find:database`) provided by the plugins file.
+ */
+
+describe('User Settings', () => {
+  const username = 'testuser1'; // default seeded user in the test data set
+  const password = Cypress.env('defaultPassword'); // comes from .env via plugins
+
+  // Seed the DB once for the whole spec
+  before(() => {
+    cy.task('db:seed');
+  });
+
+  // Log in before each test and navigate to the settings page
+  beforeEach(() => {
+    // Authenticate via the XState login command (keeps the app state consistent)
+    cy.loginByXstate(username, password);
+    // The settings route in the Real‑World App is `/settings`
+    cy.visit('/settings');
+    // Ensure the form is rendered before proceeding
+    cy.getBySel('user-settings-form').should('be.visible');
+  });
+
+  /**
+   * Helper – fetch the seeded user record from the in‑memory DB.
+   * Returns a Cypress chainable that resolves to the user object.
+   */
+  const getSeededUser = () => {
+    return cy
+      .task('find:database', {
+        entity: 'users',
+        query: { username },
+      })
+      .then((users: any[]) => {
+        // The task returns an array of matching results
+        expect(users).to.have.length(1);
+        return users[0];
+      });
+  };
+
+  it('renders the settings form pre‑filled with the current user data', () => {
+    // Grab the user from the DB to compare against the UI values
+    getSeededUser().then((user) => {
+      cy.getBySel('user-settings-firstName-input')
+        .should('have.value', user.firstName);
+      cy.getBySel('user-settings-lastName-input')
+        .should('have.value', user.lastName);
+      cy.getBySel('user-settings-email-input')
+        .should('have.value', user.email);
+      cy.getBySel('user-settings-phoneNumber-input')
+        .should('have.value', user.phoneNumber);
+    });
+  });
+
+  it('disables the submit button when required fields are empty', () => {
+    // Clear first name – Formik will mark the form invalid
+    cy.getBySel('user-settings-firstName-input')
+      .clear()
+      .blur();
+
+    // The submit button should be disabled because the form is invalid
+    cy.getBySel('user-settings-submit')
+      .should('be.disabled');
+
+    // Verify the helper text appears for the required field
+    cy.getBySel('user-settings-firstName-input')
+      .parents('div')
+      .find('.MuiFormHelperText-root')
+      .should('contain', 'Enter a first name');
+  });
+
+  it('shows validation error for an invalid email address', () => {
+    cy.getBySel('user-settings-email-input')
+      .clear()
+      .type('not-an-email')
+      .blur();
+
+    cy.getBySel('user-settings-submit')
+      .should('be.disabled');
+
+    cy.getBySel('user-settings-email-input')
+      .parents('div')
+      .find('.MuiFormHelperText-root')
+      .should('contain', 'Must contain a valid email address');
+  });
+
+  it('shows validation error for an invalid phone number', () => {
+    cy.getBySel('user-settings-phoneNumber-input')
+      .clear()
+      .type('12345')
+      .blur();
+
+    cy.getBySel('user-settings-submit')
+      .should('be.disabled');
+
+    cy.getBySel('user-settings-phoneNumber-input')
+      .parents('div')
+      .find('.MuiFormHelperText-root')
+      .should('contain', 'Phone number is not valid');
+  });
+
+  it('updates the user profile successfully', () => {
+    // New values for the update
+    const newFirstName = 'Cypress';
+    const newLastName = 'Tester';
+
+    // Intercept the PATCH request that updates the user
+    cy.intercept('PATCH', '/users/*').as('updateUser');
+
+    // Change first name and last name
+    cy.getBySel('user-settings-firstName-input')
+      .clear()
+      .type(newFirstName);
+    cy.getBySel('user-settings-lastName-input')
+      .clear()
+      .type(newLastName);
+
+    // Submit the form
+    cy.getBySel('user-settings-submit')
+      .should('not.be.disabled')
+      .click();
+
+    // Wait for the PATCH request and assert a successful response (204 No Content)
+    cy.wait('@updateUser').its('response.statusCode').should('eq', 204);
+
+    // Verify that the UI reflects the new values without a full page reload
+    cy.getBySel('user-settings-firstName-input')
+      .should('have.value', newFirstName);
+    cy.getBySel('user-settings-lastName-input')
+      .should('have.value', newLastName);
+
+    // Optional – double‑check the DB was updated
+    cy.task('find:database', {
+      entity: 'users',
+      query: { username },
+    }).then((users: any[]) => {
+      const updatedUser = users[0];
+      expect(updatedUser.firstName).to.eq(newFirstName);
+      expect(updatedUser.lastName).to.eq(newLastName);
+    });
+  });
+});
+```

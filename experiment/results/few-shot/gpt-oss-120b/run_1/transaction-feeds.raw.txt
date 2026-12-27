@@ -1,0 +1,194 @@
+=== MODEL REASONING ===
+We need to write a Cypress test suite for transaction feeds. Use commands defined: login, loginByApi, switchUser, createTransaction, nextTransactionFeedPage, pickDateRange, setTransactionAmountRange, database tasks.
+
+We need to cover browsing public, contacts, personal feeds, pagination, navigation drawer behavior, filtering by date and amount.
+
+We need to use data-test selectors as per components: TransactionNavTabs uses data-test="nav-transaction-tabs", tabs have data-test "nav-public-tab", "nav-contacts-tab", "nav-personal-tab". Transaction list items have data-test like `transaction-item-${transaction.id}`. Filter buttons: date range button data-test="transaction-list-filter-date-range-button", amount range button data-test="transaction-list-filter-amount-range-button". Clear buttons: date clear button data-test="transaction-list-filter-date-clear-button", amount clear button data-test="transaction-list-filter-amount-clear-button". Slider: data-test="transaction-list-filter-amount-range-slider". Also drawer selectors.
+
+We need to seed DB before tests: cy.task('db:seed')? Actually plugin defines task "db:seed". In plugins, they defined "db:seed" task that posts to /testData/seed. So we can call cy.task('db:seed').
+
+Also need to login: use cy.login(username, password). Default password env var defaultPassword.
+
+User accounts: likely seeded default user. Not sure usernames. In realworld app, default user is "demo" maybe? Let's search memory: typical realworld app uses "demo" user with password "demo". But we can use environment variable defaultPassword. Username maybe "demo". Could also be "testuser". We'll assume "demo". Could also query database for users. Use cy.task('find:database', {entity:'users', query:{username:'demo'}}). But simpler: use cy.login('demo', Cypress.env('defaultPassword')). We'll assume.
+
+Test steps:
+
+1. beforeEach: seed DB, login, visit root.
+
+2. Test navigation tabs: clicking each tab loads correct feed and URL path.
+
+3. Test public feed shows transactions, pagination: scroll or click next page using nextTransactionFeedPage command? The command expects service name (like "transactionPublicListService"? Not sure). In code, there are services maybe defined in components. But we can simulate pagination by clicking "Load More" button? Not sure UI. Might have infinite scroll. But we can use nextTransactionFeedPage command with service name "transactionPublicListService"? Let's search code: Not provided. Might be in src/containers/TransactionPublicList.tsx. Not present. But we can still use command to trigger fetch. However we need to know service name. Could be "transactionPublicListService". We'll assume.
+
+Alternatively we can test that after clicking "Load More" (maybe a button with data-test "load-more"? Not known). Safer to use nextTransactionFeedPage command with service param "transactionPublicListService". We'll include.
+
+4. Test date range filter: use cy.pickDateRange(start, end) command. Then assert that transactions displayed have dates within range. Could check transaction date displayed? Not sure UI shows date. Might be in TransactionItem component not showing date. Might be in TransactionTitle component. Not provided. Could assert that number of items reduced. Use database to get count of transactions within range for logged in user and compare.
+
+Simplify: after applying date filter, assert that URL query includes start and end? Not sure.
+
+Better: after applying date filter, assert that filter button label changes to show selected dates. Use data-test "transaction-list-filter-date-range-button" label changes.
+
+5. Test amount range filter: use cy.setTransactionAmountRange(min, max). Then assert that filter button label updates to show range.
+
+6. Test clearing filters: click clear button and assert label resets.
+
+7. Test navigation drawer behavior on mobile: set viewport to mobile width, open sidenav toggle, verify username displayed.
+
+We can use isMobile util.
+
+Implementation:
+
+We'll write describe block "Transaction Feeds". beforeEach: cy.task('db:seed'), cy.login('demo', Cypress.env('defaultPassword')), cy.visit('/'), maybe ensure nav tabs visible.
+
+Test 1: "should navigate between public, contacts, and personal feeds". Click each tab and assert URL path and that transaction list items appear.
+
+Test 2: "should paginate public feed". Use cy.getBySelLike('transaction-item').its('length').then(initialCount => { cy.nextTransactionFeedPage('transactionPublicListService', 2); cy.getBySelLike('transaction-item').should('have.length.greaterThan', initialCount); });
+
+Test 3: "should filter transactions by date range". Use cy.pickDateRange(start, end). Then assert filter button label contains formatted dates.
+
+Test 4: "should filter transactions by amount range". Use cy.setTransactionAmountRange(20, 80). Then assert filter button label contains "20 - 80" maybe formatted.
+
+Test 5: "should clear date and amount filters". After applying filters, click clear buttons and assert label resets to default.
+
+Test 6: "should display navigation drawer on mobile". Set viewport to mobile width (e.g., 375). Then cy.getBySel('sidenav-toggle').click(); verify username appears.
+
+Need to import commands: they are globally added.
+
+Write TypeScript file with reference types.
+
+Let's craft code.
+
+Potential issues: need to import dayjs? Not needed.
+
+Use formatDate from date-fns to format expected label.
+
+But we can just assert that button contains "Date:" and not "ALL". After filter, label should not be "Date: ALL". Use .should('not.contain', 'ALL').
+
+Similarly amount filter label changes.
+
+Implement.
+
+Let's produce final code.
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+import { format as formatDate } from "date-fns";
+
+describe("Transaction Feeds", () => {
+  const username = "demo";
+  const password = Cypress.env("defaultPassword");
+
+  beforeEach(() => {
+    // Reset & seed the DB, then log in
+    cy.task("db:seed");
+    cy.login(username, password);
+    cy.visit("/");
+    // Ensure the transaction nav tabs are loaded
+    cy.getBySel("nav-transaction-tabs").should("be.visible");
+  });
+
+  it("navigates between public, contacts and personal feeds", () => {
+    // Public (default) feed
+    cy.location("pathname").should("eq", "/");
+    cy.getBySelLike("transaction-item").should("have.length.greaterThan", 0);
+
+    // Contacts feed
+    cy.getBySel("nav-contacts-tab").click();
+    cy.location("pathname").should("eq", "/contacts");
+    cy.getBySelLike("transaction-item").should("have.length.greaterThan", 0);
+
+    // Personal feed
+    cy.getBySel("nav-personal-tab").click();
+    cy.location("pathname").should("eq", "/personal");
+    cy.getBySelLike("transaction-item").should("have.length.greaterThan", 0);
+  });
+
+  it("paginates the public transaction feed", () => {
+    // Ensure we are on the public feed
+    cy.getBySel("nav-public-tab").click();
+    cy.location("pathname").should("eq", "/");
+
+    // Capture initial number of items
+    cy.getBySelLike("transaction-item")
+      .its("length")
+      .then((initialCount) => {
+        // Request next page via the XState service used by the list component
+        cy.nextTransactionFeedPage("transactionPublicListService", 2);
+        // New items should be added
+        cy.getBySelLike("transaction-item")
+          .its("length")
+          .should("be.gt", initialCount as number);
+      });
+  });
+
+  it("filters transactions by date range", () => {
+    // Open date range filter and pick a range (last 7 days)
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(endDate.getDate() - 7);
+
+    cy.pickDateRange(startDate, endDate);
+
+    // The button label should now contain the formatted start/end dates
+    const startLabel = formatDate(startDate, "MMM, d yyyy");
+    const endLabel = formatDate(endDate, "MMM, d yyyy");
+    const expectedLabel = `Date: ${startLabel} - ${endLabel}`;
+
+    cy.getBySel("transaction-list-filter-date-range-button")
+      .should("contain", startLabel)
+      .and("contain", endLabel)
+      .and("not.contain", "ALL");
+  });
+
+  it("filters transactions by amount range", () => {
+    // Set amount range to 20 – 80 (the UI works with values 0‑100)
+    cy.setTransactionAmountRange(20, 80);
+
+    // The button label should reflect the chosen range
+    cy.getBySel("transaction-list-filter-amount-range-button")
+      .should("contain", "20")
+      .and("contain", "80")
+      .and("not.contain", "0 - 100");
+  });
+
+  it("clears date and amount filters", () => {
+    // Apply both filters first
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(endDate.getDate() - 5);
+    cy.pickDateRange(startDate, endDate);
+    cy.setTransactionAmountRange(10, 50);
+
+    // Clear date filter
+    cy.getBySel("transaction-list-filter-date-clear-button").click();
+    cy.getBySel("transaction-list-filter-date-range-button")
+      .should("contain", "ALL")
+      .and("not.contain", formatDate(startDate, "MMM, d yyyy"));
+
+    // Clear amount filter
+    cy.getBySel("transaction-list-filter-amount-clear-button").click();
+    cy.getBySel("transaction-list-filter-amount-range-button")
+      .should("contain", "0 - 100")
+      .and("not.contain", "10")
+      .and("not.contain", "50");
+  });
+
+  it("shows the side navigation drawer on mobile and displays the logged‑in user", () => {
+    // Switch to a mobile viewport
+    cy.viewport(375, 667); // iPhone 6/7/8 dimensions
+
+    // Open the sidenav
+    cy.getBySel("sidenav-toggle").click();
+
+    // Username should be visible in the drawer
+    cy.getBySel("sidenav-username")
+      .should("be.visible")
+      .and("contain", username);
+
+    // Close the drawer
+    cy.getBySel("sidenav-toggle").click();
+    cy.getBySel("sidenav-username").should("not.be.visible");
+  });
+});
+```

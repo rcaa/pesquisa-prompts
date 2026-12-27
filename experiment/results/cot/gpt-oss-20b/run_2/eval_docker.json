@@ -1,0 +1,697 @@
+{
+  "mode": "suite",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-24T01:14:20.505Z",
+  "specsCount": 7,
+  "specs": [
+    {
+      "specFile": "auth.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 10,
+        "testsDeclared": 11,
+        "testsTotal": 11,
+        "testsPassed": 1,
+        "testsFailed": 10,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 10,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 3,
+          "other_runtime_error": 5,
+          "runtime_type_or_api_error": 2
+        },
+        "testDetails": [
+          {
+            "title": "Authentication – UI should allow a new user to sign up and redirect to the dashboard",
+            "passed": false,
+            "durationMs": 7694,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected 'http://localhost:3000/signin' to equal 'http://localhost:3000/'"
+          },
+          {
+            "title": "Authentication – UI should show validation errors when required fields are missing",
+            "passed": false,
+            "durationMs": 4743,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<p#firstName-helper-text.MuiFormHelperText-root.MuiFormHelperText-contained.Mui-error.Mui-focused.Mui-required>' to contain 'Last Name is required'"
+          },
+          {
+            "title": "Authentication – UI should show an error when password and confirm password do not match",
+            "passed": false,
+            "durationMs": 6298,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: `cy.click()` failed because this element is `disabled`:\n\n`<button class=\"MuiButtonBase-root MuiButton-root MuiButton-contained makeStyles-submit-5 MuiButton-containedPrimary Mui-disabled MuiButton-fullWidth Mui-disabled\" tabindex=\"-1\" type=\"submit\" data-test=\"signup-submit\" disabled=\"\">...</button>`\n\nFix this problem, or use `{force: true}` to disable error checking.\n\nhttps://o"
+          },
+          {
+            "title": "Authentication – UI should allow an existing user to sign in via the UI and stay logged in",
+            "passed": false,
+            "durationMs": 1319,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.wait()` could not find a registered alias for: `@loginUser`.\nYou have not aliased anything yet."
+          },
+          {
+            "title": "Authentication – UI should allow an existing user to sign in via XState and stay logged in",
+            "passed": false,
+            "durationMs": 842,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Authentication – UI should display an error message for invalid credentials",
+            "passed": false,
+            "durationMs": 1329,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.wait()` could not find a registered alias for: `@loginUser`.\nYou have not aliased anything yet."
+          },
+          {
+            "title": "Authentication – UI should keep the user logged in after a page refresh",
+            "passed": false,
+            "durationMs": 1269,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.wait()` could not find a registered alias for: `@loginUser`.\nYou have not aliased anything yet."
+          },
+          {
+            "title": "Authentication – UI should log the user out and redirect to the sign‑in page",
+            "passed": false,
+            "durationMs": 1273,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.wait()` could not find a registered alias for: `@loginUser`.\nYou have not aliased anything yet."
+          },
+          {
+            "title": "Authentication – UI should log the user out via XState and redirect to the sign‑in page",
+            "passed": false,
+            "durationMs": 790,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Authentication – UI should redirect unauthenticated users to the sign‑in page when accessing the dashboard",
+            "passed": true,
+            "durationMs": 317,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication – UI should keep the user logged in when \"Remember me\" is checked",
+            "passed": false,
+            "durationMs": 1475,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.wait()` could not find a registered alias for: `@loginUser`.\nYou have not aliased anything yet."
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 1,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 490,
+          "skipped": 0,
+          "pct": 41.46
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 500,
+          "skipped": 0,
+          "pct": 39.15
+        },
+        "functions": {
+          "total": 395,
+          "covered": 47,
+          "skipped": 0,
+          "pct": 11.9
+        },
+        "branches": {
+          "total": 460,
+          "covered": 77,
+          "skipped": 0,
+          "pct": 16.74
+        }
+      }
+    },
+    {
+      "specFile": "bankaccounts.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 5,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 0,
+        "testsFailed": 5,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 5,
+        "failureBreakdown": {
+          "other_runtime_error": 4,
+          "timeout_or_selector_not_found": 1
+        },
+        "testDetails": [
+          {
+            "title": "Bank Accounts shows an empty list when the user has no bank accounts",
+            "passed": false,
+            "durationMs": 2520,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\n> Request failed with status code 422"
+          },
+          {
+            "title": "Bank Accounts allows the user to create a new bank account",
+            "passed": false,
+            "durationMs": 821,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\n> Request failed with status code 422"
+          },
+          {
+            "title": "Bank Accounts validates the bank account form fields",
+            "passed": false,
+            "durationMs": 5308,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=bankaccount-submit]`, but never found it."
+          },
+          {
+            "title": "Bank Accounts soft‑deletes a bank account and updates the UI",
+            "passed": false,
+            "durationMs": 939,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\n> Request failed with status code 422"
+          },
+          {
+            "title": "Bank Accounts shows onboarding message when no bank accounts exist",
+            "passed": false,
+            "durationMs": 855,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\n> Request failed with status code 422"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 473,
+          "skipped": 0,
+          "pct": 40.02
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 481,
+          "skipped": 0,
+          "pct": 37.67
+        },
+        "functions": {
+          "total": 395,
+          "covered": 35,
+          "skipped": 0,
+          "pct": 8.86
+        },
+        "branches": {
+          "total": 460,
+          "covered": 41,
+          "skipped": 0,
+          "pct": 8.91
+        }
+      }
+    },
+    {
+      "specFile": "new-transaction.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 4,
+        "testsDeclared": 4,
+        "testsTotal": 4,
+        "testsPassed": 0,
+        "testsFailed": 4,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 4,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 4
+        },
+        "testDetails": [
+          {
+            "title": "New Transaction creates a payment transaction successfully",
+            "passed": false,
+            "durationMs": 6763,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-list-search-input]`, but never found it."
+          },
+          {
+            "title": "New Transaction creates a request transaction successfully",
+            "passed": false,
+            "durationMs": 5010,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-list-search-input]`, but never found it."
+          },
+          {
+            "title": "New Transaction shows validation errors when required fields are missing",
+            "passed": false,
+            "durationMs": 4727,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-list-search-input]`, but never found it."
+          },
+          {
+            "title": "New Transaction updates the user balance after a payment",
+            "passed": false,
+            "durationMs": 4912,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=balance-amount]`, but never found it."
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 473,
+          "skipped": 0,
+          "pct": 40.02
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 481,
+          "skipped": 0,
+          "pct": 37.67
+        },
+        "functions": {
+          "total": 395,
+          "covered": 35,
+          "skipped": 0,
+          "pct": 8.86
+        },
+        "branches": {
+          "total": 460,
+          "covered": 41,
+          "skipped": 0,
+          "pct": 8.91
+        }
+      }
+    },
+    {
+      "specFile": "notifications.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": false,
+        "unresolvedImports": [
+          {
+            "import": "../../src/models",
+            "reason": "missing_relative_module"
+          },
+          {
+            "import": "../../src/utils/transactionUtils",
+            "reason": "missing_relative_module"
+          }
+        ]
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 4,
+        "testsDeclared": 6,
+        "testsTotal": 6,
+        "testsPassed": 2,
+        "testsFailed": 4,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 4,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 3,
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Notifications feature shows the correct unread notifications badge count",
+            "passed": false,
+            "durationMs": 6566,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=nav-top-notifications-count]`, but never found it."
+          },
+          {
+            "title": "Notifications feature navigates to the notifications page and lists unread notifications",
+            "passed": false,
+            "durationMs": 4791,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=nav-top-notifications-link]`, but never found it."
+          },
+          {
+            "title": "Notifications feature dismisses a notification and updates the badge count",
+            "passed": false,
+            "durationMs": 4733,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=nav-top-notifications-count]`, but never found it."
+          },
+          {
+            "title": "Notifications feature creates a payment notification via a new transaction",
+            "passed": false,
+            "durationMs": 573,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'send' of undefined"
+          },
+          {
+            "title": "Notifications feature creates a comment notification via API and verifies it",
+            "passed": true,
+            "durationMs": 512,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Notifications feature creates a like notification via API and verifies it",
+            "passed": true,
+            "durationMs": 505,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 2,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 471,
+          "skipped": 0,
+          "pct": 39.85
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 479,
+          "skipped": 0,
+          "pct": 37.51
+        },
+        "functions": {
+          "total": 395,
+          "covered": 35,
+          "skipped": 0,
+          "pct": 8.86
+        },
+        "branches": {
+          "total": 460,
+          "covered": 39,
+          "skipped": 0,
+          "pct": 8.48
+        }
+      }
+    },
+    {
+      "specFile": "transaction-feeds.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 7,
+        "testsDeclared": 7,
+        "testsTotal": 7,
+        "testsPassed": 0,
+        "testsFailed": 7,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 7,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 7
+        },
+        "testDetails": [
+          {
+            "title": "Transaction Feeds should load the public feed and display transactions",
+            "passed": false,
+            "durationMs": 6433,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=nav-public-tab]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds should navigate to the contacts feed and display transactions",
+            "passed": false,
+            "durationMs": 4753,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=nav-contacts-tab]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds should navigate to the personal feed and display transactions",
+            "passed": false,
+            "durationMs": 4750,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=nav-personal-tab]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds should paginate the transaction feed",
+            "passed": false,
+            "durationMs": 4752,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=nav-public-tab]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds should filter transactions by amount range",
+            "passed": false,
+            "durationMs": 4687,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=nav-public-tab]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds should filter transactions by date range",
+            "passed": false,
+            "durationMs": 4591,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=nav-public-tab]`, but never found it."
+          },
+          {
+            "title": "Transaction Feeds should work correctly on mobile viewport",
+            "passed": false,
+            "durationMs": 4799,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=nav-public-tab]`, but never found it."
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 471,
+          "skipped": 0,
+          "pct": 39.85
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 479,
+          "skipped": 0,
+          "pct": 37.51
+        },
+        "functions": {
+          "total": 395,
+          "covered": 35,
+          "skipped": 0,
+          "pct": 8.86
+        },
+        "branches": {
+          "total": 460,
+          "covered": 39,
+          "skipped": 0,
+          "pct": 8.48
+        }
+      }
+    },
+    {
+      "specFile": "transaction-view.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": false,
+        "unresolvedImports": [
+          {
+            "import": "../../src/models",
+            "reason": "missing_relative_module"
+          }
+        ]
+      },
+      "level3_execution": {
+        "executed": false,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 0,
+        "testsPassed": 0,
+        "testsFailed": 0,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "compilation_or_bundler_error": 1
+        },
+        "errorSnippet": "\n\u001b[31mOops...we found an error preparing this test file:\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31m  \u001b[34mcypress/tests/ui/transaction-view.spec.ts\u001b[31m\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mThe error was:\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31m\u001b[33mError: Webpack Compilation Error\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m./cypress/tests/ui/transaction-view.spec.ts\u001b[31m\u001b[39m\n\u001b[31m\u001b[33mModule not found: Error: Can't resolve '../../src/models' in '/opt/packt-rwa/cypress-realworld-app/cypress/tests/ui'\u001b[31m\u001b[39m\n\u001b[31m\u001b[33mLooked for and couldn't find the file at the following paths:\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m[/opt/packt-rwa/cypress-realworld-app/cypress/src/models]\u001b[31m\u001b[39m\n\u001b[",
+        "testDetails": []
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": null
+    },
+    {
+      "specFile": "user-settings.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": false,
+        "unresolvedImports": [
+          {
+            "import": "../../src/models/user",
+            "reason": "missing_relative_module"
+          }
+        ]
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 5,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 0,
+        "testsFailed": 5,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 5,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 5
+        },
+        "testDetails": [
+          {
+            "title": "User Settings renders the form with the current user data",
+            "passed": false,
+            "durationMs": 1811,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "User Settings shows validation errors when required fields are empty",
+            "passed": false,
+            "durationMs": 640,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "User Settings shows an error for an invalid email address",
+            "passed": false,
+            "durationMs": 509,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "User Settings shows an error for an invalid phone number",
+            "passed": false,
+            "durationMs": 505,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "User Settings updates the user profile successfully",
+            "passed": false,
+            "durationMs": 504,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 469,
+          "skipped": 0,
+          "pct": 39.68
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 476,
+          "skipped": 0,
+          "pct": 37.27
+        },
+        "functions": {
+          "total": 395,
+          "covered": 33,
+          "skipped": 0,
+          "pct": 8.35
+        },
+        "branches": {
+          "total": 460,
+          "covered": 32,
+          "skipped": 0,
+          "pct": 6.96
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1182,
+      "covered": 491,
+      "skipped": 0,
+      "pct": 41.54
+    },
+    "statements": {
+      "total": 1277,
+      "covered": 501,
+      "skipped": 0,
+      "pct": 39.23
+    },
+    "functions": {
+      "total": 395,
+      "covered": 47,
+      "skipped": 0,
+      "pct": 11.9
+    },
+    "branches": {
+      "total": 460,
+      "covered": 78,
+      "skipped": 0,
+      "pct": 16.96
+    }
+  }
+}

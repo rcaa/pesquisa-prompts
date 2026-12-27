@@ -1,0 +1,277 @@
+=== MODEL REASONING ===
+We need to write a Cypress test file for new transaction feature. Use TypeScript. Must be executable with Cypress 5.4.0. Use custom commands: login, loginByApi, createTransaction, setTransactionAmountRange, pickDateRange, database, etc. Also we have UI components: step one (select contact), step two (payment form), step three (confirmation). Need to test searching contact, selecting, submitting payment and request, validation errors, and verifying updated balances/transactions.
+
+We need to seed database before tests. In plugins, there is task "db:seed". So before each test suite we can call cy.task('db:seed').
+
+Also need to login. Use cy.login (UI) or cy.loginByApi. Use UI login maybe.
+
+Test steps:
+
+- before: seed db, login as a known user (maybe "testuser1"? Not sure default seed. We can query database to get a user. Use cy.task('find:database', {entity:'users', query:{username:'testuser1'}}). But we need to know default seed usernames. In realworld app, default user is "testuser1" with password from env defaultPassword. Use Cypress.env('defaultPassword').
+
+We'll assume username "testuser1". Use cy.login('testuser1', Cypress.env('defaultPassword')). Or cy.loginByApi.
+
+After login, navigate to new transaction page: click on "new transaction" button? Not sure selector. In UI, there is a floating action button maybe with data-test "new-transaction-fab". Let's search memory: In realworld app, there is a button with data-test="new-transaction-fab". We'll assume that.
+
+Then step one: verify contact list appears, search input works. Use cy.getBySel('user-list-search-input').type('testuser2') and verify filtered list contains that user.
+
+Select a contact: click on list item data-test `user-list-item-${userId}`.
+
+Then step two: fill amount, description, choose request or payment. Use cy.getBySel('transaction-create-amount-input'), type amount (e.g., 10). Use cy.getBySel('transaction-create-description-input'), type description. Click request button data-test 'transaction-create-submit-request' and verify step three appears.
+
+Step three: verify transaction details displayed, and that "Return To Transactions" button works.
+
+Also test validation: try to submit without amount or description, ensure button disabled.
+
+Also test that after creating transaction, the transaction appears in transaction feed. Use cy.getBySel('transaction-item') maybe.
+
+We need to use selectors defined in components: data-test attributes.
+
+From TransactionCreateStepTwo: amount input data-test="transaction-create-amount-input". description input data-test="transaction-create-description-input". request button data-test="transaction-create-submit-request". payment button data-test="transaction-create-submit-payment". Form data-test="transaction-create-form". Step three: return button data-test="new-transaction-return-to-transactions". create another button data-test="new-transaction-create-another-transaction".
+
+Step one: search input data-test="user-list-search-input". List items data-test="user-list-item-${user.id}". Also maybe the container for list items.
+
+Also need to verify balances: maybe after transaction, the user's balance updates. There is a component showing balance maybe data-test="balance-amount". Not in provided code. But we can query transaction feed.
+
+Simplify: after creating transaction, verify that transaction appears in feed with correct description and amount.
+
+We can use cy.getBySelLike('transaction-item') to find items.
+
+Implementation details:
+
+Test suite:
+
+describe('New Transaction', () => {
+ before(() => {
+   cy.task('db:seed');
+ });
+ beforeEach(() => {
+   cy.login('testuser1', Cypress.env('defaultPassword'));
+   // ensure on home page
+   cy.visit('/');
+ });
+
+ it('creates a payment transaction successfully', () => {
+   // open new transaction
+   cy.getBySel('new-transaction-fab').click();
+   // step one: select contact
+   cy.getBySel('user-list-search-input').type('testuser2');
+   // wait for debounce maybe use cy.wait(500)
+   cy.get(`[data-test^="user-list-item-"]`).first().click();
+   // step two: fill form
+   cy.getBySel('transaction-create-amount-input').type('25');
+   cy.getBySel('transaction-create-description-input').type('Lunch');
+   // submit payment
+   cy.getBySel('transaction-create-submit-payment').click();
+   // step three: verify details
+   cy.getBySel('new-transaction-create-another-transaction').should('be.visible');
+   cy.contains('Paid $25.00 for Lunch');
+   // return to transactions
+   cy.getBySel('new-transaction-return-to-transactions').click();
+   // verify transaction appears in list
+   cy.getBySelLike('transaction-item').contains('Lunch').should('be.visible');
+   cy.getBySelLike('transaction-item').contains('$25.00').should('be.visible');
+ });
+
+ it('creates a request transaction successfully', () => { similar but request button and verify "Requested").
+
+ it('validates form fields', () => {
+   // open new transaction, select contact
+   // attempt to submit without amount/description, ensure buttons disabled
+   // after entering amount only, still disabled, after description also enabled.
+ });
+
+});
+
+Need to handle mobile view? Not required.
+
+Use cy.percySnapshot maybe not needed.
+
+Make sure to import commands? Not needed.
+
+Write TypeScript file with reference types.
+
+Add at top: /// <reference types="cypress" />
+
+Now produce final code.
+
+
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * New Transaction feature tests
+ *
+ * Covers:
+ *  - Selecting a contact (search & list)
+ *  - Creating a payment transaction
+ *  - Creating a request transaction
+ *  - Form validation (required amount & description)
+ *  - Confirmation step UI
+ *  - Transaction appears in the feed after creation
+ */
+
+describe('New Transaction', () => {
+  const senderUsername = 'testuser1';
+  const receiverUsername = 'testuser2';
+  const defaultPassword = Cypress.env('defaultPassword');
+
+  /**
+   * Seed the database once for the whole suite.
+   */
+  before(() => {
+    cy.task('db:seed');
+  });
+
+  /**
+   * Log in before each test and ensure we start from the home page.
+   */
+  beforeEach(() => {
+    cy.login(senderUsername, defaultPassword);
+    cy.visit('/');
+    // make sure the transaction feed is loaded
+    cy.getBySelLike('transaction-item').should('exist');
+  });
+
+  /**
+   * Helper to open the New Transaction flow and select a contact.
+   */
+  const openNewTransactionAndSelectContact = () => {
+    // open the new‑transaction modal / page
+    cy.getBySel('new-transaction-fab').click();
+
+    // step 1 – search for the receiver
+    cy.getBySel('user-list-search-input')
+      .clear()
+      .type(receiverUsername, { delay: 50 });
+
+    // the list is filtered; pick the first matching item
+    cy.get(`[data-test^="user-list-item-"]`).first().click();
+
+    // now we should be on step two (payment form)
+    cy.getBySel('transaction-create-form').should('be.visible');
+  };
+
+  it('creates a payment transaction successfully', () => {
+    openNewTransactionAndSelectContact();
+
+    // fill out the payment form
+    const amount = '25';
+    const description = 'Lunch with friends';
+
+    cy.getBySel('transaction-create-amount-input')
+      .clear()
+      .type(amount);
+
+    cy.getBySel('transaction-create-description-input')
+      .clear()
+      .type(description);
+
+    // submit as a payment
+    cy.getBySel('transaction-create-submit-payment')
+      .should('not.be.disabled')
+      .click();
+
+    // step three – confirmation
+    cy.getBySel('new-transaction-create-another-transaction')
+      .should('be.visible');
+
+    // verify the details displayed match the submitted data
+    cy.contains(`Paid $${Number(amount).toFixed(2)} for ${description}`)
+      .should('be.visible');
+
+    // return to the transaction feed
+    cy.getBySel('new-transaction-return-to-transactions')
+      .click();
+
+    // the newly created transaction should appear in the feed
+    cy.getBySelLike('transaction-item')
+      .contains(description)
+      .should('be.visible');
+
+    cy.getBySelLike('transaction-item')
+      .contains(`$${Number(amount).toFixed(2)}`)
+      .should('be.visible');
+  });
+
+  it('creates a request transaction successfully', () => {
+    openNewTransactionAndSelectContact();
+
+    // fill out the request form
+    const amount = '13.5';
+    const description = 'Coffee reimbursement';
+
+    cy.getBySel('transaction-create-amount-input')
+      .clear()
+      .type(amount);
+
+    cy.getBySel('transaction-create-description-input')
+      .clear()
+      .type(description);
+
+    // submit as a request
+    cy.getBySel('transaction-create-submit-request')
+      .should('not.be.disabled')
+      .click();
+
+    // step three – confirmation
+    cy.getBySel('new-transaction-create-another-transaction')
+      .should('be.visible');
+
+    // verify the details displayed match the submitted data
+    cy.contains(`Requested $${Number(amount).toFixed(2)} for ${description}`)
+      .should('be.visible');
+
+    // return to the transaction feed
+    cy.getBySel('new-transaction-return-to-transactions')
+      .click();
+
+    // the newly created request should appear in the feed
+    cy.getBySelLike('transaction-item')
+      .contains(description)
+      .should('be.visible');
+
+    cy.getBySelLike('transaction-item')
+      .contains(`$${Number(amount).toFixed(2)}`)
+      .should('be.visible');
+  });
+
+  it('validates required fields in the transaction form', () => {
+    openNewTransactionAndSelectContact();
+
+    // At first both buttons should be disabled because the form is empty
+    cy.getBySel('transaction-create-submit-payment')
+      .should('be.disabled');
+    cy.getBySel('transaction-create-submit-request')
+      .should('be.disabled');
+
+    // Enter only amount – still disabled
+    cy.getBySel('transaction-create-amount-input')
+      .clear()
+      .type('10');
+    cy.getBySel('transaction-create-submit-payment')
+      .should('be.disabled');
+    cy.getBySel('transaction-create-submit-request')
+      .should('be.disabled');
+
+    // Enter description – now buttons become enabled
+    cy.getBySel('transaction-create-description-input')
+      .clear()
+      .type('Test description');
+    cy.getBySel('transaction-create-submit-payment')
+      .should('not.be.disabled');
+    cy.getBySel('transaction-create-submit-request')
+      .should('not.be.disabled');
+
+    // Clear amount again – buttons should disable again
+    cy.getBySel('transaction-create-amount-input')
+      .clear();
+    cy.getBySel('transaction-create-submit-payment')
+      .should('be.disabled');
+    cy.getBySel('transaction-create-submit-request')
+      .should('be.disabled');
+  });
+});
+```

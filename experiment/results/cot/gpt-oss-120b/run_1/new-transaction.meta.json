@@ -1,0 +1,56 @@
+{
+  "strategy": "cot",
+  "model_slug": "gpt-oss-120b",
+  "model_display_name": "GPT-OSS-120B",
+  "model_architecture": "MoE, 120B total (open-weight reasoning)",
+  "provider": "groq",
+  "api_model_requested": "openai/gpt-oss-120b",
+  "spec_id": "new-transaction",
+  "spec_filename": "new-transaction.spec.ts",
+  "run": 1,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 4096,
+    "reasoning_effort": null,
+    "seed": null
+  },
+  "context_mode": "compact",
+  "context_file": "experiment/contexts/new-transaction.txt",
+  "context_chars": 25596,
+  "context_sha256": "b2a89e69fd12948e89fad6b6911c00f7cb7c9cd46efded9a4c27d8de07651004",
+  "prompt_sha256": "27a78c0ce74ad948d5cf25906cbc53458f24742a37e9e5d00b5679859e9d304f",
+  "status": "ok",
+  "generation": {
+    "provider": "groq",
+    "api_model_requested": "openai/gpt-oss-120b",
+    "api_model_resolved": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_6a7ff1cbf7",
+    "finish_reason": "stop",
+    "prompt_tokens": 6599,
+    "completion_tokens": 2793,
+    "reasoning_tokens": null,
+    "total_tokens": 9392,
+    "latency_seconds": 4.618,
+    "timestamp_utc": "2026-12-23T08:49:54.367657+00:00",
+    "sdk_version": "1.7.0",
+    "has_reasoning_text": true
+  },
+  "extraction": {
+    "had_code_fence": true,
+    "unclosed_fence": false,
+    "code_block_count": 1,
+    "it_count": 3,
+    "describe_count": 1,
+    "cy_intercept_count": 0,
+    "cy_server_route_count": 0,
+    "async_await_count": 0,
+    "imports": [],
+    "code_chars": 5913,
+    "code_lines": 168
+  },
+  "artifacts": {
+    "raw_file": "cot/gpt-oss-120b/run_1/new-transaction.raw.txt",
+    "spec_file": "cot/gpt-oss-120b/run_1/new-transaction.spec.ts"
+  }
+}

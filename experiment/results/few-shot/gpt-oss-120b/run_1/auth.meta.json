@@ -1,0 +1,56 @@
+{
+  "strategy": "few-shot",
+  "model_slug": "gpt-oss-120b",
+  "model_display_name": "GPT-OSS-120B",
+  "model_architecture": "MoE, 120B total (open-weight reasoning)",
+  "provider": "groq",
+  "api_model_requested": "openai/gpt-oss-120b",
+  "spec_id": "auth",
+  "spec_filename": "auth.spec.ts",
+  "run": 1,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 4096,
+    "reasoning_effort": null,
+    "seed": null
+  },
+  "context_mode": "compact",
+  "context_file": "experiment/contexts/auth.txt",
+  "context_chars": 24033,
+  "context_sha256": "42018128d2c898810573d3fcf9d1a574d96624caf6eece39da0f0a09c09e2aea",
+  "prompt_sha256": "168b0ad2713e439d7a77a6489e2ef3c85d329d4c70385e7570558d6cabdd2e62",
+  "status": "ok",
+  "generation": {
+    "provider": "groq",
+    "api_model_requested": "openai/gpt-oss-120b",
+    "api_model_resolved": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_461d711d19",
+    "finish_reason": "stop",
+    "prompt_tokens": 6916,
+    "completion_tokens": 2674,
+    "reasoning_tokens": null,
+    "total_tokens": 9590,
+    "latency_seconds": 4.397,
+    "timestamp_utc": "2026-12-24T00:16:57.276461+00:00",
+    "sdk_version": "1.7.0",
+    "has_reasoning_text": true
+  },
+  "extraction": {
+    "had_code_fence": true,
+    "unclosed_fence": false,
+    "code_block_count": 1,
+    "it_count": 8,
+    "describe_count": 5,
+    "cy_intercept_count": 0,
+    "cy_server_route_count": 7,
+    "async_await_count": 0,
+    "imports": [],
+    "code_chars": 5796,
+    "code_lines": 196
+  },
+  "artifacts": {
+    "raw_file": "few-shot/gpt-oss-120b/run_1/auth.raw.txt",
+    "spec_file": "few-shot/gpt-oss-120b/run_1/auth.spec.ts"
+  }
+}

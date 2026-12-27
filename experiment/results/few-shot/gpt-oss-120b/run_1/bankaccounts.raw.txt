@@ -1,0 +1,131 @@
+=== MODEL REASONING ===
+We need to write a Cypress test suite for bank accounts feature. Use existing commands: login, loginByXstate, switchUser, createTransaction, etc. For bank accounts, we have commands maybe not defined for bank accounts. We'll need to use UI interactions.
+
+We need to seed DB before tests: use cy.task('db:seed') maybe. In plugins, there is task "db:seed". So before each test suite, we can seed.
+
+Authentication: use cy.loginByXstate or cy.login (UI). Use UI login maybe easier. Use cy.login('user1', 'password')? default password env variable. Use cy.loginByXstate for speed.
+
+Routes: bankaccount routes are /bankAccounts (backend). UI path: likely /bankaccounts. In container, route path is "/bankaccounts". The UI uses data-test selectors: bankaccount-list, bankaccount-list-item-<id>, bankaccount-new button, bankaccount-form, bankaccount-bankName-input, routingNumber, accountNumber, bankaccount-submit, bankaccount-delete.
+
+We need to test:
+
+1. Listing bank accounts: after login, navigate to /bankaccounts, ensure list items appear, count >0.
+
+2. Empty state: maybe a new user with no bank accounts. Could use a test user seeded with no accounts. Need to query DB to find a user with zero accounts. Or we can create a new user via API? Not sure. Simpler: use existing seeded user that has no accounts? Not sure. Could use database task to find a user with zero accounts and then login as that user. Use cy.task('filter:database', {entity:'users', query:{bankAccounts: []}}) maybe not. The testdata includes all entities. We can query bankAccounts for userId. But we need a user id. Could just create a new user via API? Not present. Maybe easier: test deletion leads to empty list after deleting all accounts for a user. So we can delete all accounts then verify empty state.
+
+3. Creating a new bank account: navigate to /bankaccounts/new, fill form with valid data, submit, verify redirect to list and new account appears.
+
+4. Form validation: attempt to submit with invalid data (e.g., short bank name, routing number wrong length) and verify error messages and disabled submit.
+
+5. Deleting a bank account: click delete button, verify item shows "(Deleted)" and maybe still in list but flagged. Soft delete: UI shows "(Deleted)" and delete button disappears.
+
+6. Onboarding state: maybe when no accounts, there is a call to create account? Not needed.
+
+Implement using cy.getBySel etc.
+
+Need to ensure we wait for API calls: we can stub routes: cy.server(); cy.route('GET', '/bankAccounts*').as('getBankAccounts'); etc.
+
+But the UI uses relative path? The API base is http://localhost:3001, but Cypress intercepts relative to baseUrl? In commands they use cy.route('POST', '/login') etc. So we can route '/bankAccounts*'.
+
+Test steps:
+
+beforeEach: cy.task('db:seed'); cy.loginByXstate('user1'); cy.visit('/bankaccounts'); maybe wait for GET.
+
+But we need a known user with some accounts. Seed data includes many accounts. Use default user: maybe 'user1' (seed default). We'll assume username 'user1' and default password env variable.
+
+Implementation details:
+
+- Use Cypress.env('defaultPassword').
+
+- Use cy.loginByXstate('user1').
+
+- After login, we may need to wait for auth check: route GET /checkAuth.
+
+- Use cy.server(); cy.route('GET', '/bankAccounts*').as('fetchBankAccounts');
+
+- After visiting /bankaccounts, wait for '@fetchBankAccounts'.
+
+- Assertions: cy.getBySel('bankaccount-list').should('exist'); cy.getBySelLike('bankaccount-list-item-').should('have.length.greaterThan', 0);
+
+Create new account test:
+
+- cy.getBySel('bankaccount-new').click();
+
+- Fill fields: cy.getBySel('bankaccount-bankName-input').type('First National Bank'); etc.
+
+- Ensure submit enabled after valid.
+
+- Click submit.
+
+- Wait for POST '/bankAccounts' route.
+
+- After redirect, wait for GET again, then verify new item appears with bank name.
+
+Form validation test:
+
+- Click new, then leave fields empty, blur to trigger validation? In Formik, validation occurs on change/blur. Use .type('')? Actually need to trigger error: type short name 'AB' then blur.
+
+- Check error messages: they are displayed via helperText on TextField. The data-test for error not defined. Could locate by .MuiFormHelperText-root? But easier: check that submit button is disabled.
+
+- Also test routing number length: type 8 digits, expect submit disabled.
+
+Delete test:
+
+- Find first list item, click delete button.
+
+- Wait for DELETE request.
+
+- Verify that the list item now contains "(Deleted)" and delete button removed.
+
+Empty state test:
+
+- Delete all accounts for the user (loop). Could fetch list, then delete each. Use cy.getBySelLike('bankaccount-delete').first().click() repeatedly until no delete buttons.
+
+- Then verify EmptyList component: cy.get('[data-test=empty-list-header]').should('contain', 'No Bank Accounts');
+
+Potential flakiness; we can just test after deleting a single account that the "(Deleted)" appears, not full empty.
+
+But requirement includes empty/onboarding states. Could test that when there are no accounts, the EmptyList appears.
+
+We can create a fresh user with no accounts via database seeding? Maybe seed includes a user with no accounts. Let's assume user 'user2' has no accounts. We'll query DB to find a user with zero accounts using task filter. Use cy.task('filter:database', {entity:'bankAccounts', query:{userId: someId}}) but we need userId. Could query users and then bankAccounts.
+
+Simplify: after deleting all accounts for current user, verify empty list.
+
+Implementation steps for empty state test:
+
+- Login as user1.
+
+- Delete all accounts: get list items, iterate.
+
+We can use Cypress commands to get all delete buttons and click them sequentially using .each.
+
+cy.getBySelLike('bankaccount-delete').each(($btn) => { cy.wrap($btn).click(); cy.wait('@deleteBankAccount'); });
+
+Need route for DELETE: cy.route('DELETE', '/bankAccounts/*').as('deleteBankAccount');
+
+After all deletions, verify empty list header.
+
+Potential race conditions: after each delete, list updates. Use .then after each.
+
+Simplify: after clicking delete on each, wait for fetch again.
+
+Implementation code.
+
+Now produce final test file.
+
+
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Cypress Real World App – Bank Accounts UI tests
+ *
+ * Covers:
+ *  • Listing existing bank accounts
+ *  • Creating a new bank account (happy path)
+ *  • Form validation (invalid inputs & disabled submit)
+ *  • Soft‑deleting a bank account
+ *  • Empty state after all accounts are removed
+ *

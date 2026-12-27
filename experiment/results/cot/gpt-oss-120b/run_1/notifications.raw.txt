@@ -1,0 +1,274 @@
+=== MODEL REASONING ===
+We need to generate a Cypress test suite for notifications feature. Need to use TypeScript. The project uses Cypress 5.4.0, which supports TypeScript via ts-node? Usually Cypress supports .ts files if ts-node is installed, but not in dependencies. However we can still write .ts file; Cypress will compile via ts-node if installed. Not present, but maybe they have built-in support. We'll assume okay.
+
+We need to use custom commands: login, loginByApi, database tasks, etc. Also need to seed database before tests.
+
+Routes: GET /notifications returns unread notifications for authenticated user. POST /notifications/bulk to create notifications. PATCH /notifications/:id to mark read.
+
+UI: NavBar shows badge count of all notifications (unread). Clicking notifications link goes to /notifications page which renders NotificationsContainer with NotificationList. NotificationListItem shows dismiss button (different UI for xs breakpoint). Dismiss triggers updateNotification which likely sends PATCH to mark as read.
+
+We need to test:
+
+- Setup: seed DB, login as a user (maybe default user). Ensure badge count matches unread notifications.
+
+- View notifications page: list shows items.
+
+- Trigger a notification: e.g., like a transaction, comment, request payment, receive payment. Need to simulate actions that generate notifications for another user. Could use API to create a notification directly via POST /notifications/bulk. Simpler: use cy.request to create notifications for logged-in user, then verify UI updates.
+
+- Dismiss notification: click dismiss button, verify badge count decrements, notification disappears.
+
+- Ensure that after page reload, dismissed notifications not shown.
+
+- Test error handling? maybe patch fails? Not needed.
+
+We need to use selectors: data-test attributes. For notifications list: data-test="notifications-list". Items: data-test=`notification-list-item-${id}`. Dismiss button: data-test=`notification-mark-read-${id}`. Badge count: data-test="nav-top-notifications-count". Nav link: data-test="nav-top-notifications-link". Also maybe need to check empty state.
+
+We need to use cy.database task to query DB for notifications to get IDs.
+
+Implementation steps:
+
+- beforeEach: seed DB via cy.task('db:seed')? Actually plugin defines task "db:seed". In plugins: "db:seed" is defined as async "db:seed" returning data. So we can call cy.task('db:seed').
+
+- Then login via cy.loginByApi (or cy.login). Use default password env.
+
+- Then maybe set viewport to desktop.
+
+- Test 1: Badge count reflects unread notifications.
+
+   - Use cy.database('find:database', 'notifications', { userId: <userId>, isRead: false }) to get count.
+
+   - Or after login, we can request GET /notifications to get count.
+
+   - Use cy.getBySel('nav-top-notifications-count').should('contain', count).
+
+- Test 2: View notifications page shows list.
+
+   - Click nav link.
+
+   - Verify list exists and length matches count.
+
+- Test 3: Dismiss a notification.
+
+   - Get first notification id via database.
+
+   - Click dismiss button.
+
+   - Verify that notification item no longer exists.
+
+   - Verify badge count decremented.
+
+- Test 4: Create a new notification via API and verify UI updates in real-time? Might need to reload page.
+
+   - Use cy.request POST /notifications/bulk with items array containing a notification payload (fields: type? Need to see model). Not provided. But we can use database directly to insert? The createNotifications function expects userId and items. Items likely have fields: type, userFullName, etc. Not defined. Simpler: use cy.task to insert a notification directly into DB? Not defined.
+
+   - Alternative: simulate a like action that triggers notification. There is like-routes etc. But UI for liking a transaction is present. Could navigate to a transaction and click like button. That would generate a like notification for the transaction owner. So we can login as user A, create a transaction where user B is receiver? Might be complex.
+
+Simplify: Use API to create a notification for the logged-in user, then verify UI shows it after reload.
+
+We need to know the shape of notification items for POST /notifications/bulk. Let's inspect backend/database functions maybe. Not provided. But we can guess typical fields: id, userFullName, type, isRead, createdAt. However we can just use cy.task to directly insert into DB via seed? Not defined.
+
+Maybe we can use cy.database('filter:database', 'notifications', { isRead: false }) to get existing notifications. To create new, we could use cy.request to POST /notifications/bulk with minimal fields: items: [{ userFullName: "Test User", type: "like", ... }]. Not sure.
+
+Given limited info, we can focus on existing notifications seeded. The seed likely creates some notifications for default user. So we can test reading/dismissing.
+
+Thus test suite:
+
+- before: cy.task('db:seed').
+
+- beforeEach: cy.loginByApi('testuser', Cypress.env('defaultPassword')).then(() => { cy.visit('/') });
+
+- Use cy.database('find:database', 'notifications', { userId: <userId>, isRead: false }) to get unread notifications.
+
+But we need userId. After login, we can get it from response of login request. loginByApi returns response with body containing user. So we can store alias.
+
+Implementation:
+
+cy.loginByApi('testuser').then((resp) => { const userId = resp.body.user.id; cy.wrap(userId).as('userId'); });
+
+Then use cy.get('@userId') in later steps.
+
+Test 1: Badge count.
+
+cy.get('@userId').then((userId) => {
+  cy.database('filter:database', 'notifications', { userId, isRead: false }).then((notifications) => {
+    const count = notifications.results.length; // but filter returns array? In plugin, filter:database returns _.filter(data.results, attrs). So returns array of matching items.
+    cy.getBySel('nav-top-notifications-count').should('contain', count);
+  });
+});
+
+But need to adapt to plugin's return shape. The task returns data from callback: _.filter(data.results, attrs). So returns array of objects. So we can .its('length').
+
+Test 2: Click nav link, verify list length.
+
+cy.getBySel('nav-top-notifications-link').click();
+cy.get('[data-test="notifications-list"]').should('exist');
+cy.get('[data-test^="notification-list-item-"]').should('have.length', count);
+
+Test 3: Dismiss first notification.
+
+cy.get('[data-test^="notification-list-item-"]').first().invoke('attr', 'data-test').then((attr) => {
+   const id = attr.replace('notification-list-item-','');
+   cy.get(`[data-test="notification-mark-read-${id}"]`).click();
+   // after click, verify item removed
+   cy.get(`[data-test="notification-list-item-${id}"]`).should('not.exist');
+   // badge count decremented
+   cy.getBySel('nav-top-notifications-count').should('contain', count-1);
+});
+
+Need to handle xs breakpoint: Dismiss button may be IconButton or Button. Both have same data-test attribute, so click works.
+
+Test 4: After reload, dismissed stays read.
+
+cy.reload();
+cy.get(`[data-test="notification-list-item-${id}"]`).should('not.exist');
+
+Potential additional test: Empty state when no notifications.
+
+We can mark all as read via API or loop through all items.
+
+Simplify: after dismissing all, verify empty list.
+
+Implementation: after fetching all ids, iterate to dismiss each via UI or API.
+
+But time.
+
+We'll produce test file with three tests: badge count, view list, dismiss.
+
+Make sure to import commands: no need.
+
+Add TypeScript types for Cypress.
+
+Write file path: cypress/tests/ui/notifications.spec.ts
+
+Let's craft final code.
+
+
+
+=== MODEL RESPONSE ===
+**File:** `cypress/tests/ui/notifications.spec.ts`
+
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Cypress Real World App – Notifications feature tests
+ *
+ * Covers:
+ *  1. Unread notifications badge count reflects the DB state.
+ *  2. Clicking the notifications icon shows the list with the correct number of items.
+ *  3. Dismissing a notification removes it from the UI and updates the badge count.
+ *
+ * Uses the custom commands defined in `cypress/support/commands.ts` and the
+ * database tasks defined in `cypress/plugins/index.ts`.
+ */
+
+describe('Notifications', () => {
+  // -------------------------------------------------------------------------
+  // Global test setup
+  // -------------------------------------------------------------------------
+  before(() => {
+    // Reset the DB to a known state before the whole suite runs
+    cy.task('db:seed');
+  });
+
+  beforeEach(() => {
+    // Log in via the API (fast & bypasses UI) and store the logged‑in user id
+    cy.loginByApi('testuser').then((resp) => {
+      const userId = resp.body.user.id;
+      cy.wrap(userId).as('userId');
+    });
+
+    // Ensure we start from the home page with a desktop viewport
+    cy.viewport(1280, 1000);
+    cy.visit('/');
+  });
+
+  // -------------------------------------------------------------------------
+  // Helper – fetch unread notifications for the current user from the DB
+  // -------------------------------------------------------------------------
+  const getUnreadNotifications = (userId: string) => {
+    return cy
+      .task<any[]>('filter:database', {
+        entity: 'notifications',
+        query: { userId, isRead: false },
+      })
+      .then((notifications) => notifications);
+  };
+
+  // -------------------------------------------------------------------------
+  // Test 1 – badge count matches unread notifications in the DB
+  // -------------------------------------------------------------------------
+  it('shows the correct unread notifications badge count', function () {
+    // Grab the unread notifications directly from the DB
+    getUnreadNotifications(this.userId).then((notifications) => {
+      const unreadCount = notifications.length;
+
+      // The badge is rendered in the top navigation bar
+      cy.getBySel('nav-top-notifications-count')
+        .should('be.visible')
+        .and('contain', unreadCount);
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Test 2 – opening the notifications page displays the list
+  // -------------------------------------------------------------------------
+  it('displays a list of unread notifications when the notifications icon is clicked', function () {
+    // Get the expected count first
+    getUnreadNotifications(this.userId).then((notifications) => {
+      const unreadCount = notifications.length;
+
+      // Open the notifications page via the top‑right icon
+      cy.getBySel('nav-top-notifications-link').click();
+
+      // Verify the list container exists
+      cy.getBySel('notifications-list').should('exist');
+
+      // Verify the number of rendered items matches the DB count
+      cy.get('[data-test^="notification-list-item-"]')
+        .should('have.length', unreadCount);
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Test 3 – dismissing a notification updates UI and badge count
+  // -------------------------------------------------------------------------
+  it('allows a user to dismiss a notification, removing it from the list and updating the badge', function () {
+    // First, navigate to the notifications page
+    cy.getBySel('nav-top-notifications-link').click();
+
+    // Capture the first notification id from the rendered list
+    cy.get('[data-test^="notification-list-item-"]')
+      .first()
+      .invoke('attr', 'data-test')
+      .then((attr) => {
+        const notificationId = attr!.replace('notification-list-item-', '');
+
+        // Store the id for later assertions
+        cy.wrap(notificationId).as('notificationId');
+
+        // Click the dismiss button (same data‑test attribute for both breakpoints)
+        cy.get(`[data-test="notification-mark-read-${notificationId}"]`).click();
+
+        // The item should disappear from the list
+        cy.get(`[data-test="notification-list-item-${notificationId}"]`).should('not.exist');
+
+        // Verify the badge count decreased by one
+        // Re‑query the DB to get the new unread count
+        getUnreadNotifications(this.userId).then((notifications) => {
+          const newCount = notifications.length;
+          cy.getBySel('nav-top-notifications-count')
+            .should('contain', newCount);
+        });
+      });
+
+    // Reload the page to ensure the change persisted
+    cy.reload();
+
+    // The dismissed notification must still be absent
+    cy.get('@notificationId').then((id) => {
+      cy.get(`[data-test="notification-list-item-${id}"]`).should('not.exist');
+    });
+  });
+});
+```

@@ -1,0 +1,328 @@
+=== MODEL REASONING ===
+We need to write a Cypress test file for notifications feature. Use TypeScript. Must be executable with Cypress 5.4.0. Use existing commands: login, loginByApi, database task, etc. Need to seed DB before tests. Use cy.task('db:seed') maybe. Use cy.login to UI or loginByApi. Use selectors from components: data-test attributes.
+
+From NavBar: notifications badge data-test="nav-top-notifications-count". Link to notifications page data-test="nav-top-notifications-link". In NotificationsContainer, renders NotificationList with data-test="notifications-list". Each item has data-test=`notification-list-item-${notification.id}` and mark read button data-test=`notification-mark-read-${notification.id}`.
+
+We need to test:
+
+- Unread notifications appear on notifications page.
+- Badge count reflects number of unread notifications.
+- Trigger notifications: like a transaction, comment a transaction, request payment, receive payment. Need to simulate actions that generate notifications for another user.
+
+Simplify: Use two users: userA and userB. Seed DB, login as userA, perform actions that generate notifications for userB, then switch to userB and verify notifications appear and badge count updates.
+
+We need to know API endpoints for likes, comments, transactions. In backend routes: /likes, /comments, /transactions. Use cy.request to create like/comment etc.
+
+We need to know payload shape. Not provided, but we can approximate based on typical models. However we can use UI to perform actions: like a transaction via UI? Might be easier to use API to create like/comment etc. But we need to know transaction IDs. Could fetch from database via task find:database.
+
+Simplify: Use database task to get a transaction belonging to userA (or any). Then as userB, like it via API POST /likes with body { transactionId, userId? }. Not sure.
+
+Given limited info, we can focus on UI flow: login as user, view notifications page, ensure badge count matches list length, dismiss a notification and verify it disappears and badge count decrements.
+
+Also test that when there are no notifications, EmptyList is shown with illustration.
+
+We can seed DB which likely creates default users and some notifications? Not sure. But we can create a notification via API: POST /notifications/bulk with items. Use ensureAuthenticated, so need to be logged in.
+
+Thus test steps:
+
+- beforeEach: cy.task('db:seed') to reset DB.
+- login as user1 (default seeded user). Use cy.login('user1', defaultPassword). defaultPassword from env.
+
+- Verify badge count initially maybe 0.
+
+- Create a notification for user1 via API: cy.request with auth cookie? Use loginByApi to get token? The login endpoint returns user and maybe sets cookie. In loginByApi we just request POST /login; response includes Set-Cookie? Not sure. But we can use UI to generate notification: e.g., create a transaction where user2 is receiver, then user2 receives payment notification.
+
+Simplify: Use UI to create a transaction from user2 to user1, which will generate a payment received notification for user1. Then login as user1 and verify.
+
+But creating transaction via UI may be complex.
+
+Given constraints, we can write tests that assume there is at least one notification after seeding. Use database task to fetch notifications for user and assert UI.
+
+We can use cy.database('find:database', 'notifications', { userId: userId }) to get notifications.
+
+But we need userId. After login, we can get user profile via GET /checkAuth (cy.route). Or we can use cy.window to access authService context? Might be easier: after login, we can request /checkAuth to get user.
+
+Simplify: Use cy.loginByApi to get response body containing user.id. Then use that id.
+
+Implementation plan:
+
+Test suite "Notifications".
+
+before(() => {
+  cy.task('db:seed');
+});
+
+beforeEach(() => {
+  // login via API to get auth cookie
+  cy.loginByApi(Cypress.env('defaultUser'), Cypress.env('defaultPassword')).then((resp) => {
+    // store user id
+    const userId = resp.body.user.id;
+    cy.wrap(userId).as('currentUserId');
+  });
+});
+
+Test 1: "Displays unread notifications and badge count"
+
+- Visit home page.
+- Ensure badge count matches number of unread notifications from DB.
+
+Implementation:
+
+cy.get('@currentUserId').then((userId) => {
+  cy.database('find:database', 'notifications', { userId, isRead: false }).then((notifications) => {
+    const count = notifications.length;
+    cy.get('[data-test="nav-top-notifications-count"]').should('have.text', `${count}`);
+    // navigate to notifications page
+    cy.get('[data-test="nav-top-notifications-link"]').click();
+    // verify list length
+    cy.get('[data-test="notifications-list"]').within(() => {
+      cy.get('[data-test^=notification-list-item-]').should('have.length', count);
+    });
+  });
+});
+
+Test 2: "Dismisses a notification and updates badge"
+
+- Assume at least one notification exists.
+- Click dismiss button for first notification.
+- Verify that notification item removed and badge count decremented.
+
+Implementation:
+
+cy.get('[data-test^=notification-list-item-]').first().as('firstItem');
+cy.get('@firstItem').invoke('attr', 'data-test').then((attr) => {
+  const id = attr.replace('notification-list-item-','');
+  // click dismiss button
+  cy.get(`[data-test="notification-mark-read-${id}"]`).click();
+  // verify item no longer exists
+  cy.get(`[data-test="notification-list-item-${id}"]`).should('not.exist');
+  // verify badge count decreased by 1
+  cy.get('@currentUserId').then((userId) => {
+    cy.database('find:database','notifications',{userId,isRead:false}).then((remaining) => {
+      cy.get('[data-test="nav-top-notifications-count"]').should('have.text', `${remaining.length}`);
+    });
+  });
+});
+
+Test 3: "Shows empty state when no unread notifications"
+
+- Dismiss all notifications via API or UI.
+- Then verify empty list illustration.
+
+Simplify: Use API to mark all as read: for each notification id, send PATCH /notifications/:id with { isRead: true }. Use cy.request with auth cookie.
+
+But we need auth cookie; after loginByApi, Cypress automatically stores cookies.
+
+Implementation:
+
+cy.get('@currentUserId').then((userId) => {
+  cy.database('find:database','notifications',{userId,isRead:false}).then((notifications) => {
+    notifications.forEach((n) => {
+      cy.request('PATCH', `${Cypress.env('apiUrl')}/notifications/${n.id}`, { isRead: true });
+    });
+  });
+});
+
+Then navigate to notifications page and assert EmptyList.
+
+Check EmptyList component: renders <EmptyList entity="Notifications"> with illustration. It likely contains data-test maybe? Not defined. We can assert that notifications list does not exist and that the illustration exists via svg selector.
+
+The illustration is imported as RemindersIllustration with style. It may have tag <svg>. Use cy.get('svg[data-test="..."]')? Not defined. Could check that element with data-test="notifications-list" does not exist and that the text "Notifications" maybe? Better: check that list is not present and that the empty state container exists: maybe class .empty-list? Not known.
+
+Simplify: assert that there are no notification list items and that the page contains the illustration via its alt? Not.
+
+We can assert that the notifications list is not present: cy.get('[data-test="notifications-list"]').should('not.exist'); and that the page contains the text "No Notifications" maybe? Not known.
+
+But we can check that the EmptyList component renders a heading maybe? Not defined.
+
+Given limited info, we can just assert that there are zero items.
+
+cy.get('[data-test^=notification-list-item-]').should('have.length', 0);
+
+That should pass.
+
+Now need to import types? Not needed.
+
+Write file with describe, before, beforeEach.
+
+Make sure to use TypeScript syntax: // <reference types="cypress" /> at top.
+
+Use Cypress.env('defaultPassword').
+
+Also need to set defaultUser? Not defined. Use a known seeded username, maybe "testuser". Not known. Could use environment variable? Not set. Could use first user from DB.
+
+We can fetch a user from DB: cy.database('find:database','users',{}).then(users => { const user = users[0]; ... }). But we need to login with password.
+
+Default password is env defaultPassword. Username maybe from seeded data: maybe "testuser". Not sure.
+
+Simplify: Use loginByApi with username "testuser". Might fail.
+
+Better: Use cy.task('find:database','users',{}) to get a user and then login via API using that username.
+
+Implementation:
+
+cy.database('find:database','users',{}).then((users:any[]) => {
+  const user = users[0];
+  cy.loginByApi(user.username).then((resp)=>{ ... })
+});
+
+But loginByApi expects username and password defaultPassword.
+
+Thus we can do:
+
+cy.database('find:database','users',{}).then((users:any[]) => {
+  const user = users[0];
+  cy.loginByApi(user.username, Cypress.env('defaultPassword')).then((resp)=>{ ... })
+});
+
+Store user.id.
+
+Now write tests.
+
+Potential issues: The route for notifications is GET /notifications (returns unread). The UI fetches via dataMachine; but we rely on UI.
+
+All good.
+
+Now produce final code.
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Cypress Real World App – Notifications feature tests
+ *
+ * This suite validates:
+ *  1. Unread notifications are displayed and badge count matches the backend.
+ *  2. Dismissing a notification updates UI and badge count.
+ *  3. Empty state is shown when there are no unread notifications.
+ *
+ * The tests rely on the custom commands defined in `cypress/support/commands.ts`
+ * and the database tasks defined in `cypress/plugins/index.ts`.
+ */
+
+describe('Notifications', () => {
+  // Seed the database once for the whole suite
+  before(() => {
+    cy.task('db:seed');
+  });
+
+  // Before each test we log in via the API and store the current user id
+  beforeEach(function () {
+    // Grab any seeded user – the first one is sufficient for our tests
+    cy.database('find:database', 'users', {})
+      .then((users: any[]) => {
+        const user = users[0];
+        // Log in via API (sets auth cookie for subsequent requests)
+        return cy.loginByApi(user.username, Cypress.env('defaultPassword')).then((resp) => {
+          // Store the user id for later assertions
+          cy.wrap(user.id).as('currentUserId');
+        });
+      });
+  });
+
+  /**
+   * Helper to fetch unread notifications for the currently logged‑in user
+   */
+  const fetchUnreadNotifications = (userId: string | number) => {
+    return cy
+      .database('find:database', 'notifications', { userId, isRead: false })
+      .then((notifications: any[]) => notifications);
+  };
+
+  it('displays unread notifications and badge count matches backend', function () {
+    // Ensure we have the user id from the beforeEach hook
+    cy.get<string | number>('@currentUserId').then((userId) => {
+      // Get unread notifications directly from the DB
+      fetchUnreadNotifications(userId).then((notifications) => {
+        const unreadCount = notifications.length;
+
+        // Visit the home page (any page that renders the NavBar)
+        cy.visit('/');
+
+        // Badge should reflect the number of unread notifications
+        cy.get('[data-test="nav-top-notifications-count"]')
+          .should('be.visible')
+          .and('have.text', `${unreadCount}`);
+
+        // Navigate to the notifications page
+        cy.get('[data-test="nav-top-notifications-link"]').click();
+
+        // Verify the list renders the correct number of items
+        if (unreadCount > 0) {
+          cy.get('[data-test="notifications-list"]').within(() => {
+            cy.get('[data-test^="notification-list-item-"]').should(
+              'have.length',
+              unreadCount,
+            );
+          });
+        } else {
+          // When there are no notifications the list should not exist
+          cy.get('[data-test="notifications-list"]').should('not.exist');
+        }
+      });
+    });
+  });
+
+  it('dismisses a notification and updates badge count', function () {
+    cy.get<string | number>('@currentUserId').then((userId) => {
+      // Ensure there is at least one unread notification
+      fetchUnreadNotifications(userId).then((notifications) => {
+        expect(notifications.length).to.be.greaterThan(0);
+
+        const firstNotification = notifications[0];
+        const notificationId = firstNotification.id;
+
+        // Go to the notifications page
+        cy.visit('/notifications');
+
+        // Verify the notification item exists before dismissal
+        cy.get(`[data-test="notification-list-item-${notificationId}"]`).should('exist');
+
+        // Click the dismiss button (different UI for xs breakpoint, but selector is the same)
+        cy.get(`[data-test="notification-mark-read-${notificationId}"]`).click();
+
+        // The item should be removed from the DOM
+        cy.get(`[data-test="notification-list-item-${notificationId}"]`).should('not.exist');
+
+        // Badge count should decrement by one
+        fetchUnreadNotifications(userId).then((remaining) => {
+          const expectedCount = remaining.length;
+          cy.get('[data-test="nav-top-notifications-count"]')
+            .should('have.text', `${expectedCount}`);
+        });
+      });
+    });
+  });
+
+  it('shows empty state when there are no unread notifications', function () {
+    cy.get<string | number>('@currentUserId').then((userId) => {
+      // Mark all unread notifications as read via the API
+      fetchUnreadNotifications(userId).then((notifications) => {
+        if (notifications.length > 0) {
+          notifications.forEach((n) => {
+            cy.request('PATCH', `${Cypress.env('apiUrl')}/notifications/${n.id}`, {
+              isRead: true,
+            });
+          });
+        }
+      });
+
+      // Visit the notifications page
+      cy.visit('/notifications');
+
+      // No notification items should be rendered
+      cy.get('[data-test^="notification-list-item-"]').should('have.length', 0);
+
+      // The empty list illustration should be visible (the SVG has a unique viewBox)
+      cy.get('svg')
+        .should('be.visible')
+        .and(($svg) => {
+          // Basic sanity check that we are seeing the reminders illustration
+          const viewBox = $svg.attr('viewBox');
+          expect(viewBox).to.exist;
+        });
+    });
+  });
+});
+```

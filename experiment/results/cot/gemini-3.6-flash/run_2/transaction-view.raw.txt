@@ -1,0 +1,112 @@
+An end-to-end acceptance test suite for the **Transaction View** feature of the Cypress Real World App has been constructed below.
+
+### Design & Approach
+1. **Setup Hooks**: Before each test, `cy.task("db:seed")` resets database state, ensuring consistent assertions across test runs. `cy.database("find", ...)` retrieves specific seeded users and transactions.
+2. **Authentication**: Uses `cy.loginByXstate()` for fast programmatic authentication state initialization.
+3. **Detail Rendering**: Verifies navigation to `/transaction/:transactionId`, asserting the visibility of detail header (`data-test="transaction-detail-header"`) and the transaction card (`data-test="transaction-item-${id}"`).
+4. **Liking Transactions**: Reads the initial like count (`data-test="transaction-like-count-${id}"`), clicks the like button (`data-test="transaction-like-button-${id}"`), and asserts both button disabling and count incrementation.
+5. **Commenting**: Types into comment field (`data-test="transaction-comment-input-${id}"`), submits via Enter key, and asserts the comment text appears in the UI.
+6. **Accepting / Rejecting Requests**: Finds pending request transactions (`requestStatus: "pending"`), authenticates as the request receiver (`receiverId`), and validates that clicking Accept/Reject updates state and removes action buttons (`data-test="transaction-accept-request-${id}"` / `data-test="transaction-reject-request-${id}"`).
+
+```typescript
+import { User, Transaction } from "../../../src/models";
+
+describe("Transaction View", () => {
+  let authenticatedUser: User;
+
+  beforeEach(() => {
+    cy.task("db:seed");
+
+    cy.database("find", "users", { username: "Katharina_Bernier" }).then((user: User) => {
+      authenticatedUser = user;
+    });
+  });
+
+  it("renders transaction detail header and transaction container", () => {
+    cy.database("find", "transactions", {}).then((transaction: Transaction) => {
+      cy.loginByXstate(authenticatedUser.username);
+      cy.visit(`/transaction/${transaction.id}`);
+
+      cy.getBySel("transaction-detail-header")
+        .should("be.visible")
+        .and("contain", "Transaction Detail");
+      cy.getBySel(`transaction-item-${transaction.id}`).should("be.visible");
+    });
+  });
+
+  it("allows a user to like a transaction and updates the count", () => {
+    cy.database("find", "transactions", {}).then((transaction: Transaction) => {
+      cy.loginByXstate(authenticatedUser.username);
+      cy.visit(`/transaction/${transaction.id}`);
+
+      cy.getBySel(`transaction-like-count-${transaction.id}`)
+        .invoke("text")
+        .then((initialText) => {
+          const initialLikeCount = parseInt(initialText.trim(), 10) || 0;
+
+          cy.getBySel(`transaction-like-button-${transaction.id}`)
+            .should("not.be.disabled")
+            .click();
+
+          cy.getBySel(`transaction-like-button-${transaction.id}`).should("be.disabled");
+          cy.getBySel(`transaction-like-count-${transaction.id}`).should(
+            "contain",
+            (initialLikeCount + 1).toString()
+          );
+        });
+    });
+  });
+
+  it("allows a user to comment on a transaction", () => {
+    cy.database("find", "transactions", {}).then((transaction: Transaction) => {
+      cy.loginByXstate(authenticatedUser.username);
+      cy.visit(`/transaction/${transaction.id}`);
+
+      const commentContent = "Thank you for the payment!";
+      cy.getBySel(`transaction-comment-input-${transaction.id}`).type(`${commentContent}{enter}`);
+
+      cy.contains(commentContent).should("be.visible");
+    });
+  });
+
+  it("allows a receiver to accept a payment request", () => {
+    cy.database("find", "transactions", { requestStatus: "pending" }).then(
+      (transaction: Transaction) => {
+        cy.database("find", "users", { id: transaction.receiverId }).then(
+          (receiverUser: User) => {
+            cy.loginByXstate(receiverUser.username);
+            cy.visit(`/transaction/${transaction.id}`);
+
+            cy.getBySel(`transaction-accept-request-${transaction.id}`)
+              .should("be.visible")
+              .click();
+
+            cy.getBySel(`transaction-accept-request-${transaction.id}`).should("not.exist");
+            cy.getBySel(`transaction-reject-request-${transaction.id}`).should("not.exist");
+          }
+        );
+      }
+    );
+  });
+
+  it("allows a receiver to reject a payment request", () => {
+    cy.database("find", "transactions", { requestStatus: "pending" }).then(
+      (transaction: Transaction) => {
+        cy.database("find", "users", { id: transaction.receiverId }).then(
+          (receiverUser: User) => {
+            cy.loginByXstate(receiverUser.username);
+            cy.visit(`/transaction/${transaction.id}`);
+
+            cy.getBySel(`transaction-reject-request-${transaction.id}`)
+              .should("be.visible")
+              .click();
+
+            cy.getBySel(`transaction-accept-request-${transaction.id}`).should("not.exist");
+            cy.getBySel(`transaction-reject-request-${transaction.id}`).should("not.exist");
+          }
+        );
+      }
+    );
+  });
+});
+```

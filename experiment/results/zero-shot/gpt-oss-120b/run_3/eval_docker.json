@@ -1,0 +1,559 @@
+{
+  "mode": "suite",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-24T01:16:54.744Z",
+  "specsCount": 7,
+  "specs": [
+    {
+      "specFile": "auth.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 6,
+        "testsDeclared": 8,
+        "testsTotal": 8,
+        "testsPassed": 2,
+        "testsFailed": 6,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 6,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 6
+        },
+        "testDetails": [
+          {
+            "title": "Authentication redirects unauthenticated users to the sign‑in page",
+            "passed": true,
+            "durationMs": 1529,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication displays validation errors when signing in with empty fields",
+            "passed": false,
+            "durationMs": 4594,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find content: 'Enter your password' but never did."
+          },
+          {
+            "title": "Authentication displays validation error for a password that is too short",
+            "passed": false,
+            "durationMs": 4616,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find content: 'Password must contain at least 4 characters' but never did."
+          },
+          {
+            "title": "Authentication allows a user to sign in with correct credentials",
+            "passed": false,
+            "durationMs": 4965,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '/signin' to not equal '/signin'"
+          },
+          {
+            "title": "Authentication persists the session when “Remember me” is checked",
+            "passed": false,
+            "durationMs": 5389,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=sidenav-username]`, but never found it."
+          },
+          {
+            "title": "Authentication logs out correctly and redirects to sign‑in",
+            "passed": false,
+            "durationMs": 6181,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `logoutUser`. No request ever occurred.\n\nhttps://on.cypress.io/wait"
+          },
+          {
+            "title": "Authentication shows sign‑up validation errors for empty fields and mismatched passwords",
+            "passed": false,
+            "durationMs": 4798,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find content: 'Last Name is required' but never did."
+          },
+          {
+            "title": "Authentication allows a new user to sign up and then sign in",
+            "passed": true,
+            "durationMs": 3741,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 2,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 667,
+          "skipped": 0,
+          "pct": 56.43
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 696,
+          "skipped": 0,
+          "pct": 54.5
+        },
+        "functions": {
+          "total": 395,
+          "covered": 125,
+          "skipped": 0,
+          "pct": 31.65
+        },
+        "branches": {
+          "total": 460,
+          "covered": 170,
+          "skipped": 0,
+          "pct": 36.96
+        }
+      }
+    },
+    {
+      "specFile": "bankaccounts.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Bank Accounts UI Listing bank accounts should display a list of bank accounts for the logged‑in user",
+            "passed": false,
+            "durationMs": 196,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.request()` failed on:\n\nhttp://localhost:3001/login\n\nThe response we received from your web server was:\n\n  > 401: Unauthorized\n\nThis was considered a failure because the status code was not `2xx` or `3xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n\n-----------------------------------------------------------\n\nThe request we sent was:\n\nMethod: P"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 387,
+          "skipped": 0,
+          "pct": 63.65
+        },
+        "statements": {
+          "total": 657,
+          "covered": 403,
+          "skipped": 0,
+          "pct": 61.34
+        },
+        "functions": {
+          "total": 161,
+          "covered": 54,
+          "skipped": 0,
+          "pct": 33.54
+        },
+        "branches": {
+          "total": 69,
+          "covered": 17,
+          "skipped": 0,
+          "pct": 24.64
+        }
+      }
+    },
+    {
+      "specFile": "new-transaction.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 4,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "New Transaction validates required fields on the transaction form",
+            "passed": false,
+            "durationMs": 81,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'username' of undefined\n\nBecause this error occurred during a `before all` hook we are skipping the remaining tests in the current suite: `New Transaction`"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 387,
+          "skipped": 0,
+          "pct": 63.65
+        },
+        "statements": {
+          "total": 657,
+          "covered": 403,
+          "skipped": 0,
+          "pct": 61.34
+        },
+        "functions": {
+          "total": 161,
+          "covered": 54,
+          "skipped": 0,
+          "pct": 33.54
+        },
+        "branches": {
+          "total": 69,
+          "covered": 17,
+          "skipped": 0,
+          "pct": 24.64
+        }
+      }
+    },
+    {
+      "specFile": "notifications.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 3,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Notifications displays unread notifications and badge count matches backend",
+            "passed": false,
+            "durationMs": 187,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.task('find:database:database')` failed with the following error:\n\nThe task 'find:database:database' was not handled in the plugins file. The following tasks are registered: percyHealthCheck, db:seed, filter:database, find:database, resetCoverage, combineCoverage, coverageReport\n\nFix this in your plugins file here:\n/opt/packt-rwa/cypress-realworld-app/cypress/plugins/index.ts\n\nhttps://on.cypres"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 387,
+          "skipped": 0,
+          "pct": 63.65
+        },
+        "statements": {
+          "total": 657,
+          "covered": 403,
+          "skipped": 0,
+          "pct": 61.34
+        },
+        "functions": {
+          "total": 161,
+          "covered": 54,
+          "skipped": 0,
+          "pct": 33.54
+        },
+        "branches": {
+          "total": 69,
+          "covered": 17,
+          "skipped": 0,
+          "pct": 24.64
+        }
+      }
+    },
+    {
+      "specFile": "transaction-feeds.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 7,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction Feeds shows public transactions by default",
+            "passed": false,
+            "durationMs": 212,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.request()` failed on:\n\nhttp://localhost:3001/login\n\nThe response we received from your web server was:\n\n  > 401: Unauthorized\n\nThis was considered a failure because the status code was not `2xx` or `3xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n\n-----------------------------------------------------------\n\nThe request we sent was:\n\nMethod: P"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 387,
+          "skipped": 0,
+          "pct": 63.65
+        },
+        "statements": {
+          "total": 657,
+          "covered": 403,
+          "skipped": 0,
+          "pct": 61.34
+        },
+        "functions": {
+          "total": 161,
+          "covered": 54,
+          "skipped": 0,
+          "pct": 33.54
+        },
+        "branches": {
+          "total": 69,
+          "covered": 17,
+          "skipped": 0,
+          "pct": 24.64
+        }
+      }
+    },
+    {
+      "specFile": "transaction-view.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 5,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 0,
+        "testsFailed": 5,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 5,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 5
+        },
+        "testDetails": [
+          {
+            "title": "Transaction View Viewing a transaction detail page displays transaction information correctly",
+            "passed": false,
+            "durationMs": 2407,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'id' of undefined"
+          },
+          {
+            "title": "Transaction View Liking a transaction increments like count and disables the like button for the same user",
+            "passed": false,
+            "durationMs": 791,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'id' of undefined"
+          },
+          {
+            "title": "Transaction View Commenting on a transaction adds a comment and displays it in the comment list",
+            "passed": false,
+            "durationMs": 758,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'id' of undefined"
+          },
+          {
+            "title": "Transaction View Accepting / rejecting a payment request allows the receiver to accept a pending request",
+            "passed": false,
+            "durationMs": 1405,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'id' of undefined"
+          },
+          {
+            "title": "Transaction View Accepting / rejecting a payment request allows the receiver to reject a pending request",
+            "passed": false,
+            "durationMs": 1322,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'id' of undefined"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 524,
+          "skipped": 0,
+          "pct": 44.33
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 543,
+          "skipped": 0,
+          "pct": 42.52
+        },
+        "functions": {
+          "total": 395,
+          "covered": 73,
+          "skipped": 0,
+          "pct": 18.48
+        },
+        "branches": {
+          "total": 460,
+          "covered": 50,
+          "skipped": 0,
+          "pct": 10.87
+        }
+      }
+    },
+    {
+      "specFile": "user-settings.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 1
+        },
+        "testDetails": [
+          {
+            "title": "User Settings renders the user settings form with pre‑filled data",
+            "passed": false,
+            "durationMs": 6128,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-form]`, but never found it.\n\nBecause this error occurred during a `before each` hook we are skipping the remaining tests in the current suite: `User Settings`"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 526,
+          "skipped": 0,
+          "pct": 44.5
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 545,
+          "skipped": 0,
+          "pct": 42.68
+        },
+        "functions": {
+          "total": 395,
+          "covered": 73,
+          "skipped": 0,
+          "pct": 18.48
+        },
+        "branches": {
+          "total": 460,
+          "covered": 52,
+          "skipped": 0,
+          "pct": 11.3
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1186,
+      "covered": 669,
+      "skipped": 0,
+      "pct": 56.41
+    },
+    "statements": {
+      "total": 1273,
+      "covered": 698,
+      "skipped": 0,
+      "pct": 54.83
+    },
+    "functions": {
+      "total": 394,
+      "covered": 125,
+      "skipped": 0,
+      "pct": 31.73
+    },
+    "branches": {
+      "total": 454,
+      "covered": 165,
+      "skipped": 0,
+      "pct": 36.34
+    }
+  }
+}

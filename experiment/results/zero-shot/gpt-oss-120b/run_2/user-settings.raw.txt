@@ -1,0 +1,223 @@
+=== MODEL REASONING ===
+We need to write a Cypress test file for user settings. Use TypeScript. Need to import commands etc. Use existing custom commands: login, loginByApi, database tasks, etc.
+
+We need to seed DB before tests. In plugins, there is task "db:seed". So before all tests we can call cy.task('db:seed').
+
+User settings page likely at route "/settings" maybe? Need to check code. Not provided but typical path maybe "/settings". Let's search mental: In Real World App, user settings page is at "/settings". We'll assume.
+
+We need to test rendering: after login, navigate to settings page, verify form fields prefilled with user data.
+
+Validate validation: empty first name, invalid email, phone number pattern, etc. Ensure submit button disabled when invalid.
+
+Update profile: change first name, submit, verify API call (maybe intercept) and UI reflects change (maybe toast). Could intercept PATCH /users/:id.
+
+We can use cy.intercept to stub or spy.
+
+Also test default privacy level selection.
+
+Let's craft tests:
+
+- beforeEach: cy.task('db:seed'), cy.loginByApi('testuser', Cypress.env('defaultPassword')). Then visit '/settings'.
+
+But loginByApi returns request; we need to set auth cookie? The app uses XState auth service; loginByApi may set session cookie via response. Should work.
+
+Alternatively use cy.login (UI) but slower. Use loginByApi.
+
+After login, we need to set local storage maybe? Not needed.
+
+Test 1: Should render user settings form with prefilled values.
+
+- intercept GET /users/:id? Actually profile data is from auth context. Could just check fields have values.
+
+Use cy.getBySel('user-settings-firstName-input').should('have.value', 'John') etc. But we don't know default seeded user. Use database task to fetch user data.
+
+We can get current user via cy.task('find:database', {entity:'users', query:{username:'testuser'}}). Then use that data.
+
+Test 2: Validation errors.
+
+- Clear first name, blur, expect error message "Enter a first name". Use .clear().blur() then check .should('contain.text', 'Enter a first name') maybe via helper text.
+
+- Invalid email: type 'invalid', expect error.
+
+- Invalid phone: type '123', expect error.
+
+- Ensure submit button disabled when form invalid.
+
+Test 3: Successful update.
+
+- Change first name to new value, intercept PATCH /users/:id and respond with 204.
+
+- Submit, then verify request payload includes new first name.
+
+- After success, maybe UI shows toast? Not defined. Could verify that field now has new value.
+
+- Also verify that database updated via task find:database after update.
+
+Potentially need to wait for GET /users after update? Not needed.
+
+Implementation details:
+
+- Use Cypress.Commands getBySel.
+
+- Use cy.intercept('PATCH', `/users/*`).as('updateUser');
+
+- After submit, wait('@updateUser').its('request.body').should('include', {firstName: newFirstName});
+
+- Then maybe check that the form still shows new value.
+
+Also test default privacy level selection: change select (maybe a dropdown). Not sure component type; but we can locate by data-test 'user-settings-defaultPrivacyLevel-input'? Not defined. In form, there is no field for defaultPrivacyLevel; maybe omitted. So skip.
+
+We'll write three tests.
+
+Add TypeScript import for Cypress types.
+
+File path: cypress/tests/ui/user-settings.spec.ts
+
+Let's craft.
+
+
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Cypress Real World App – User Settings Acceptance Tests
+ *
+ * Covers:
+ *  1. Rendering of the user‑settings form with pre‑filled data.
+ *  2. Form validation (required fields, email & phone formats) and disabled submit state.
+ *  3. Successful profile update (PATCH /users/:id) and UI reflects the change.
+ *
+ * Uses the custom commands defined in `cypress/support/commands.ts`:
+ *   - cy.loginByApi()
+ *   - cy.getBySel()
+ *   - cy.task('db:seed')
+ *   - cy.task('find:database')
+ *
+ * Cypress version: 5.4.0 (as defined in package.json)
+ */
+
+describe('User Settings', () => {
+  const username = 'testuser'; // default seeded user (see testdata seed)
+  const password = Cypress.env('defaultPassword');
+
+  // Helper to fetch the seeded user from the test‑data API
+  const fetchUser = () => {
+    return cy
+      .task<any>('find:database', {
+        entity: 'users',
+        query: { username },
+      })
+      .then((result) => {
+        // `result` is the first matching user object
+        expect(result).to.have.property('id');
+        return result;
+      });
+  };
+
+  before(() => {
+    // Reset DB to a known state
+    cy.task('db:seed');
+  });
+
+  beforeEach(() => {
+    // Authenticate via API (sets the session cookie)
+    cy.loginByApi(username, password);
+    // Navigate to the settings page
+    cy.visit('/settings');
+    // Ensure the page has loaded
+    cy.getBySel('user-settings-form').should('be.visible');
+  });
+
+  it('renders the form with the current user data', () => {
+    fetchUser().then((user) => {
+      // First name
+      cy.getBySel('user-settings-firstName-input')
+        .should('have.value', user.firstName);
+      // Last name
+      cy.getBySel('user-settings-lastName-input')
+        .should('have.value', user.lastName);
+      // Email
+      cy.getBySel('user-settings-email-input')
+        .should('have.value', user.email);
+      // Phone number
+      cy.getBySel('user-settings-phoneNumber-input')
+        .should('have.value', user.phoneNumber);
+    });
+  });
+
+  it('validates required fields and input formats', () => {
+    // ----- First name required -----
+    cy.getBySel('user-settings-firstName-input')
+      .clear()
+      .blur(); // trigger validation
+    cy.contains('Enter a first name').should('be.visible');
+
+    // ----- Last name required -----
+    cy.getBySel('user-settings-lastName-input')
+      .clear()
+      .blur();
+    cy.contains('Enter a last name').should('be.visible');
+
+    // ----- Email format -----
+    cy.getBySel('user-settings-email-input')
+      .clear()
+      .type('invalid-email')
+      .blur();
+    cy.contains('Must contain a valid email address').should('be.visible');
+
+    // ----- Phone number format -----
+    cy.getBySel('user-settings-phoneNumber-input')
+      .clear()
+      .type('123')
+      .blur();
+    cy.contains('Phone number is not valid').should('be.visible');
+
+    // Submit button must stay disabled while any validation error exists
+    cy.getBySel('user-settings-submit')
+      .should('be.disabled');
+  });
+
+  it('updates the user profile successfully', () => {
+    // Grab the original user to know the id
+    fetchUser().then((user) => {
+      const newFirstName = `${user.firstName}_updated`;
+
+      // Intercept the PATCH request that updates the user
+      cy.intercept('PATCH', `/users/${user.id}`).as('updateUser');
+
+      // Change first name only (keep other fields unchanged)
+      cy.getBySel('user-settings-firstName-input')
+        .clear()
+        .type(newFirstName);
+
+      // Ensure the submit button becomes enabled
+      cy.getBySel('user-settings-submit')
+        .should('not.be.disabled')
+        .click();
+
+      // Verify the request payload
+      cy.wait('@updateUser').its('request.body').should((body) => {
+        expect(body).to.have.property('firstName', newFirstName);
+        // other fields should still be present (they are sent by the form)
+        expect(body).to.have.property('lastName', user.lastName);
+        expect(body).to.have.property('email', user.email);
+        expect(body).to.have.property('phoneNumber', user.phoneNumber);
+      });
+
+      // After a successful update the UI should reflect the new value
+      cy.getBySel('user-settings-firstName-input')
+        .should('have.value', newFirstName);
+
+      // Optional: verify the DB was updated (re‑query the user)
+      cy.task<any>('find:database', {
+        entity: 'users',
+        query: { id: user.id },
+      }).then((updatedUser) => {
+        expect(updatedUser.firstName).to.equal(newFirstName);
+      });
+    });
+  });
+});
+```

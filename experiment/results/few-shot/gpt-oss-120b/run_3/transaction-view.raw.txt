@@ -1,0 +1,117 @@
+=== MODEL REASONING ===
+We need to write a Cypress test file for transaction view. Use commands defined: login, loginByXstate, switchUser, createTransaction, nextTransactionFeedPage, pickDateRange, database, etc. Need to test viewing transaction details, liking, commenting, accepting/rejecting request.
+
+We need to seed DB before tests: cy.task('db:seed') maybe. In plugins, there is task "db:seed". Use cy.task('db:seed').
+
+We need to login as a user, navigate to transaction list, click a transaction to view details. Data-test selectors: transaction-item-<id>? In TransactionDetail component, data-test for header, transaction-item-<id>, like count, like button, accept/reject buttons, comment input, comment list items.
+
+Transaction list items likely have selector like "transaction-item-<id>"? In TransactionDetailContainer, they use transaction-detail-header etc.
+
+We need to find transaction list page: maybe route "/transactions". In app, but we can assume.
+
+We'll write tests:
+
+beforeEach: seed DB, login as default user (maybe "testuser1"? Not known). Use cy.loginByXstate? Use cy.login('username','password') which uses UI. Simpler: use cy.loginByXstate('user1', 'password').
+
+Assume default password env var.
+
+After login, navigate to transaction feed page: maybe root "/" shows feed. We'll click first transaction item.
+
+Test 1: view transaction details: verify header visible, transaction title, amount, like count, comment list.
+
+Test 2: like transaction: capture initial like count, click like button, wait for like API call (cy.route POST /likes/:id). Ensure count increments.
+
+Test 3: comment: type comment, submit, verify comment appears in list.
+
+Test 4: accept/reject request: need a transaction that is a pending request where current user is receiver. Could seed DB and then switch to a user who is receiver of a pending request. Use cy.switchUser('receiverUser') maybe. Then find transaction with requestStatus pending and receiver is current user. Click accept, verify status changes? UI may hide buttons after accept. Could assert that accept/reject buttons no longer exist.
+
+We'll need to stub routes for like and comment? Not necessary if using real backend.
+
+Set up routes: cy.server(); cy.route('POST', '/likes/*').as('like'); cy.route('POST', '/comments/*').as('comment'); etc.
+
+Selectors: like button data-test=`transaction-like-button-${transaction.id}`. Like count data-test=`transaction-like-count-${transaction.id}`.
+
+Comment input id: transaction-comment-input-${transaction.id}. The form may not have submit button; maybe pressing Enter triggers? In CommentForm, they use Formik but no button; maybe on submit when pressing Enter? Not defined. Could simulate pressing Enter key on input. Or we can trigger form submission by pressing {enter}. Use cy.get(`[data-test=transaction-comment-input-${id}]`).type('Nice!{enter}').
+
+Comment list item selector: comment-list-item-${comment.id}.
+
+Accept button selector: transaction-accept-request-${transaction.id}. Reject: transaction-reject-request-${transaction.id}.
+
+We'll need to get transaction id from list item. In list view, each transaction item likely has data-test like `transaction-item-${id}`. Use cy.get('[data-test^=transaction-item-]').first().invoke('attr','data-test') to extract id.
+
+Implementation steps:
+
+beforeEach:
+cy.task('db:seed');
+cy.loginByXstate('user1'); // default password env
+cy.visit('/'); // maybe root
+
+Test view details:
+cy.get('[data-test^=transaction-item-]').first().click();
+cy.get('[data-test=transaction-detail-header]').should('be.visible');
+cy.get('[data-test^=transaction-like-count-]').should('exist');
+
+Test like:
+cy.get('[data-test^=transaction-like-count-]').then($el => {
+ const count = parseInt($el.text());
+ const id = $el.attr('data-test').replace('transaction-like-count-','');
+ cy.get(`[data-test=transaction-like-button-${id}]`).click();
+ cy.wait('@like').its('status').should('eq',200);
+ cy.get(`[data-test=transaction-like-count-${id}]`).should('contain', count+1);
+});
+
+Need to set route before: cy.route('POST', '/likes/*').as('like');
+
+Test comment:
+cy.get('[data-test^=transaction-item-]').first().click(); // ensure on detail page
+cy.get('[data-test^=transaction-comment-input-]').type('Cypress comment{enter}');
+cy.wait('@comment').its('status').should('eq',200);
+cy.get('[data-test^=comment-list-item-]').should('contain','Cypress comment');
+
+Set route: cy.route('POST','/comments/*').as('comment');
+
+Test accept/reject:
+We need a pending request transaction. Use database query to find such transaction for a user. Use cy.database('find:database', 'transactions', { requestStatus: 'pending', receiverId: <userId>})? Not sure schema. Use query payload: entity 'transactions', query { requestStatus: 'pending' }. Then get first result, get receiver username. Then switchUser to that receiver. Then navigate to transaction list, find transaction with that id, click, then accept.
+
+Simplify: assume there is a user 'user2' who has pending request from 'user1'. We'll switch to 'user2'.
+
+cy.switchUser('user2'); // will login and ensure list loaded.
+
+Then find transaction with requestStatus pending: maybe data-test includes status? Not. Could locate accept button directly: cy.get(`[data-test=transaction-accept-request-${id}]`).should('be.visible').click(); then verify button disappears.
+
+We need to get id: find first accept button: cy.get('[data-test^=transaction-accept-request-]').first().invoke('attr','data-test').then(...). Then click accept, wait for patch request: route PATCH /transactions/* .as('updateTransaction'); Then after accept, ensure accept/reject buttons not visible.
+
+Set route: cy.route('PATCH','/transactions/*').as('updateTransaction');
+
+Now write file.
+
+Add reference types.
+
+Let's craft final code.
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Transaction View – Cypress Real World App
+ *
+ * Covers:
+ *  • Viewing a transaction detail page
+ *  • Liking a transaction
+ *  • Adding a comment
+ *  • Accepting / rejecting a pending payment request
+ *
+ * Uses the custom commands defined in `cypress/support/commands.ts`
+ * and the API routes exposed by the backend.
+ */
+
+describe('Transaction View', () => {
+  const defaultUser = 'user1'; // seeded user – password comes from env defaultPassword
+  const receiverUser = 'user2'; // user that receives a pending request in the seed data
+  const commentText = 'Cypress comment';
+
+  beforeEach(() => {
+    // Reset & seed the DB, then log in via XState (fast & reliable)
+    cy.task('db:seed');
+    cy.login

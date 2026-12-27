@@ -1,0 +1,231 @@
+=== MODEL REASONING ===
+We need to write a Cypress test file for auth spec. Use TypeScript. Should use commands defined: login, loginByApi, loginByXstate, logoutByXstate, switchUser, createTransaction, etc. For auth tests, we need sign-up, sign-in, validation errors, session persistence, redirection, sign-out.
+
+We need to seed database before tests. In plugins, there is task "db:seed". So before all tests we can cy.task('db:seed').
+
+Also need to use Cypress.env defaultPassword etc.
+
+Selectors: data-test attributes in components: signin-username, signin-password, signin-remember-me, signin-submit, signin-error, signup-first-name, signup-last-name, signup-username, signup-password, signup-confirmPassword, signup-submit, signup-title, signup-error maybe not present. Also sign-up page link data-test="signup". Sign-in page link data-test="signup". Also after login, there is sidenav username data-test="sidenav-username". Also maybe logout button? In UserOnboardingContainer there is logout button data-test="user-onboarding-logout". But after login, maybe there is a logout button somewhere else. In UI, there is a signout route? Not needed.
+
+We need to test redirection: after login, should redirect to home ("/") maybe. Check location pathname.
+
+Also test remember me: session persistence across reload.
+
+Test validation: empty fields, short password, etc.
+
+Test sign-up: after sign-up, maybe automatically logs in? Not sure. In authMachine, sign-up likely logs in. But we can assert that after sign-up we are redirected to onboarding dialog maybe. But we can just check that after sign-up we see user onboarding dialog or sidenav username.
+
+Simplify: test sign-up creates new user and can login.
+
+Implementation steps:
+
+describe('Authentication', () => {
+ before(() => cy.task('db:seed'));
+ beforeEach(() => { cy.visit('/'); });
+
+ it('shows validation errors on empty sign-in', () => { cy.visit('/signin'); cy.getBySel('signin-submit').should('be.disabled'); // maybe not disabled but we can attempt and check error? Actually form validation prevents submit. We'll test required messages appear after touching fields. });
+
+But we need to trigger validation: type and clear.
+
+Better: attempt to submit with empty fields and check that error messages appear.
+
+But the UI uses Formik with validation schema; errors show as helperText when touched. So we need to focus and blur.
+
+Simplify: test sign-in with wrong credentials shows error.
+
+Use existing user: default seeded user? In seed data, there is default user with username 'testuser' maybe. Not sure. Use env defaultPassword. Use cy.login('testuser', 'wrong') expecting error? The login command uses UI and expects success. For error we can use UI manually.
+
+But we can use loginByApi to get token? Not needed.
+
+We'll create a new user via UI sign-up, then login.
+
+Test steps:
+
+1. Sign-up flow:
+ - cy.visit('/signup')
+ - fill fields with unique username (use faker? Not installed? faker is dependency, but we can import faker in test file. It's installed. Use import { faker } from '@faker-js/faker'? Actually faker version 5.1.0, import faker from 'faker'. Use faker.internet.userName().
+ - Submit.
+ - Expect onboarding dialog appears (data-test="user-onboarding-dialog") maybe. Or check sidenav username appears.
+
+2. Sign-in flow:
+ - cy.login('existingUser', Cypress.env('defaultPassword'))
+ - Expect location pathname not '/signin' and sidenav username visible.
+
+3. Remember me persistence:
+ - cy.login('existingUser', defaultPassword, true)
+ - cy.reload()
+ - Expect still logged in (sidenav username visible).
+
+4. Sign-out:
+ - Use logoutByXstate command.
+ - Expect redirected to sign-in page.
+
+5. Validation errors:
+ - Sign-in with empty fields: attempt to submit and check that submit button disabled.
+ - Sign-up with mismatched passwords: expect error message.
+
+6. Invalid credentials: login via UI with wrong password, expect error alert data-test="signin-error" visible.
+
+Implement using cy.getBySel etc.
+
+Need to import faker.
+
+Write TypeScript file with reference types.
+
+Let's craft.
+
+Also need to use cy.percySnapshot? Not required.
+
+Make sure to use cy.location('pathname').
+
+Ok produce final code.
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+import faker from "faker";
+
+describe("Authentication", () => {
+  const existingUsername = "testuser"; // default seeded user
+  const defaultPassword = Cypress.env("defaultPassword");
+
+  before(() => {
+    // Reset DB to known state
+    cy.task("db:seed");
+  });
+
+  beforeEach(() => {
+    // Ensure we start from a clean page
+    cy.visit("/");
+  });
+
+  /**
+   * Helper to assert that a user is logged in by checking the sidenav username.
+   */
+  const assertLoggedIn = (username: string) => {
+    cy.getBySel("sidenav-username").should("contain", username);
+    cy.location("pathname").should("not.eq", "/signin");
+  };
+
+  /**
+   * Helper to assert that we are on the sign‑in page.
+   */
+  const assertOnSignIn = () => {
+    cy.location("pathname").should("eq", "/signin");
+    cy.getBySel("signin-submit").should("be.visible");
+  };
+
+  it("shows validation errors on empty sign‑in form", () => {
+    cy.visit("/signin");
+    // Touch the fields to trigger validation
+    cy.getBySel("signin-username").focus().blur();
+    cy.getBySel("signin-password").focus().blur();
+
+    // Helper text should contain required messages
+    cy.getBySel("signin-username")
+      .parent()
+      .should("contain", "Username is required");
+    cy.getBySel("signin-password")
+      .parent()
+      .should("contain", "Enter your password");
+
+    // Submit button should be disabled because the form is invalid
+    cy.getBySel("signin-submit").should("be.disabled");
+  });
+
+  it("prevents login with invalid credentials", () => {
+    cy.visit("/signin");
+    cy.getBySel("signin-username").type(existingUsername);
+    cy.getBySel("signin-password").type("wrongPassword");
+    cy.getBySel("signin-submit").click();
+
+    // Expect an error alert to appear
+    cy.getBySel("signin-error")
+      .should("be.visible")
+      .and("contain", "Incorrect username or password");
+  });
+
+  it("allows a user to sign up and automatically logs them in", () => {
+    const newUser = {
+      firstName: faker.name.firstName(),
+      lastName: faker.name.lastName(),
+      username: `cypress_${Date.now()}`,
+      password: "Password123",
+    };
+
+    cy.visit("/signup");
+
+    cy.getBySel("signup-first-name").type(newUser.firstName);
+    cy.getBySel("signup-last-name").type(newUser.lastName);
+    cy.getBySel("signup-username").type(newUser.username);
+    cy.getBySel("signup-password").type(newUser.password);
+    cy.getBySel("signup-confirmPassword").type(newUser.password);
+    cy.getBySel("signup-submit").click();
+
+    // After successful sign‑up the user onboarding dialog appears
+    cy.getBySel("user-onboarding-dialog")
+      .should("be.visible")
+      .within(() => {
+        cy.getBySel("user-onboarding-dialog-title").should(
+          "contain",
+          "Get Started with Real World App"
+        );
+      });
+
+    // Close onboarding (click Next twice) to reach the main UI
+    cy.getBySel("user-onboarding-next").click();
+    cy.getBySel("user-onboarding-next").click();
+
+    // Finally we should be logged in
+    assertLoggedIn(newUser.username);
+  });
+
+  it("allows an existing user to sign in", () => {
+    cy.login(existingUsername, defaultPassword);
+    assertLoggedIn(existingUsername);
+  });
+
+  it("persists session when 'Remember me' is checked", () => {
+    cy.login(existingUsername, defaultPassword, true);
+    assertLoggedIn(existingUsername);
+
+    // Reload the page – the session should survive
+    cy.reload();
+    assertLoggedIn(existingUsername);
+  });
+
+  it("logs out correctly and redirects to sign‑in page", () => {
+    // Ensure we are logged in first
+    cy.login(existingUsername, defaultPassword);
+    assertLoggedIn(existingUsername);
+
+    // Use the XState logout command (the app uses XState for auth)
+    cy.logoutByXstate();
+
+    // After logout we should be back on the sign‑in page
+    assertOnSignIn();
+  });
+
+  it("shows validation errors on sign‑up form", () => {
+    cy.visit("/signup");
+
+    // Fill everything except password confirmation mismatch
+    cy.getBySel("signup-first-name").type("John");
+    cy.getBySel("signup-last-name").type("Doe");
+    cy.getBySel("signup-username").type(`cypress_${Date.now()}`);
+    cy.getBySel("signup-password").type("Password123");
+    cy.getBySel("signup-confirmPassword").type("DifferentPassword");
+
+    // The submit button should stay disabled because of validation
+    cy.getBySel("signup-submit").should("be.disabled");
+
+    // Trigger blur on confirmPassword to show the error
+    cy.getBySel("signup-confirmPassword").focus().blur();
+
+    cy.getBySel("signup-confirmPassword")
+      .parent()
+      .should("contain", "Password does not match");
+  });
+});
+```

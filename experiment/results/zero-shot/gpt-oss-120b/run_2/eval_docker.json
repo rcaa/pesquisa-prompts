@@ -1,0 +1,535 @@
+{
+  "mode": "suite",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-23T15:34:25.233Z",
+  "specsCount": 7,
+  "specs": [
+    {
+      "specFile": "auth.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 6,
+        "testsDeclared": 7,
+        "testsTotal": 7,
+        "testsPassed": 1,
+        "testsFailed": 6,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 6,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 3,
+          "runtime_type_or_api_error": 3
+        },
+        "testDetails": [
+          {
+            "title": "Authentication redirects unauthenticated user to sign‑in page",
+            "passed": true,
+            "durationMs": 803,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication validates sign‑in form and disables submit button when invalid",
+            "passed": false,
+            "durationMs": 4263,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<button.MuiButtonBase-root.MuiButton-root.MuiButton-contained.makeStyles-submit-5.MuiButton-containedPrimary.MuiButton-fullWidth>' to be 'disabled'"
+          },
+          {
+            "title": "Authentication shows an error message on invalid credentials",
+            "passed": false,
+            "durationMs": 4984,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<div.MuiPaper-root.MuiAlert-root.MuiAlert-standardError.makeStyles-alertMessage-20.MuiPaper-elevation0>' to contain 'Incorrect username or password'"
+          },
+          {
+            "title": "Authentication signs in a seeded user and redirects to dashboard",
+            "passed": false,
+            "durationMs": 306,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\nThe task 'find:database' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.\n\nThe task handler was:\n\nfunction (queryPayload) {\n            return queryDatabase(queryPayload, function (data, attrs) { return lodash_1.default.find(data.results, attrs); });\n "
+          },
+          {
+            "title": "Authentication persists session after reload when remember‑me is checked",
+            "passed": false,
+            "durationMs": 273,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\nThe task 'find:database' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.\n\nThe task handler was:\n\nfunction (queryPayload) {\n            return queryDatabase(queryPayload, function (data, attrs) { return lodash_1.default.find(data.results, attrs); });\n "
+          },
+          {
+            "title": "Authentication logs out the current user",
+            "passed": false,
+            "durationMs": 270,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\nThe task 'find:database' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.\n\nThe task handler was:\n\nfunction (queryPayload) {\n            return queryDatabase(queryPayload, function (data, attrs) { return lodash_1.default.find(data.results, attrs); });\n "
+          },
+          {
+            "title": "Authentication signs up a new user and logs them in automatically",
+            "passed": false,
+            "durationMs": 5803,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '/signin' to equal '/'"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 1,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 490,
+          "skipped": 0,
+          "pct": 41.46
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 500,
+          "skipped": 0,
+          "pct": 39.15
+        },
+        "functions": {
+          "total": 395,
+          "covered": 47,
+          "skipped": 0,
+          "pct": 11.9
+        },
+        "branches": {
+          "total": 460,
+          "covered": 77,
+          "skipped": 0,
+          "pct": 16.74
+        }
+      }
+    },
+    {
+      "specFile": "bankaccounts.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": false,
+        "unresolvedImports": [
+          {
+            "import": "@faker-js/faker",
+            "reason": "uninstalled_package"
+          }
+        ]
+      },
+      "level3_execution": {
+        "executed": false,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 0,
+        "testsPassed": 0,
+        "testsFailed": 0,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "errorSnippet": "ss/tests/ui'\u001b[31m\u001b[39m\n\u001b[31m\u001b[33mresolve '@faker-js/faker' in '/opt/packt-rwa/cypress-realworld-app/cypress/tests/ui'\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m  Parsed request is a module\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m  using description file: /opt/packt-rwa/cypress-realworld-app/package.json (relative path: ./cypress/tests/ui)\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m    Field 'browser' doesn't contain a valid alias configuration\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m    Looked for and couldn't find the file at the following paths:\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m[/opt/packt-rwa/cypress-realworld-app/cypress/tests/ui/node_modules]\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m[/opt/packt-rwa/cypres",
+        "testDetails": []
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": null
+    },
+    {
+      "specFile": "new-transaction.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 3,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "New Transaction creates a payment transaction and updates balances",
+            "passed": false,
+            "durationMs": 907,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 468,
+          "skipped": 0,
+          "pct": 39.59
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 475,
+          "skipped": 0,
+          "pct": 37.2
+        },
+        "functions": {
+          "total": 395,
+          "covered": 33,
+          "skipped": 0,
+          "pct": 8.35
+        },
+        "branches": {
+          "total": 460,
+          "covered": 31,
+          "skipped": 0,
+          "pct": 6.74
+        }
+      }
+    },
+    {
+      "specFile": "notifications.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 4,
+        "testsDeclared": 4,
+        "testsTotal": 4,
+        "testsPassed": 0,
+        "testsFailed": 4,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 4,
+        "failureBreakdown": {
+          "other_runtime_error": 3,
+          "timeout_or_selector_not_found": 1
+        },
+        "testDetails": [
+          {
+            "title": "Notifications shows the correct badge count for unread notifications",
+            "passed": false,
+            "durationMs": 1746,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.request()` failed on:\n\nhttp://localhost:3001/notifications/bulk\n\nThe response we received from your web server was:\n\n  > 401: Unauthorized\n\nThis was considered a failure because the status code was not `2xx` or `3xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n\n-----------------------------------------------------------\n\nThe request we sent wa"
+          },
+          {
+            "title": "Notifications displays unread notifications on the notifications page",
+            "passed": false,
+            "durationMs": 738,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.request()` failed on:\n\nhttp://localhost:3001/notifications/bulk\n\nThe response we received from your web server was:\n\n  > 401: Unauthorized\n\nThis was considered a failure because the status code was not `2xx` or `3xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n\n-----------------------------------------------------------\n\nThe request we sent wa"
+          },
+          {
+            "title": "Notifications creates notifications from user actions (like, comment, payment)",
+            "passed": false,
+            "durationMs": 5765,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `logoutUser`. No request ever occurred.\n\nhttps://on.cypress.io/wait"
+          },
+          {
+            "title": "Notifications allows the user to dismiss a notification and updates the badge count",
+            "passed": false,
+            "durationMs": 873,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.request()` failed on:\n\nhttp://localhost:3001/notifications/bulk\n\nThe response we received from your web server was:\n\n  > 401: Unauthorized\n\nThis was considered a failure because the status code was not `2xx` or `3xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n\n-----------------------------------------------------------\n\nThe request we sent wa"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 473,
+          "skipped": 0,
+          "pct": 40.02
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 481,
+          "skipped": 0,
+          "pct": 37.67
+        },
+        "functions": {
+          "total": 395,
+          "covered": 36,
+          "skipped": 0,
+          "pct": 9.11
+        },
+        "branches": {
+          "total": 460,
+          "covered": 41,
+          "skipped": 0,
+          "pct": 8.91
+        }
+      }
+    },
+    {
+      "specFile": "transaction-feeds.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 10,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction Feeds should display public transactions by default",
+            "passed": false,
+            "durationMs": 95,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.request()` failed on:\n\nhttp://localhost:3001/login\n\nThe response we received from your web server was:\n\n  > 401: Unauthorized\n\nThis was considered a failure because the status code was not `2xx` or `3xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n\n-----------------------------------------------------------\n\nThe request we sent was:\n\nMethod: P"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 331,
+          "skipped": 0,
+          "pct": 54.44
+        },
+        "statements": {
+          "total": 657,
+          "covered": 336,
+          "skipped": 0,
+          "pct": 51.14
+        },
+        "functions": {
+          "total": 161,
+          "covered": 16,
+          "skipped": 0,
+          "pct": 9.94
+        },
+        "branches": {
+          "total": 69,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 8.7
+        }
+      }
+    },
+    {
+      "specFile": "transaction-view.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 3,
+        "testsDeclared": 3,
+        "testsTotal": 3,
+        "testsPassed": 0,
+        "testsFailed": 3,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 3,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 2,
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction View should display transaction details and allow liking a transaction",
+            "passed": false,
+            "durationMs": 993,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction View should allow adding a comment to a transaction",
+            "passed": false,
+            "durationMs": 380,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction View should allow the receiver to accept or reject a pending payment request",
+            "passed": false,
+            "durationMs": 337,
+            "category": "other_runtime_error",
+            "errorMessage": "Current user not found in auth service"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 469,
+          "skipped": 0,
+          "pct": 39.68
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 476,
+          "skipped": 0,
+          "pct": 37.27
+        },
+        "functions": {
+          "total": 395,
+          "covered": 34,
+          "skipped": 0,
+          "pct": 8.61
+        },
+        "branches": {
+          "total": 460,
+          "covered": 32,
+          "skipped": 0,
+          "pct": 6.96
+        }
+      }
+    },
+    {
+      "specFile": "user-settings.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 3,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "User Settings renders the form with the current user data",
+            "passed": false,
+            "durationMs": 90,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.request()` failed on:\n\nhttp://localhost:3001/login\n\nThe response we received from your web server was:\n\n  > 401: Unauthorized\n\nThis was considered a failure because the status code was not `2xx` or `3xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n\n-----------------------------------------------------------\n\nThe request we sent was:\n\nMethod: P"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 331,
+          "skipped": 0,
+          "pct": 54.44
+        },
+        "statements": {
+          "total": 657,
+          "covered": 336,
+          "skipped": 0,
+          "pct": 51.14
+        },
+        "functions": {
+          "total": 161,
+          "covered": 16,
+          "skipped": 0,
+          "pct": 9.94
+        },
+        "branches": {
+          "total": 69,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 8.7
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1186,
+      "covered": 490,
+      "skipped": 0,
+      "pct": 41.32
+    },
+    "statements": {
+      "total": 1273,
+      "covered": 500,
+      "skipped": 0,
+      "pct": 39.28
+    },
+    "functions": {
+      "total": 394,
+      "covered": 47,
+      "skipped": 0,
+      "pct": 11.93
+    },
+    "branches": {
+      "total": 454,
+      "covered": 73,
+      "skipped": 0,
+      "pct": 16.08
+    }
+  }
+}

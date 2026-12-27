@@ -1,0 +1,58 @@
+{
+  "strategy": "zero-shot",
+  "model_slug": "gpt-oss-20b",
+  "model_display_name": "GPT-OSS-20B",
+  "model_architecture": "MoE, 20B total (open-weight reasoning)",
+  "provider": "groq",
+  "api_model_requested": "openai/gpt-oss-20b",
+  "spec_id": "notifications",
+  "spec_filename": "notifications.spec.ts",
+  "run": 3,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 3072,
+    "reasoning_effort": "low",
+    "seed": null
+  },
+  "context_mode": "compact",
+  "context_file": "experiment/contexts/notifications.txt",
+  "context_chars": 17508,
+  "context_sha256": "70afcbe258e9c2c9869f98a2a550c134f669e5578338849618c04dcce75adf6b",
+  "prompt_sha256": "cbf851614bf51ddf21392b63b81664aae47ace867ab6169b445b427edd568417",
+  "status": "ok",
+  "generation": {
+    "provider": "groq",
+    "api_model_requested": "openai/gpt-oss-20b",
+    "api_model_resolved": "openai/gpt-oss-20b",
+    "system_fingerprint": "fp_1d46a73b8b",
+    "finish_reason": "stop",
+    "prompt_tokens": 4612,
+    "completion_tokens": 1678,
+    "reasoning_tokens": null,
+    "total_tokens": 6290,
+    "latency_seconds": 2.606,
+    "timestamp_utc": "2026-12-22T22:40:02.216815+00:00",
+    "sdk_version": "1.7.0",
+    "has_reasoning_text": true
+  },
+  "extraction": {
+    "had_code_fence": true,
+    "unclosed_fence": false,
+    "code_block_count": 1,
+    "it_count": 5,
+    "describe_count": 4,
+    "cy_intercept_count": 0,
+    "cy_server_route_count": 0,
+    "async_await_count": 0,
+    "imports": [
+      "@faker-js/faker"
+    ],
+    "code_chars": 7395,
+    "code_lines": 222
+  },
+  "artifacts": {
+    "raw_file": "zero-shot/gpt-oss-20b/run_3/notifications.raw.txt",
+    "spec_file": "zero-shot/gpt-oss-20b/run_3/notifications.spec.ts"
+  }
+}

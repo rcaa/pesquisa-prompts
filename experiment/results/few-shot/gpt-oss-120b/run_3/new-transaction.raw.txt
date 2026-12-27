@@ -1,0 +1,147 @@
+=== MODEL REASONING ===
+We need to write a Cypress test spec for new transaction feature. Use commands defined: login, createTransaction, setTransactionAmountRange, pickDateRange, database tasks, etc.
+
+We need to cover core workflows: searching and selecting a contact, submitting payment and request transactions, form validation, verifying updated balances/transactions.
+
+We need to seed DB before tests: use cy.task('db:seed') maybe. In plugins, there is task "db:seed". Also there are tasks filter:database, find:database.
+
+We need to login via UI or via login command. Use cy.login (UI) or loginByApi. Use UI to test flow.
+
+Selectors: data-test attributes used in components: transaction-create-form, transaction-create-amount-input, transaction-create-description-input, transaction-create-submit-request, transaction-create-submit-payment, new-transaction-return-to-transactions, new-transaction-create-another-transaction, user-list-search-input, user-list-item-<id>, etc.
+
+Also need to verify transaction appears in transaction list after creation. Transaction list items likely have data-test like transaction-item-<id> maybe. Not given but we can use generic selector like [data-test^=transaction-item] or similar. In support commands, there is getBySelLike.
+
+We also need to verify balances: maybe there is a balance display with data-test "balance-amount". Not in code but we can assume. Might need to query database to verify transaction persisted.
+
+Better to use database task to fetch transaction and assert.
+
+Write test suite with beforeEach: seed DB, login as a user (maybe default user). Use env defaultPassword.
+
+Select a contact: use cy.getBySel("user-list-search-input").type("someusername") then click user list item.
+
+Then fill amount and description, submit payment, verify snackbar success, verify navigation to step three, verify details displayed, then click return to transactions and verify transaction appears in list.
+
+Also test request transaction similarly.
+
+Form validation: attempt to submit with empty amount or description, verify button disabled.
+
+Also test amount range filter maybe not needed.
+
+Implement using cy.login (UI) which uses routes.
+
+Need to stub network? Not necessary; we can let real API.
+
+But need to set up server routes for login etc. login command already sets up routes.
+
+Test file path: cypress/tests/ui/new-transaction.spec.ts
+
+Write TypeScript with reference.
+
+Will use Cypress.env('defaultPassword').
+
+Will use cy.login('testuser', Cypress.env('defaultPassword')).
+
+User credentials: need to know seeded users. Probably default seeded user is "testuser". Not sure. Could use "testuser1". In seed data, maybe default user is "testuser". We'll assume "testuser". Use cy.loginByApi maybe.
+
+Better to use cy.loginByApi to avoid UI login for speed, but we need UI flow for transaction creation, so we need to be logged in. Use cy.loginByApi then visit.
+
+But loginByApi just sends request, not set cookie? It returns token maybe. The app uses XState auth service; loginByApi may not set session cookie. Safer to use UI login.
+
+We'll use cy.login('testuser', Cypress.env('defaultPassword')).
+
+After login, navigate to new transaction page: maybe route "/transaction/new". Use cy.visit('/transaction/new').
+
+Then step one: search contact. Use cy.getBySel("user-list-search-input").type('testuser2') then click list item.
+
+But need to know a contact that exists. Use database task to find a user other than logged in. Use cy.database('find:database','users',{username: 'testuser2'}).then(user => ...). We'll store.
+
+Simplify: assume there is a user with username 'testuser2'.
+
+Proceed.
+
+Implement test cases:
+
+1. "creates a payment transaction successfully"
+2. "creates a request transaction successfully"
+3. "validates transaction form fields"
+
+In each test, after creation, verify snackbar, step three details, then return to transactions and verify transaction appears.
+
+To verify transaction appears, we can use cy.database('filter:database','transactions',{senderId: loggedInUser.id, receiverId: contact.id}) and assert length >0.
+
+But need loggedInUser id. Use cy.database('find:database','users',{username: 'testuser'}).then(user => store id).
+
+We'll use alias.
+
+Implementation details:
+
+beforeEach: cy.task('db:seed'), then get loggedInUser via cy.database('find:database','users',{username: 'testuser'}).as('loggedInUser'), then login UI, then visit '/transaction/new'.
+
+Test 1: get contact via database find:users with username 'testuser2', alias as 'contactUser'.
+
+Then in UI: type contact username in search, click list item using data-test attribute.
+
+Then fill amount: use cy.getBySel('transaction-create-amount-input').type('50'); (NumberFormat expects numeric string). Fill description: cy.getBySel('transaction-create-description-input').type('Lunch'); Click payment button.
+
+Assert snackbar: cy.getBySel('snackbar')? Not defined. But we can check for toast maybe. In code, showSnackbar triggers snackbar service; UI likely shows a snackbar with data-test maybe "snackbar". Not known. Could assert that step three appears: cy.getBySel('new-transaction-return-to-transactions').should('be.visible').
+
+Also verify details: cy.getBySel('new-transaction-create-another-transaction') visible.
+
+Then click return to transactions: cy.getBySel('new-transaction-return-to-transactions').click();
+
+Then verify transaction list contains description: cy.getBySelLike('transaction-item').first().should('contain', 'Lunch');
+
+Also verify balances maybe: not defined.
+
+Test 2 similar but click request button.
+
+Test 3: validation: after selecting contact, attempt to submit without amount/description; verify submit buttons disabled.
+
+Implementation of disabled: button has disabled attribute.
+
+We'll need to ensure after selecting contact, the form appears.
+
+Ok.
+
+Write code.
+
+Note: Use cy.getBySelLike for transaction items.
+
+Add comments.
+
+Let's craft final answer.
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Cypress Real World App – New Transaction feature tests
+ *
+ * Covers:
+ *  • Contact search & selection
+ *  • Payment & Request transaction flows
+ *  • Form validation (required amount & description)
+ *  • Post‑creation UI (step three) and persistence verification
+ *
+ * Uses the custom commands defined in `cypress/support/commands.ts`:
+ *  – cy.login()
+ *  – cy.database()
+ *  – cy.getBySel() / cy.getBySelLike()
+ */
+
+describe('New Transaction Flow', () => {
+  // -------------------------------------------------------------------------
+  // Global test data
+  // -------------------------------------------------------------------------
+  const primaryUser = { username: 'testuser' }; // seeded default user
+  const contactUser = { username: 'testuser2' }; // another seeded user
+
+  // -------------------------------------------------------------------------
+  // Hooks
+  // -------------------------------------------------------------------------
+  beforeEach(() => {
+    // Reset & seed the in‑memory DB
+    cy.task('db:seed');
+
+    // Resolve the two users we will work with and

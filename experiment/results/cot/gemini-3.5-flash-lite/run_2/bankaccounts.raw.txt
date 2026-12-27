@@ -1,0 +1,149 @@
+To build a robust and complete Cypress acceptance test suite for the Bank Accounts feature, let's analyze the relevant components, backend routes, custom support commands, and application workflows available in the project context.
+
+### 1. Analysis of System Context & Application Code
+
+- **Cypress Version & Configuration**: 
+  - Version: `5.4.0`
+  - `cypress.json` sets `baseUrl` to `http://localhost:3000`, `integrationFolder` to `cypress/tests`, and `env.apiUrl` to `http://localhost:3001`.
+- **Custom Support Commands (`cypress/support/commands.ts`)**:
+  - `cy.getBySel(selector, ...args)`: Queries elements by `[data-test=${selector}]`.
+  - `cy.getBySelLike(selector, ...args)`: Queries elements by `[data-test*=${selector}]`.
+  - `cy.loginByXstate(username, password)`: Authenticates via the XState machine in the app (faster UI-driven setup).
+  - `cy.database(operation, entity, query)`: Interacts with the backend test database (e.g. seeding, filtering, finding data).
+- **Backend API Routes (`backend/bankaccount-routes.ts`)**:
+  - `GET /bankAccounts`: Retrieves bank accounts for the authenticated user.
+  - `POST /bankAccounts`: Creates a new bank account.
+  - `DELETE /bankAccounts/:bankAccountId`: Soft-deletes a bank account.
+- **UI Components & Selectors**:
+  - Bank Accounts list view: Accessible at `/bankaccounts`.
+  - Create Bank Account button: `[data-test="bankaccount-new"]`.
+  - Create Bank Account form (`BankAccountForm.tsx`):
+    - Bank Name input: `[data-test="bankaccount-bankName-input"]` (Requires min 5 characters).
+    - Routing Number input: `[data-test="bankaccount-routingNumber-input"]` (Requires exactly 9 digits).
+    - Account Number input: `[data-test="bankaccount-accountNumber-input"]` (Requires 9 to 12 digits).
+    - Submit button: `[data-test="bankaccount-submit"]`.
+  - Bank Account List / Items (`BankAccountList.tsx`, `BankAccountItem.tsx`):
+    - List container: `[data-test="bankaccount-list"]`.
+    - List item: `[data-test="bankaccount-list-item-{id}"]`.
+    - Delete button: `[data-test="bankaccount-delete"]`.
+  - Empty state (`EmptyList.tsx`):
+    - Header: `[data-test="empty-list-header"]`.
+
+### 2. Test Scenarios to Cover
+1. **Listing Bank Accounts**: Verify that a logged-in user can view their existing bank accounts on the Bank Accounts page.
+2. **Form Validation**: Verify that the Create Bank Account form validates invalid input (e.g., bank name too short, invalid routing number or account number lengths) and disables the submit button until valid.
+3. **Creating a Bank Account**: Verify that a user can fill out valid bank account details and successfully create a new bank account, which then appears in the list.
+4. **Deleting a Bank Account**: Verify that a user can delete an existing bank account and see it marked as `(Deleted)` or removed from active view.
+5. **Empty State**: Verify the empty state when a user has no bank accounts configured.
+
+---
+
+### 3. Acceptance Test Suite (`cypress/tests/ui/bankaccounts.spec.ts`)
+
+```typescript
+describe("Bank Accounts", () => {
+  let testUser: any;
+
+  beforeEach(() => {
+    cy.task("db:seed");
+    // Fetch a user from the seeded database to use for login
+    cy.database("find", "users", {}).then((user) => {
+      testUser = user;
+    });
+  });
+
+  it("should display existing bank accounts for the logged-in user", () => {
+    cy.loginByXstate(testUser.username);
+    
+    // Navigate to Bank Accounts via sidenav or direct URL visit
+    cy.visit("/bankaccounts");
+
+    // Verify bank accounts list is displayed
+    cy.getBySel("bankaccount-list").should("be.visible");
+    cy.getBySelLike("bankaccount-list-item-").should("have.length.greaterThan", 0);
+  });
+
+  it("should validate bank account form inputs and disable/enable submit button", () => {
+    cy.loginByXstate(testUser.username);
+    cy.visit("/bankaccounts/new");
+
+    cy.getBySel("bankaccount-form").should("be.visible");
+    cy.getBySel("bankaccount-submit").should("be.disabled");
+
+    // Enter invalid bank name (< 5 chars)
+    cy.getBySel("bankaccount-bankName-input").type("Test");
+    cy.getBySel("bankaccount-routingNumber-input").type("123456789");
+    cy.getBySel("bankaccount-accountNumber-input").type("123456789");
+    cy.getBySel("bankaccount-submit").should("be.disabled");
+
+    // Fix bank name
+    cy.getBySel("bankaccount-bankName-input").clear().type("First National Bank");
+    cy.getBySel("bankaccount-submit").should("not.be.disabled");
+
+    // Enter invalid routing number (!= 9 chars)
+    cy.getBySel("bankaccount-routingNumber-input").clear().type("123");
+    cy.getBySel("bankaccount-submit").should("be.disabled");
+
+    // Fix routing number
+    cy.getBySel("bankaccount-routingNumber-input").clear().type("987654321");
+    cy.getBySel("bankaccount-submit").should("not.be.disabled");
+
+    // Enter invalid account number (< 9 digits)
+    cy.getBySel("bankaccount-accountNumber-input").clear().type("12345");
+    cy.getBySel("bankaccount-submit").should("be.disabled");
+
+    // Fix account number
+    cy.getBySel("bankaccount-accountNumber-input").clear().type("12345678901");
+    cy.getBySel("bankaccount-submit").should("not.be.disabled");
+  });
+
+  it("should allow a user to create a new bank account", () => {
+    cy.loginByXstate(testUser.username);
+    cy.visit("/bankaccounts");
+
+    cy.getBySel("bankaccount-new").click();
+    cy.url().should("include", "/bankaccounts/new");
+
+    cy.getBySel("bankaccount-bankName-input").type("Community Trust Bank");
+    cy.getBySel("bankaccount-routingNumber-input").type("123456789");
+    cy.getBySel("bankaccount-accountNumber-input").type("987654321");
+    cy.getBySel("bankaccount-submit").click();
+
+    // Verify redirection back to bank accounts list and new account presence
+    cy.url().should("include", "/bankaccounts");
+    cy.getBySel("bankaccount-list").contains("Community Trust Bank").should("be.visible");
+  });
+
+  it("should allow a user to delete a bank account", () => {
+    cy.loginByXstate(testUser.username);
+    cy.visit("/bankaccounts");
+
+    // Ensure bank accounts exist before deleting
+    cy.getBySelLike("bankaccount-list-item-").first().as("targetAccount");
+    
+    cy.get("@targetAccount").within(() => {
+      cy.getBySel("bankaccount-delete").click();
+    });
+
+    // Verify the account is marked as deleted or removed
+    cy.get("@targetAccount").contains("(Deleted)").should("be.visible");
+  });
+
+  it("should display an empty state when the user has no bank accounts", () => {
+    // Remove all existing bank accounts for testUser via database or mocking,
+    // or log in as a user with zero bank accounts if available.
+    // Here we clear bank accounts for testUser from database if needed or verify empty list component.
+    cy.database("find", "bankaccounts", { userId: testUser.id }).then((account: any) => {
+      if (account) {
+        cy.request("DELETE", `${Cypress.env("apiUrl")}/bankAccounts/${account.id}`);
+      }
+    });
+
+    cy.loginByXstate(testUser.username);
+    cy.visit("/bankaccounts");
+
+    cy.getBySel("empty-list-header").should("be.visible");
+    cy.getBySel("empty-list-header").contains("No Bank Accounts").should("be.visible");
+  });
+});
+```

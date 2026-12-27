@@ -1,0 +1,273 @@
+=== MODEL REASONING ===
+We need to write a Cypress test file for new transaction feature. Use commands defined: login, createTransaction, setTransactionAmountRange, pickDateRange, database tasks, etc.
+
+We need to cover core workflows: searching and selecting a contact, submitting payment and request transactions, form validation, verifying updated balances/transactions.
+
+We need to seed DB before tests: use cy.task('db:seed') maybe. In plugins, there is task "db:seed". Also there are tasks filter:database, find:database.
+
+We need to login via UI or API. Use cy.login (UI) or cy.loginByApi. Probably use UI to test login flow? Could use loginByApi for speed.
+
+Test steps:
+
+- beforeEach: seed DB, login as a known user (maybe "testuser1"? default seed user). The default password env variable is set in plugins config: config.env.defaultPassword = process.env.SEED_DEFAULT_USER_PASSWORD. So we can use cy.loginByApi('testuser1').
+
+- After login, visit transaction page: maybe "/transaction/new". In app, route for new transaction is "/transaction/new". Need to verify.
+
+- Test 1: Search for a contact and select. Use cy.getBySel('user-list-search-input') to type query, then cy.getBySelLike('user-list-item-').first().click().
+
+- Then step two: fill amount and description, submit payment. Use cy.getBySel('transaction-create-amount-input') etc. Use cy.createTransaction command? Actually there is a custom command createTransaction that interacts with XState service directly, but we want to test UI flow, not service. So we should fill form and click payment button.
+
+- Validate that after submission, we land on step three page showing success details. Use cy.getBySel('new-transaction-return-to-transactions') etc.
+
+- Verify that transaction appears in transaction list: maybe go back to home and check list contains description.
+
+- Also test request transaction similarly.
+
+- Test validation: try to submit without amount or description, ensure button disabled and error messages appear.
+
+- Use cy.server() and route to stub network? Not needed but can capture.
+
+- Use cy.wait for POST /transactions.
+
+- Use database task to verify transaction persisted: after creation, query database for transaction with description.
+
+Let's inspect backend route: POST /transactions creates transaction. So we can cy.route('POST', '/transactions').as('createTransaction').
+
+Selectors: In step two component, amount input has data-test="transaction-create-amount-input". Description input data-test="transaction-create-description-input". Buttons: data-test="transaction-create-submit-payment" and "...-submit-request". Step three has data-test "new-transaction-return-to-transactions" and "new-transaction-create-another-transaction".
+
+Step one: search input data-test "user-list-search-input". User list items have data-test `user-list-item-${user.id}`.
+
+Also there is a container for transaction list maybe data-test "transaction-item". Not needed.
+
+Implement test file.
+
+We'll need to import types: /// <reference types="cypress" /> at top.
+
+Write describe block "New Transaction". beforeEach: cy.task('db:seed'); cy.loginByApi('testuser1'); cy.visit('/transaction/new'); maybe need to wait for auth? loginByApi sets cookie? The app uses XState auth; loginByApi just does request, but UI may need to set auth token cookie. In real app, login via API may set session cookie. We'll assume works.
+
+Alternatively use cy.login('testuser1', Cypress.env('defaultPassword')). That uses UI login flow. Might be slower but ensures state.
+
+We'll use cy.login('testuser1', Cypress.env('defaultPassword')). Then after login, navigate to new transaction page.
+
+Test cases:
+
+1. "creates a payment transaction successfully"
+
+- Search contact: type 'testuser2' maybe. Use cy.getBySel('user-list-search-input').type('testuser2'); then wait for users fetch? Not needed.
+
+- Click first user list item: cy.getBySelLike('user-list-item-').first().click();
+
+- Verify step two appears: maybe check that receiver avatar appears.
+
+- Fill amount: cy.getBySel('transaction-create-amount-input').type('50'); (NumberFormat expects numeric string). Use .type('50').
+
+- Fill description: cy.getBySel('transaction-create-description-input').type('Lunch');
+
+- Click payment button: cy.getBySel('transaction-create-submit-payment').click();
+
+- Wait for POST: cy.wait('@createTransaction').its('status').should('eq',200);
+
+- Verify step three shows details: cy.getBySel('new-transaction-return-to-transactions').should('be.visible'); also check text contains "Paid $50.00 for Lunch". Use format? The UI uses formatAmount which multiplies by 100? In step three they display amount formatted: transactionDetails.amount is string of amount (e.g., "50") then parseInt *100 => 5000 cents, formatAmount likely formats to $50.00. So we can assert contains "$50.00". Use cy.contains('$50.00').
+
+2. "creates a request transaction successfully" similar but click request button and verify "Requested $...".
+
+3. "validates form fields" - after selecting contact, try to click payment button without filling amount/description; button should be disabled. Also test error messages: after focusing amount and leaving empty, maybe error appears. The validation schema requires amount and description. The UI uses Formik with validationOnMount true, so initially button disabled. So we can assert button disabled initially. Then type invalid amount? Not needed.
+
+Implementation details: need to set up route for POST /transactions before visiting page.
+
+cy.server(); cy.route('POST', '/transactions').as('createTransaction');
+
+Also maybe GET /users for contact list: route GET /users? but not needed.
+
+Now write test file.
+
+Edge: need to use cy.getBySelLike for dynamic selectors.
+
+Also after transaction creation, we can verify database: cy.task('find:database', { entity: 'transactions', query: { description: 'Lunch' } }).then(...). But the task expects queryPayload with entity and query. In plugins, find:database returns first matching. So we can do cy.task('find:database', { entity: 'transactions', query: { description: 'Lunch' } }).then((tx) => { expect(tx).to.have.property('description','Lunch'); });
+
+Now write code.
+
+Make sure to import nothing.
+
+Write file path: cypress/tests/ui/new-transaction.spec.ts.
+
+Let's craft final answer.
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * New Transaction feature tests for Cypress Real World App
+ *
+ * Covers:
+ *  - Contact search & selection
+ *  - Payment & request transaction flows
+ *  - Form validation (required fields, button disabled)
+ *  - Persistence verification via backend test‑data API
+ */
+
+describe('New Transaction', () => {
+  const userA = 'testuser1';
+  const userB = 'testuser2';
+  const password = Cypress.env('defaultPassword');
+
+  beforeEach(() => {
+    // Reset & seed the in‑memory DB
+    cy.task('db:seed');
+
+    // Log in via the UI (ensures auth service state is correct)
+    cy.login(userA, password);
+
+    // Prepare network spies
+    cy.server();
+    cy.route('POST', '/transactions').as('createTransaction');
+
+    // Navigate to the transaction creation page
+    cy.visit('/transaction/new');
+  });
+
+  it('creates a payment transaction successfully', () => {
+    // ---- Step 1: Search & select a contact ----
+    cy.getBySel('user-list-search-input')
+      .clear()
+      .type(userB);
+
+    // Wait for the users list to be filtered (the UI debounces the request)
+    cy.getBySelLike('user-list-item-')
+      .first()
+      .should('contain', userB)
+      .click();
+
+    // ---- Step 2: Fill transaction form ----
+    // Verify we are on step two (amount input is visible)
+    cy.getBySel('transaction-create-amount-input').should('be.visible');
+
+    // Fill amount and description
+    const amount = '50';
+    const description = 'Lunch with friends';
+    cy.getBySel('transaction-create-amount-input')
+      .clear()
+      .type(amount);
+    cy.getBySel('transaction-create-description-input')
+      .clear()
+      .type(description);
+
+    // Submit as a payment
+    cy.getBySel('transaction-create-submit-payment')
+      .should('not.be.disabled')
+      .click();
+
+    // ---- Network & backend verification ----
+    cy.wait('@createTransaction')
+      .its('status')
+      .should('eq', 200);
+
+    // Verify the transaction exists in the seeded DB
+    cy.task('find:database', {
+      entity: 'transactions',
+      query: { description },
+    }).then((tx: any) => {
+      expect(tx).to.have.property('description', description);
+      expect(tx).to.have.property('amount', Number(amount));
+      expect(tx).to.have.property('transactionType', 'payment');
+    });
+
+    // ---- Step 3: Confirmation screen ----
+    cy.getBySel('new-transaction-return-to-transactions')
+      .should('be.visible');
+
+    // The confirmation text should contain the formatted amount and description
+    cy.contains(`Paid $${Number(amount).toFixed(2)}`).should('be.visible');
+    cy.contains(description).should('be.visible');
+
+    // Return to the transaction list and verify the new entry appears
+    cy.getBySel('new-transaction-return-to-transactions').click();
+    cy.getBySelLike('transaction-item')
+      .first()
+      .should('contain', description)
+      .and('contain', `$${Number(amount).toFixed(2)}`);
+  });
+
+  it('creates a request transaction successfully', () => {
+    // ---- Step 1: Search & select a contact ----
+    cy.getBySel('user-list-search-input')
+      .clear()
+      .type(userB);
+    cy.getBySelLike('user-list-item-')
+      .first()
+      .should('contain', userB)
+      .click();
+
+    // ---- Step 2: Fill transaction form ----
+    const amount = '30';
+    const description = 'Movie tickets';
+    cy.getBySel('transaction-create-amount-input')
+      .clear()
+      .type(amount);
+    cy.getBySel('transaction-create-description-input')
+      .clear()
+      .type(description);
+
+    // Submit as a request
+    cy.getBySel('transaction-create-submit-request')
+      .should('not.be.disabled')
+      .click();
+
+    // ---- Network & backend verification ----
+    cy.wait('@createTransaction')
+      .its('status')
+      .should('eq', 200);
+
+    cy.task('find:database', {
+      entity: 'transactions',
+      query: { description },
+    }).then((tx: any) => {
+      expect(tx).to.have.property('description', description);
+      expect(tx).to.have.property('amount', Number(amount));
+      expect(tx).to.have.property('transactionType', 'request');
+    });
+
+    // ---- Step 3: Confirmation screen ----
+    cy.getBySel('new-transaction-return-to-transactions')
+      .should('be.visible');
+    cy.contains(`Requested $${Number(amount).toFixed(2)}`).should('be.visible');
+    cy.contains(description).should('be.visible');
+  });
+
+  it('disables submit buttons and shows validation errors when required fields are missing', () => {
+    // ---- Step 1: Select a contact (no need to type, pick the first one) ----
+    cy.getBySelLike('user-list-item-')
+      .first()
+      .click();
+
+    // Buttons should be disabled initially because the form is empty
+    cy.getBySel('transaction-create-submit-payment')
+      .should('be.disabled');
+    cy.getBySel('transaction-create-submit-request')
+      .should('be.disabled');
+
+    // Focus amount field and blur without entering a value to trigger validation UI
+    cy.getBySel('transaction-create-amount-input')
+      .focus()
+      .blur();
+
+    // The amount field should now display a validation error
+    cy.get('[data-test=transaction-create-amount-input]')
+      .parent()
+      .should('contain', 'Please enter a valid amount');
+
+    // Fill only the amount, leave description empty – buttons stay disabled
+    cy.getBySel('transaction-create-amount-input')
+      .type('10');
+    cy.getBySel('transaction-create-submit-payment')
+      .should('be.disabled');
+
+    // Now fill description – buttons become enabled
+    cy.getBySel('transaction-create-description-input')
+      .type('Coffee');
+    cy.getBySel('transaction-create-submit-payment')
+      .should('not.be.disabled');
+  });
+});
+```

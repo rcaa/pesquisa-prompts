@@ -1,0 +1,278 @@
+=== MODEL REASONING ===
+We need to write a Cypress test file for bank accounts feature. Use TypeScript. Use commands defined: login, loginByApi, database tasks, etc. Need to seed DB before tests. Use beforeEach to seed and login. Use selectors: data-test attributes.
+
+From components: BankAccountsContainer renders list with data-test="bankaccount-list". Each item has data-test="bankaccount-list-item-{id}". Delete button data-test="bankaccount-delete". New button data-test="bankaccount-new". Form fields: data-test="bankaccount-bankName-input", "bankaccount-routingNumber-input", "bankaccount-accountNumber-input". Submit button data-test="bankaccount-submit". Empty list component uses data-test="empty-list-header". Also onboarding maybe not needed.
+
+Routes: GET /bankAccounts returns list for user. POST creates, DELETE removes (soft delete). Ensure authentication.
+
+We need tests:
+
+1. List bank accounts: after login, navigate to /bankaccounts, verify list items count >0 (maybe seeded). Use database task to get accounts for user.
+
+2. Empty state: maybe create a new user with no accounts. Could use db seed and then delete all accounts for that user? Or use a test user with no accounts. Could use database task to filter bankAccounts for a user and ensure empty. Could create a new user via API? Not defined. Simpler: use existing seeded user but delete all accounts via API then check empty. Use cy.request DELETE for each account.
+
+3. Create bank account: navigate to /bankaccounts/new, fill form with valid data, submit, verify redirected to list and new account appears.
+
+4. Form validation: attempt to submit with invalid data (short bank name, routing number length not 9, account number length <9). Verify submit button disabled or error messages appear.
+
+5. Delete bank account: from list, click delete, verify item shows "(Deleted)" and button disappears.
+
+Use cy.login command (custom) which uses UI login. Or loginByApi for speed. Use loginByApi then visit page.
+
+Need to use Cypress.env defaultPassword.
+
+Test data: default user maybe "testuser". Not given. Could query database for a user. Use task "find:database" with entity "users". But we need a known username. In seed, default user maybe "testuser". We'll assume username "testuser". Use Cypress.env defaultPassword.
+
+Implement beforeEach: cy.task('db:seed')? Actually plugin defines task "db:seed". In plugins: "db:seed" is defined as "db:seed"? Actually they defined async "db:seed" task. So call cy.task('db:seed').
+
+Then login via cy.loginByApi.
+
+Then visit /bankaccounts.
+
+Write tests.
+
+Make sure to import types? Not needed.
+
+Write file path: cypress/tests/ui/bankaccounts.spec.ts.
+
+Let's craft.
+
+Potential selectors: The page route for bank accounts maybe "/bankaccounts". Use cy.visit('/bankaccounts').
+
+Check list: cy.getBySel('bankaccount-list').should('exist'); then cy.get('[data-test^=bankaccount-list-item-]').
+
+For empty state: after deleting all accounts, list should not exist and empty list header appears: cy.getBySel('empty-list-header').contains('No Bank Accounts').
+
+Create: cy.getBySel('bankaccount-new').click(); fill fields using cy.getBySel('bankaccount-bankName-input').type('My Bank'); etc. Use valid routing number 123456789, account number 1234567890.
+
+Submit: cy.getBySel('bankaccount-submit').click(); then verify list contains new bank name.
+
+Form validation: attempt to type invalid values and check error messages appear: after typing short name, blur? Use .type('Abc') then .blur() maybe triggers validation. Then check .should('contain', 'Must contain at least 5 characters').
+
+Also check submit disabled.
+
+Delete: find first item, click delete, then verify that item now contains "(Deleted)" and delete button not present.
+
+Implement using cy.intercept to wait for API calls? Not necessary but can.
+
+Add afterEach maybe.
+
+Write TypeScript file with reference types.
+
+Let's produce final answer.
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Cypress acceptance tests for the Bank Accounts feature.
+ *
+ * The tests cover:
+ *  - Listing existing bank accounts
+ *  - Empty state handling
+ *  - Creating a new bank account (including form validation)
+ *  - Soft‑deleting a bank account
+ *
+ * The project provides custom commands:
+ *   - cy.login(username, password)
+ *   - cy.loginByApi(username, password)
+ *   - cy.getBySel(selector)
+ *   - cy.getBySelLike(selector)
+ *   - cy.database(operation, entity, query, logTask?)
+ *
+ * The backend API is mounted at Cypress.env('apiUrl') (http://localhost:3001).
+ */
+
+describe('Bank Accounts UI', () => {
+  const username = 'testuser'; // default seeded user
+  const password = Cypress.env('defaultPassword');
+
+  /**
+   * Seed the database before the whole suite runs.
+   * This ensures a clean state for each test.
+   */
+  before(() => {
+    cy.task('db:seed');
+  });
+
+  /**
+   * Log in via API (fast) and preserve the session cookie for UI tests.
+   */
+  beforeEach(() => {
+    cy.loginByApi(username, password).then((resp) => {
+      // The login request sets the auth cookie; preserve it for subsequent UI navigation.
+      expect(resp.status).to.eq(200);
+    });
+  });
+
+  /**
+   * Helper to fetch bank accounts for the current user directly from the DB.
+   */
+  const fetchUserBankAccounts = () => {
+    return cy
+      .database('find', 'bankAccounts', { userId: username })
+      .then((account) => account);
+  };
+
+  context('Listing bank accounts', () => {
+    it('should display a list of bank accounts for the logged‑in user', () => {
+      cy.visit('/bankaccounts');
+
+      // Ensure the list container is rendered
+      cy.getBySel('bankaccount-list').should('exist');
+
+      // At least one account should be present (seeded data)
+      cy.get('[data-test^=bankaccount-list-item-]')
+        .its('length')
+        .should('be.gte', 1);
+    });
+  });
+
+  context('Empty state', () => {
+    /**
+     * Remove all bank accounts for the test user via the API.
+     * The DELETE endpoint soft‑deletes the account.
+     */
+    const deleteAllAccounts = () => {
+      cy.request({
+        method: 'GET',
+        url: `${Cypress.env('apiUrl')}/bankAccounts`,
+        failOnStatusCode: false,
+      }).then((res) => {
+        const accounts: Array<{ id: string }> = res.body.results;
+        accounts.forEach((acc) => {
+          cy.request({
+            method: 'DELETE',
+            url: `${Cypress.env('apiUrl')}/bankAccounts/${acc.id}`,
+            failOnStatusCode: false,
+          });
+        });
+      });
+    };
+
+    beforeEach(() => {
+      deleteAllAccounts();
+    });
+
+    it('should show the empty list UI when no accounts exist', () => {
+      cy.visit('/bankaccounts');
+
+      // The list should not be present
+      cy.getBySel('bankaccount-list').should('not.exist');
+
+      // Empty list header should be visible
+      cy.getBySel('empty-list-header')
+        .should('be.visible')
+        .and('contain', 'No Bank Accounts');
+    });
+  });
+
+  context('Creating a bank account', () => {
+    const validBank = {
+      bankName: 'Cypress Bank',
+      routingNumber: '123456789',
+      accountNumber: '1234567890',
+    };
+
+    it('should allow a user to create a new bank account', () => {
+      cy.visit('/bankaccounts');
+
+      // Open the creation form
+      cy.getBySel('bankaccount-new').click();
+
+      // Fill out the form
+      cy.getBySel('bankaccount-bankName-input')
+        .type(validBank.bankName)
+        .should('have.value', validBank.bankName);
+      cy.getBySel('bankaccount-routingNumber-input')
+        .type(validBank.routingNumber)
+        .should('have.value', validBank.routingNumber);
+      cy.getBySel('bankaccount-accountNumber-input')
+        .type(validBank.accountNumber)
+        .should('have.value', validBank.accountNumber);
+
+      // Submit
+      cy.getBySel('bankaccount-submit').click();
+
+      // After successful creation we are redirected back to the list
+      cy.url().should('include', '/bankaccounts');
+
+      // The new account should appear in the list
+      cy.get('[data-test^=bankaccount-list-item-]')
+        .contains(validBank.bankName)
+        .should('be.visible');
+    });
+
+    it('should display validation errors for invalid input', () => {
+      cy.visit('/bankaccounts');
+      cy.getBySel('bankaccount-new').click();
+
+      // Bank name too short
+      cy.getBySel('bankaccount-bankName-input')
+        .type('AB')
+        .blur();
+      cy.contains('Must contain at least 5 characters').should('be.visible');
+
+      // Routing number wrong length
+      cy.getBySel('bankaccount-routingNumber-input')
+        .type('123')
+        .blur();
+      cy.contains('Must contain a valid routing number').should('be.visible');
+
+      // Account number too short
+      cy.getBySel('bankaccount-accountNumber-input')
+        .type('123')
+        .blur();
+      cy.contains('Must contain at least 9 digits').should('be.visible');
+
+      // Submit button must stay disabled
+      cy.getBySel('bankaccount-submit').should('be.disabled');
+    });
+  });
+
+  context('Deleting a bank account', () => {
+    let accountId: string;
+    const bankName = 'Delete Me Bank';
+
+    beforeEach(() => {
+      // Ensure there is at least one known account to delete
+      cy.request({
+        method: 'POST',
+        url: `${Cypress.env('apiUrl')}/bankAccounts`,
+        body: {
+          userId: username,
+          bankName,
+          routingNumber: '987654321',
+          accountNumber: '111222333',
+        },
+        failOnStatusCode: false,
+      }).then((resp) => {
+        accountId = resp.body.account.id;
+      });
+    });
+
+    it('should soft‑delete a bank account and reflect the UI change', () => {
+      cy.visit('/bankaccounts');
+
+      // Find the newly created account in the list
+      cy.get(`[data-test=bankaccount-list-item-${accountId}]`).as('targetItem');
+
+      // Verify the delete button exists
+      cy.get('@targetItem')
+        .find('[data-test=bankaccount-delete]')
+        .should('be.visible')
+        .click();
+
+      // After deletion the UI should show "(Deleted)" and hide the delete button
+      cy.get('@targetItem')
+        .contains('(Deleted)')
+        .should('be.visible');
+
+      cy.get('@targetItem')
+        .find('[data-test=bankaccount-delete]')
+        .should('not.exist');
+    });
+  });
+});
+```

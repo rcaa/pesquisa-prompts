@@ -1,0 +1,473 @@
+{
+  "mode": "suite",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-26T13:20:04.338Z",
+  "specsCount": 7,
+  "specs": [
+    {
+      "specFile": "auth.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 6,
+        "testsDeclared": 7,
+        "testsTotal": 7,
+        "testsPassed": 1,
+        "testsFailed": 6,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 6,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 6
+        },
+        "testDetails": [
+          {
+            "title": "Authentication allows a new user to sign up and redirects to the dashboard",
+            "passed": false,
+            "durationMs": 7498,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `login`. No request ever occurred.\n\nhttps://on.cypress.io/wait"
+          },
+          {
+            "title": "Authentication prevents sign‑up when required fields are missing",
+            "passed": false,
+            "durationMs": 4304,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<button.MuiButtonBase-root.MuiButton-root.MuiButton-contained.makeStyles-submit-5.MuiButton-containedPrimary.MuiButton-fullWidth>' to be 'disabled'"
+          },
+          {
+            "title": "Authentication allows an existing user to sign in with valid credentials",
+            "passed": false,
+            "durationMs": 6379,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `checkAuth`. No request ever occurred.\n\nhttps://on.cypress.io/wait"
+          },
+          {
+            "title": "Authentication shows an error message when signing in with invalid credentials",
+            "passed": false,
+            "durationMs": 4910,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<div.MuiPaper-root.MuiAlert-root.MuiAlert-standardError.makeStyles-alertMessage-20.MuiPaper-elevation0>' to contain 'Incorrect username or password'"
+          },
+          {
+            "title": "Authentication disables the sign‑in button while the form is invalid",
+            "passed": false,
+            "durationMs": 4268,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<button.MuiButtonBase-root.MuiButton-root.MuiButton-contained.makeStyles-submit-5.MuiButton-containedPrimary.MuiButton-fullWidth>' to be 'disabled'"
+          },
+          {
+            "title": "Authentication persists the session when “Remember me” is checked",
+            "passed": true,
+            "durationMs": 1240,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication logs out the user via the UI and redirects to sign‑in",
+            "passed": false,
+            "durationMs": 5097,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=sidenav-logout]`, but never found it."
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 1,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 692,
+          "skipped": 0,
+          "pct": 58.54
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 725,
+          "skipped": 0,
+          "pct": 56.77
+        },
+        "functions": {
+          "total": 395,
+          "covered": 137,
+          "skipped": 0,
+          "pct": 34.68
+        },
+        "branches": {
+          "total": 460,
+          "covered": 193,
+          "skipped": 0,
+          "pct": 41.96
+        }
+      }
+    },
+    {
+      "specFile": "bankaccounts.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Bank Accounts Feature displays a list of bank accounts for the authenticated user",
+            "passed": false,
+            "durationMs": 961,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 523,
+          "skipped": 0,
+          "pct": 44.25
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 541,
+          "skipped": 0,
+          "pct": 42.36
+        },
+        "functions": {
+          "total": 395,
+          "covered": 71,
+          "skipped": 0,
+          "pct": 17.97
+        },
+        "branches": {
+          "total": 460,
+          "covered": 44,
+          "skipped": 0,
+          "pct": 9.57
+        }
+      }
+    },
+    {
+      "specFile": "new-transaction.spec.ts",
+      "level1_syntactic": {
+        "passed": false,
+        "errorCount": 2,
+        "errors": [
+          "'}' expected.",
+          "'}' expected."
+        ]
+      },
+      "level2_compilation": {
+        "passed": false,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": false,
+        "exitCode": 1,
+        "testsDeclared": 0,
+        "testsTotal": 0,
+        "testsPassed": 0,
+        "testsFailed": 0,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "compilation_or_bundler_error": 1
+        },
+        "errorSnippet": "\n\u001b[31mOops...we found an error preparing this test file:\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31m  \u001b[34mcypress/tests/ui/new-transaction.spec.ts\u001b[31m\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mThe error was:\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31m\u001b[33mError: Webpack Compilation Error\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m/opt/packt-rwa/cypress-realworld-app/cypress/tests/ui/new-transaction.spec.ts\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m./cypress/tests/ui/new-transaction.spec.ts\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m\u001b[90m[tsl] \u001b[33m\u001b[1m\u001b[31mERROR\u001b[33m\u001b[22m\u001b[1m\u001b[31m in \u001b[33m\u001b[22m\u001b[1m\u001b[36m/opt/packt-rwa/cypress-realworld-app/cypress/tests/ui/new-transaction.spec.ts(33,1)\u001b[33m\u001b[22m\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m\u001b[1m\u001b[3",
+        "testDetails": []
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": null
+    },
+    {
+      "specFile": "notifications.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 2,
+        "testsDeclared": 2,
+        "testsTotal": 2,
+        "testsPassed": 0,
+        "testsFailed": 2,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 2,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 2
+        },
+        "testDetails": [
+          {
+            "title": "Notifications shows zero badge count when there are no unread notifications",
+            "passed": false,
+            "durationMs": 6512,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getUserProfile`. No request ever occurred.\n\nhttps://on.cypress.io/wait"
+          },
+          {
+            "title": "Notifications creates a like notification for the transaction owner",
+            "passed": false,
+            "durationMs": 5626,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getUserProfile`. No request ever occurred.\n\nhttps://on.cypress.io/wait"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 525,
+          "skipped": 0,
+          "pct": 44.42
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 544,
+          "skipped": 0,
+          "pct": 42.6
+        },
+        "functions": {
+          "total": 395,
+          "covered": 73,
+          "skipped": 0,
+          "pct": 18.48
+        },
+        "branches": {
+          "total": 460,
+          "covered": 51,
+          "skipped": 0,
+          "pct": 11.09
+        }
+      }
+    },
+    {
+      "specFile": "transaction-feeds.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 8,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction Feeds displays the public transaction feed by default",
+            "passed": false,
+            "durationMs": 5689,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=nav-transaction-tabs]`, but never found it.\n\nBecause this error occurred during a `before each` hook we are skipping the remaining tests in the current suite: `Transaction Feeds`"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 527,
+          "skipped": 0,
+          "pct": 44.59
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 546,
+          "skipped": 0,
+          "pct": 42.76
+        },
+        "functions": {
+          "total": 395,
+          "covered": 73,
+          "skipped": 0,
+          "pct": 18.48
+        },
+        "branches": {
+          "total": 460,
+          "covered": 53,
+          "skipped": 0,
+          "pct": 11.52
+        }
+      }
+    },
+    {
+      "specFile": "transaction-view.spec.ts",
+      "level1_syntactic": {
+        "passed": false,
+        "errorCount": 2,
+        "errors": [
+          "'}' expected.",
+          "'}' expected."
+        ]
+      },
+      "level2_compilation": {
+        "passed": false,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": false,
+        "exitCode": 1,
+        "testsDeclared": 0,
+        "testsTotal": 0,
+        "testsPassed": 0,
+        "testsFailed": 0,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "compilation_or_bundler_error": 1
+        },
+        "errorSnippet": "\n\u001b[31mOops...we found an error preparing this test file:\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31m  \u001b[34mcypress/tests/ui/transaction-view.spec.ts\u001b[31m\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mThe error was:\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31m\u001b[33mError: Webpack Compilation Error\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m/opt/packt-rwa/cypress-realworld-app/cypress/tests/ui/transaction-view.spec.ts\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m./cypress/tests/ui/transaction-view.spec.ts\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m\u001b[90m[tsl] \u001b[33m\u001b[1m\u001b[31mERROR\u001b[33m\u001b[22m\u001b[1m\u001b[31m in \u001b[33m\u001b[22m\u001b[1m\u001b[36m/opt/packt-rwa/cypress-realworld-app/cypress/tests/ui/transaction-view.spec.ts(25,1)\u001b[33m\u001b[22m\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m\u001b[1",
+        "testDetails": []
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": null
+    },
+    {
+      "specFile": "user-settings.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 3,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 1
+        },
+        "testDetails": [
+          {
+            "title": "User Settings displays the current user profile in the form fields",
+            "passed": false,
+            "durationMs": 5686,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-form]`, but never found it.\n\nBecause this error occurred during a `before each` hook we are skipping the remaining tests in the current suite: `User Settings`"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 527,
+          "skipped": 0,
+          "pct": 44.59
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 546,
+          "skipped": 0,
+          "pct": 42.76
+        },
+        "functions": {
+          "total": 395,
+          "covered": 73,
+          "skipped": 0,
+          "pct": 18.48
+        },
+        "branches": {
+          "total": 460,
+          "covered": 53,
+          "skipped": 0,
+          "pct": 11.52
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1182,
+      "covered": 692,
+      "skipped": 0,
+      "pct": 58.54
+    },
+    "statements": {
+      "total": 1277,
+      "covered": 725,
+      "skipped": 0,
+      "pct": 56.77
+    },
+    "functions": {
+      "total": 395,
+      "covered": 137,
+      "skipped": 0,
+      "pct": 34.68
+    },
+    "branches": {
+      "total": 460,
+      "covered": 193,
+      "skipped": 0,
+      "pct": 41.96
+    }
+  }
+}

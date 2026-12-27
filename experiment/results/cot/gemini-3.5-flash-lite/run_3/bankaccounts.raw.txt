@@ -1,0 +1,114 @@
+### Reasoning & Chain-of-Thought
+
+1. **Analyze the Project and Environment:**
+   - **Cypress Version:** `5.4.0` (Supports standard `cy.server()`, `cy.route()`, custom commands, and standard BDD/Mocha syntax).
+   - **Custom Commands (`cypress/support/commands.ts`):**
+     - `cy.getBySel(selector)` -> `[data-test=${selector}]`
+     - `cy.getBySelLike(selector)` -> `[data-test*=${selector}]`
+     - `cy.loginByXstate(username, password)` (or `cy.login(username, password)`)
+     - `cy.database(operation, entity, query)`
+   - **Backend API Endpoints (`backend/`):**
+     - `/bankAccounts`: GET (list), POST (create), DELETE `/:bankAccountId` (soft-delete/remove)
+     - `/testData/seed`: POST to seed the database.
+   - **Data-Test Attributes in Components (`src/components/`, `src/containers/`):**
+     - `bankaccount-new`: Button to go to create bank account form (`/bankaccounts/new`).
+     - `bankaccount-form`: Form container.
+     - `bankaccount-bankName-input`: Input for bank name.
+     - `bankaccount-routingNumber-input`: Input for routing number.
+     - `bankaccount-accountNumber-input`: Input for account number.
+     - `bankaccount-submit`: Submit button (`Save`).
+     - `bankaccount-list`: List container for bank accounts.
+     - `bankaccount-list-item-{id}`: Individual list item.
+     - `bankaccount-delete`: Delete button on each bank account item.
+     - `empty-list-header`: Header shown when no bank accounts exist.
+
+2. **Determine Test Scenarios:**
+   - **Scenario 1: List existing bank accounts**
+     - Seed database (`db:seed`).
+     - Log in as a user who has bank accounts (e.g., `tcasper` or via `loginByXstate`).
+     - Navigate to Bank Accounts (via sidebar or URL `/bankaccounts`).
+     - Verify list is rendered and displays bank accounts.
+   - **Scenario 2: Create a new bank account with form validation**
+     - Log in and navigate to `/bankaccounts/new`.
+     - Check that submit button is disabled initially or when inputs are invalid.
+     - Fill in valid bank name (min 5 chars), routing number (9 chars), account number (9-12 digits).
+     - Click submit (`bankaccount-submit`).
+     - Verify redirection back to `/bankaccounts` and the newly created bank account appears in the list.
+   - **Scenario 3: Delete (soft-delete) a bank account**
+     - Log in and navigate to `/bankaccounts`.
+     - Click the delete button on a bank account item.
+     - Verify that the account shows `(Deleted)` or is removed/updated accordingly.
+   - **Scenario 4: Empty state when no bank accounts exist**
+     - Log in as a user with no bank accounts or intercept `/bankAccounts` GET request to return `{ results: [] }`.
+     - Navigate to `/bankaccounts`.
+     - Verify the empty state header (`empty-list-header`) is visible ("No Bank Accounts").
+
+3. **Drafting the Cypress Test File (`cypress/tests/ui/bankaccounts.spec.ts`):**
+   - Ensure proper TypeScript typing and imports if necessary, following the patterns of existing tests in the repo.
+   - Use `cy.server()` and `cy.route()` or standard application flow.
+
+---
+
+### Final Test Code
+
+```typescript
+/// <reference types="cypress" />
+
+describe("Bank Accounts", () => {
+  beforeEach(() => {
+    cy.task("db:seed");
+    cy.loginByXstate("tcasper");
+    // Navigate to Bank Accounts via sidenav or direct URL visit
+    cy.contains("Bank Accounts").click();
+    cy.location("pathname").should("include", "/bankaccounts");
+  });
+
+  it("should display a list of bank accounts", () => {
+    cy.getBySel("bankaccount-list").should("be.visible");
+    cy.getBySelLike("bankaccount-list-item-").should("have.length.greaterThan", 0);
+  });
+
+  it("should validate bank account form inputs and successfully create a new bank account", () => {
+    cy.getBySel("bankaccount-new").click();
+    cy.location("pathname").should("equal", "/bankaccounts/new");
+
+    // Verify submit button is initially disabled
+    cy.getBySel("bankaccount-submit").should("be.disabled");
+
+    // Fill in invalid data to test validation errors
+    cy.getBySel("bankaccount-bankName-input").type("Test");
+    cy.getBySel("bankaccount-routingNumber-input").type("123");
+    cy.getBySel("bankaccount-accountNumber-input").type("123");
+    cy.getBySel("bankaccount-submit").should("be.disabled");
+
+    // Fill in valid data
+    cy.getBySel("bankaccount-bankName-input").clear().type("First National Bank");
+    cy.getBySel("bankaccount-routingNumber-input").clear().type("123456789");
+    cy.getBySel("bankaccount-accountNumber-input").clear().type("123456789");
+
+    // Submit form
+    cy.getBySel("bankaccount-submit").should("not.be.disabled").click();
+
+    // Verify redirection and new account presence
+    cy.location("pathname").should("equal", "/bankaccounts");
+    cy.contains("First National Bank").should("be.visible");
+  });
+
+  it("should soft-delete an existing bank account", () => {
+    cy.getBySelLike("bankaccount-list-item-").first().as("bankAccountItem");
+    cy.get("@bankAccountItem").find("[data-test=bankaccount-delete]").click();
+    cy.get("@bankAccountItem").should("contain", "(Deleted)");
+  });
+
+  it("should display an empty state when there are no bank accounts", () => {
+    cy.server();
+    cy.route("GET", "/bankAccounts", { results: [] }).as("getEmptyBankAccounts");
+
+    cy.visit("/bankaccounts");
+    cy.wait("@getEmptyBankAccounts");
+
+    cy.getBySel("empty-list-header").should("be.visible");
+    cy.getBySel("empty-list-header").contains("No Bank Accounts");
+  });
+});
+```

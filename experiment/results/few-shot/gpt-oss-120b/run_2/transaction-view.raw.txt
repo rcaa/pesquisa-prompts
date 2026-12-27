@@ -1,0 +1,130 @@
+=== MODEL REASONING ===
+We need to write a Cypress test file for transaction view. Use commands defined: login, loginByXstate, switchUser, createTransaction, nextTransactionFeedPage, pickDateRange, database, etc. Need to test viewing transaction details, liking, commenting, accepting/rejecting request.
+
+We need to seed DB before tests: cy.task('db:seed') maybe. In plugins, there is task "db:seed". Use cy.task('db:seed').
+
+We need to login as a user, navigate to transaction list, click a transaction to view details. Data-test selectors: transaction-item-<id>? In TransactionDetail component, data-test for header, transaction-item-<id>, like count, like button, accept/reject buttons, comment input, comment list items.
+
+Transaction list items likely have data-test like "transaction-item-<id>"? In TransactionDetailContainer, they use transaction-detail-header etc. In list view maybe data-test "transaction-item-<id>" as used in switchUser command: cy.getBySelLike("transaction-item").should("have.length.greaterThan", 1). So we can use getBySelLike.
+
+Test steps:
+
+beforeEach: seed DB, login as default user (maybe from env defaultPassword). Use cy.login('user1', Cypress.env('defaultPassword')). Or use loginByXstate.
+
+Better to use loginByXstate for speed.
+
+After login, navigate to transaction feed page (maybe root '/'). The app likely shows transaction list at '/'.
+
+Select first transaction: cy.getBySelLike('transaction-item').first().click() maybe leads to detail view route '/transactions/:id'.
+
+Then verify transaction detail header visible.
+
+Test liking: capture initial like count, click like button, intercept POST /likes/:id, wait, then verify count increments.
+
+Need to stub network? Not required; can let real API.
+
+But we need to assert that after clicking like, the like count increments. Use cy.get(`[data-test=transaction-like-count-${transactionId}]`).invoke('text').then(initial => { click; then check text equals (parseInt(initial)+1).toString() }).
+
+Similarly comment: type into comment input, submit (CommentForm likely has a button? Not shown. The Formik form may submit on Enter? Actually no submit button defined. Might rely on pressing Enter? Not sure. Could simulate pressing Enter key on input. Or maybe there is a button with data-test? Not in code. Might need to press Enter key.
+
+But we can trigger form submission by pressing {enter} after typing.
+
+After comment, wait for POST /comments/:id, then verify comment appears in list: comment list items have data-test `comment-list-item-${comment.id}`. Since we don't know id, we can check that list contains the content.
+
+We can also use cy.contains to find comment text.
+
+Accept/reject request: Only applicable if transaction is a request and current user is receiver. Need to set up such a transaction. Use createTransaction command to create a request transaction where current user is receiver. The payload includes transactionType (maybe "REQUEST"?). Need to inspect models. Not provided. But we can guess transactionType values: maybe "PAYMENT", "REQUEST". Use createTransaction command which expects payload with transactionType, sender, receiver, amount, description. Use cy.createTransaction.
+
+We need to login as user A, create a request transaction where receiver is user B, then switch to user B, view transaction, accept/reject.
+
+Thus test flow:
+
+- Seed DB.
+- Login as user1 (maybe "user1").
+- Create a request transaction: need to fetch users from DB. Use cy.database('find:database','users',{username:'user1'}).then... but we need both users. Use cy.database('find:database','users',{username:'user2'}). Or we can use default seeded users: maybe 'user1' and 'user2'.
+
+Assume default users: 'user1' and 'user2' with passwords defaultPassword.
+
+Create transaction payload:
+
+{
+ transactionType: 'REQUEST',
+ sender: {id: user1.id},
+ receiver: {id: user2.id},
+ amount: 10,
+ description: 'Test request'
+}
+
+Then after creation, we need to get transaction id. The createTransaction command returns a promise but not the transaction. It just sends service events. Might not return id. Could instead query DB for pending request after creation.
+
+Simplify: Instead of creating, we can find an existing request transaction where receiver is user2. Use database query to find transaction with requestStatus maybe 'pending' and receiverId user2. But not sure.
+
+Given complexity, maybe just test like and comment on an existing transaction from list.
+
+For accept/reject, we can test that buttons appear when appropriate. Use a transaction that is a request and current user is receiver. Could find via database query.
+
+Implementation: Use cy.database('filter:database', {entity:'transactions', query:{receiverId: user2.id, requestStatus:'pending'}}).then(...). Get first transaction.
+
+Then switchUser to user2, navigate to that transaction, verify accept/reject buttons exist, click accept, intercept PATCH /transactions/:id, wait, then verify requestStatus changed? UI may reflect change (maybe button disappears). We can assert that accept/reject buttons no longer exist.
+
+Ok.
+
+Write test file with multiple it blocks.
+
+Need to import types: /// <reference types="cypress" />
+
+Use cy.getBySel etc.
+
+Let's craft.
+
+
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Transaction View – Cypress Real World App
+ *
+ * Covers:
+ *  • Viewing a transaction detail page
+ *  • Liking a transaction
+ *  • Adding a comment
+ *  • Accepting / rejecting a pending payment request
+ *
+ * Uses the custom commands defined in `cypress/support/commands.ts`:
+ *  - cy.loginByXstate()
+ *  - cy.switchUser()
+ *  - cy.createTransaction()
+ *  - cy.database()
+ *  - cy.getBySel / cy.getBySelLike()
+ */
+
+describe('Transaction View', () => {
+  const userA = { username: 'user1' };
+  const userB = { username: 'user2' };
+  const defaultPassword = Cypress.env('defaultPassword');
+
+  before(() => {
+    // Reset & seed the test database once for the whole suite
+    cy.task('db:seed');
+  });
+
+  /**
+   * Helper – navigate to a transaction detail page given its id.
+   */
+  const openTransactionDetail = (transactionId: string) => {
+    // The list view uses a data-test that contains the id, e.g. `transaction-item-<id>`
+    cy.getBySelLike(`transaction-item-${transactionId}`).click();
+    // Verify we are on the detail page
+    cy.getBySel('transaction-detail-header')
+      .should('be.visible')
+      .and('contain', 'Transaction Detail');
+  };
+
+  /**
+   * Scenario 1 – View a transaction and like it.
+   */
+  it('should display transaction details and allow liking a transaction', () => {
+    // Log in as userA
+    cy.loginByXstate(userA.username, default

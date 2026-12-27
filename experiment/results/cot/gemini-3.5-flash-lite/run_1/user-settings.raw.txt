@@ -1,0 +1,118 @@
+To generate the complete and executable Cypress acceptance test suite for the User Settings feature (`cypress/tests/ui/user-settings.spec.ts`), let's analyze the codebase, context, and requirements:
+
+1. **Authentication & Setup:**
+   - We can use the custom command `cy.login(username, password)` or `cy.loginByXstate(username)` (or `cy.database("find", "users", ...)` to grab a seeded test user like `tada` / `Hanga` / `Heath_Robel59`).
+   - We need to seed the database before tests using `cy.task("db:seed")`.
+
+2. **Navigation to User Settings:**
+   - From the main application layout, the user can navigate to settings via the sidenav link (e.g., `[data-test="sidenav-user-settings"]` or clicking the user profile/settings menu). Let's inspect typical RWA patterns: `cy.getBySel("sidenav-user-settings").click()`.
+
+3. **Form Elements & Selectors:**
+   - The form itself is wrapped in `<Form data-test="user-settings-form">`.
+   - Fields:
+     - First Name: `data-test="user-settings-firstName-input"`
+     - Last Name: `data-test="user-settings-lastName-input"`
+     - Email: `data-test="user-settings-email-input"`
+     - Phone Number: `data-test="user-settings-phoneNumber-input"`
+     - Submit Button: `data-test="user-settings-submit"`
+
+4. **Workflows & Test Scenarios:**
+   - **Render User Settings:** Verify that the user settings form renders with the correct initial values populated from the logged-in user profile.
+   - **Validation Behavior:** Verify validation errors when clearing required fields (e.g., clearing `firstName`, entering an invalid email, or invalid phone number) and ensuring the Save button is disabled when invalid.
+   - **Update User Profile:** Modify valid profile details (e.g., first name, last name, email, phone number), submit the form, and verify success/persistence.
+
+5. **Cypress Version & Conventions (Cypress 5.4.0):**
+   - Use `cy.server()` and `cy.route()` if monitoring requests, or standard assertions.
+   - Use custom commands such as `cy.getBySel(...)`, `cy.loginByXstate(...)`, and `cy.database(...)`.
+
+Let's write out `cypress/tests/ui/user-settings.spec.ts`.
+
+```typescript
+import { User } from "../../../src/models/user";
+
+describe("User Settings", () => {
+  let user: User;
+
+  beforeEach(() => {
+    cy.task("db:seed");
+    cy.database("find", "users").then((u: User) => {
+      user = u;
+      cy.loginByXstate(user.username);
+    });
+  });
+
+  it("should render the user settings form with pre-filled user data", () => {
+    cy.getBySel("sidenav-user-settings").click();
+    cy.location("pathname").should("include", "/settings");
+
+    cy.getBySel("user-settings-form").should("be.visible");
+    cy.getBySel("user-settings-firstName-input")
+      .find("input")
+      .should("have.value", user.firstName);
+    cy.getBySel("user-settings-lastName-input")
+      .find("input")
+      .should("have.value", user.lastName);
+    cy.getBySel("user-settings-email-input")
+      .find("input")
+      .should("have.value", user.email);
+    cy.getBySel("user-settings-phoneNumber-input")
+      .find("input")
+      .should("have.value", user.phoneNumber);
+  });
+
+  it("should display validation errors when required fields are cleared or invalid", () => {
+    cy.getBySel("sidenav-user-settings").click();
+    cy.location("pathname").should("include", "/settings");
+
+    // Clear first name
+    cy.getBySel("user-settings-firstName-input")
+      .find("input")
+      .clear()
+      .blur();
+    cy.getBySel("user-settings-firstName-input").should("contain.text", "Enter a first name");
+
+    // Enter invalid email
+    cy.getBySel("user-settings-email-input")
+      .find("input")
+      .clear()
+      .type("invalid-email")
+      .blur();
+    cy.getBySel("user-settings-email-input").should("contain.text", "Must contain a valid email address");
+
+    // Ensure submit button is disabled when form is invalid
+    cy.getBySel("user-settings-submit").should("be.disabled");
+  });
+
+  it("should successfully update user profile details", () => {
+    cy.server();
+    cy.route("PATCH", `/users/${user.id}`).as("updateUser");
+
+    cy.getBySel("sidenav-user-settings").click();
+    cy.location("pathname").should("include", "/settings");
+
+    const newFirstName = "UpdatedFirstName";
+    const newLastName = "UpdatedLastName";
+    const newEmail = "updated.email@example.com";
+    const newPhoneNumber = "5551234567";
+
+    cy.getBySel("user-settings-firstName-input").find("input").clear().type(newFirstName);
+    cy.getBySel("user-settings-lastName-input").find("input").clear().type(newLastName);
+    cy.getBySel("user-settings-email-input").find("input").clear().type(newEmail);
+    cy.getBySel("user-settings-phoneNumber-input").find("input").clear().type(newPhoneNumber);
+
+    cy.getBySel("user-settings-submit").click();
+
+    cy.wait("@updateUser").then((xhr: any) => {
+      expect(xhr.status).to.eq(204);
+    });
+
+    // Verify updated values persist when reloading or checking sidenav/profile
+    cy.reload();
+    cy.getBySel("sidenav-user-settings").click();
+    cy.getBySel("user-settings-firstName-input").find("input").should("have.value", newFirstName);
+    cy.getBySel("user-settings-lastName-input").find("input").should("have.value", newLastName);
+    cy.getBySel("user-settings-email-input").find("input").should("have.value", newEmail);
+    cy.getBySel("user-settings-phoneNumber-input").find("input").should("have.value", newPhoneNumber);
+  });
+});
+```

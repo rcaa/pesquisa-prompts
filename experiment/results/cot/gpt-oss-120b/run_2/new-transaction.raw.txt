@@ -1,0 +1,114 @@
+=== MODEL REASONING ===
+We need to generate a Cypress test suite for new transaction feature. Need to use TypeScript. The project uses Cypress 5.4.0, which supports TypeScript via ts-node? Usually Cypress supports .ts files if ts-node is installed, but not in dependencies. However we can still write .ts file; Cypress will compile via ts-node? Not sure. But we can write .ts anyway.
+
+We need to use custom commands: login, loginByApi, createTransaction, setTransactionAmountRange, pickDateRange, database, etc.
+
+We need to test core workflows: searching and selecting a contact, submitting payment and request transactions, form validation, verifying updated balances/transactions.
+
+We need to seed database before tests: use cy.task('db:seed')? In plugins, there is task "db:seed". Actually plugin defines "db:seed" as async "db:seed" task? In plugins: on("task", { percyHealthCheck, async "db:seed"() { const { data } = await axios.post(`${testDataApiEndpoint}/seed`); return data; }, ... }). So we can call cy.task('db:seed').
+
+Also need to login before each test: use cy.login(username, password) custom command which uses UI. Or loginByApi for speed. Use default password from env.
+
+We need to know usernames: default seeded users? Not given. In test data, there is seedDatabase. Likely includes default user "demo" or "test". In realworld app typical usernames: "demo" with password "demo". But we can use env defaultPassword. Use cy.loginByApi('demo') maybe.
+
+But we need to navigate to new transaction page: path "/transaction/new". In UI, there is a button to create new transaction maybe. But we can directly visit "/transaction/new". Ensure auth.
+
+Test steps:
+
+1. Before all: seed DB, login.
+
+2. Test: Search contact and select.
+
+- Visit "/transaction/new".
+- Ensure step one visible: data-test selectors: transaction-create-step? Not defined. But we have components: TransactionCreateStepOne includes UserListSearchForm with data-test "user-list-search-input". UsersList items have data-test `user-list-item-${user.id}`. So we can type into search input, then click a user.
+
+- After selecting, step two appears: transaction-create-form with fields amount and description, and two submit buttons with data-test "transaction-create-submit-request" and "transaction-create-submit-payment". Also amount input has data-test "transaction-create-amount-input". Description input data-test "transaction-create-description-input".
+
+- Validate form validation: initially submit buttons disabled? They have disabled={!isValid || isSubmitting}. So we can assert they are disabled when fields empty.
+
+- Fill amount with invalid value? The validation uses Yup number required. If we type non-numeric, NumberFormat component will format. Might be tricky. We'll test that entering a valid amount enables buttons.
+
+- Fill description.
+
+- Click payment button, verify step three appears: data-test "new-transaction-return-to-transactions" button and "new-transaction-create-another-transaction". Also transaction details displayed.
+
+- Verify that after transaction, the transaction appears in transaction list? Could navigate back to home and check transaction list contains description.
+
+- Also test request transaction similarly.
+
+- Verify balances: maybe UI shows updated balance on home page. Not sure selectors. Could check transaction list for new transaction.
+
+Simplify: verify that after creating transaction, step three shows correct details (type, amount, description). Also verify that after returning to transactions, the new transaction appears in list.
+
+Need to use cy.database task to fetch user IDs for selecting contact. Use "find:database" to get a user other than current.
+
+Implementation details:
+
+- Use cy.loginByApi to login and set auth cookie? The loginByApi returns request but does not set cookie automatically? It just returns response; but the app uses XState auth service that likely reads cookie. The login route sets cookie. So request will set cookie in Cypress automatically. So after loginByApi, we can visit.
+
+- Use Cypress.env('defaultPassword') for password.
+
+- Use cy.visit('/transaction/new') after login.
+
+- Use cy.getBySel('user-list-search-input').type('some name').
+
+- Use cy.getBySelLike('user-list-item-').first().click().
+
+- Then step two: verify amount input exists.
+
+- Validate disabled state: cy.getBySel('transaction-create-submit-payment').should('be.disabled').
+
+- Fill amount: cy.getBySel('transaction-create-amount-input').type('50'); (NumberFormat expects numeric string). Might need to type '50' and then maybe it formats to $50.
+
+- Fill description: cy.getBySel('transaction-create-description-input').type('Lunch');
+
+- Then button should be enabled: .should('not.be.disabled').
+
+- Click payment button.
+
+- Verify step three: cy.getBySel('new-transaction-return-to-transactions').should('be.visible'); also check text contains "Paid $50.00 for Lunch" maybe.
+
+- Use formatAmount function? Not needed.
+
+- Then click return to transactions, verify transaction appears: maybe transaction list items have data-test like "transaction-item". Not defined but likely. Use cy.getBySelLike('transaction-item').contains('Lunch').
+
+- Also test request flow: similar but click request button and verify "Requested $...".
+
+- Also test validation: try to submit with empty amount, ensure button disabled.
+
+- Also test that selecting a contact updates receiver avatar etc.
+
+Edge: need to ensure we have a second user to select. Use cy.database('find:database', 'users', { username: { $ne: currentUser }})? Not sure query format. In plugins, queryDatabase expects entity and query; then callback filters data.results with attrs. So query is an object of attributes to match exactly. For not equal, maybe not supported. Simpler: get all users and pick first not current. Use cy.task('find:database', { entity: 'users', query: {} })? But query must be something. Could just use cy.database('filter:database', 'users', { username: 'demo2' }) if we know a second user. Not sure.
+
+Maybe we can just click the first user in list (excluding self). The UI likely filters out self. So we can just click the first user list item.
+
+Thus test steps:
+
+- Seed DB.
+- Login as 'demo' (or default user). Use cy.loginByApi('demo').
+
+- Visit '/transaction/new'.
+
+- Ensure step one visible: maybe check presence of search input.
+
+- Type nothing, click first user: cy.get('[data-test^=user-list-item-]').first().click();
+
+- Verify step two appears: check amount input.
+
+- Validate disabled.
+
+- Fill fields, submit payment.
+
+- Verify step three details.
+
+- Return to transactions, verify transaction appears.
+
+- Repeat for request.
+
+Add beforeEach hook to seed DB and login.
+
+Potential need to clear local storage? Not needed.
+
+Write test file with describe('New Transaction', () => { before(() => cy.task('db:seed')); beforeEach(() => { cy.loginByApi('demo'); cy.visit('/transaction
+
+=== MODEL RESPONSE ===

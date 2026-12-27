@@ -1,0 +1,258 @@
+=== MODEL REASONING ===
+We need to write a Cypress test file for user settings. Use TypeScript. Path: cypress/tests/ui/user-settings.spec.ts. Should include imports, before hooks to seed DB, login, navigate to settings page. Need to inspect routes: there is a UserSettingsContainer component likely rendered at route "/settings" maybe? Not given. In real app, user settings page path maybe "/settings". Let's search memory: In realworld app, user settings page is at "/settings". We'll assume.
+
+We need to use custom commands: cy.loginByXstate, cy.login, etc. Use cy.getBySel for selectors.
+
+Form fields have data-test attributes: "user-settings-firstName-input", etc. Submit button data-test "user-settings-submit". Form data-test "user-settings-form". Also need to verify validation messages appear when fields empty or invalid.
+
+We need to test successful update: after submit, maybe API call to PATCH /users/:userId. We can intercept that.
+
+Also test that after update, UI reflects new values (maybe re-fetch). Could assert that the input values have changed.
+
+Also test validation: leaving first name empty triggers error message "Enter a first name". Use .should('contain', ...). The error messages are from Yup validation, displayed as helperText. They appear as <p> maybe? In Material UI TextField, error helper text is rendered as <p class="MuiFormHelperText-root">. We can locate by data-test attribute and then find sibling with class.
+
+Simplify: after clearing field and blurring, error appears.
+
+Implementation steps:
+
+- before(() => cy.task('db:seed')?) Actually plugin defines task "db:seed". Use cy.task('db:seed').
+
+- beforeEach: cy.loginByXstate('testuser') maybe default user. Use env defaultPassword.
+
+- Navigate to settings page: cy.visit('/settings').
+
+- Verify form renders with existing user data: check that inputs have value matching user profile from API. Could fetch via cy.request GET /users? Actually GET /users returns list of other users; not needed. Could use cy.window to get authService context user. Simpler: just assert that inputs are visible.
+
+- Test validation: For each field, clear and blur to trigger validation, assert error message.
+
+- Test successful update: Change first name, last name, email, phone, privacy level (maybe a select). Submit, intercept PATCH request, assert status 204, then maybe check that auth context updated (maybe UI shows new name somewhere like sidenav). Use cy.getBySel('sidenav-username').
+
+- Use cy.percySnapshot maybe not needed.
+
+Write TypeScript file with reference types.
+
+Let's craft.
+
+Potential selectors: For privacy level, maybe a select with data-test "user-settings-defaultPrivacyLevel-input"? Not defined. In form, there is no field for defaultPrivacyLevel; maybe omitted. We'll ignore.
+
+We'll test only firstName, lastName, email, phone.
+
+Implementation details:
+
+- Use cy.intercept('PATCH', '/users/*').as('patchUser');
+
+- After submit, wait for '@patchUser' and assert response status 204.
+
+- Then check that the input values reflect new data.
+
+- Use cy.getBySel('user-settings-firstName-input').should('have.value', newFirstName).
+
+Edge: after update, component may re-render with updated user from auth context; but we can just assert that the request was sent with correct payload. Use cy.wait('@patchUser').its('request.body').should('include', { firstName: newFirstName, ... }).
+
+But request body may include only fields changed? In backend route, PATCH expects full user object? In code, they send updates via updateUserById(userId, edits). In UI, they send updateUser({ id: userProfile.id, ...values }). So request body includes id and fields.
+
+Thus intercept.
+
+Now write test file.
+
+Need to import commands? Not needed.
+
+Add reference: /// <reference types="cypress" />
+
+Write describe('User Settings').
+
+Add before(() => cy.task('db:seed'));
+
+Add beforeEach(() => { cy.loginByXstate('testuser'); cy.visit('/settings'); });
+
+But need a known username. In seed data, default user maybe 'testuser' or 'testuser1'? Not known. Use Cypress.env('defaultUser')? Not defined. Could use 'testuser' as placeholder; but test may fail if not present. Could query database to get a user. Use cy.task('find:database', { entity: 'users', query: { username: 'testuser' } }) to get user. But easier: use cy.loginByXstate('testuser').
+
+Assume default seeded user is 'testuser'.
+
+Now write tests.
+
+Test 1: renders form with prefilled values.
+
+- cy.getBySel('user-settings-form').should('be.visible');
+
+- For each input, check that value is not empty.
+
+Test 2: validation errors.
+
+- For each field, clear, blur, assert error message appears.
+
+Implementation: cy.getBySel('user-settings-firstName-input').clear().blur(); then cy.contains('Enter a first name').should('be.visible');
+
+But need to ensure error appears near field. Use cy.getBySel('user-settings-firstName-input').parents('div').find('.MuiFormHelperText-root').should('contain', 'Enter a first name');
+
+Simplify: cy.contains('Enter a first name').should('be.visible');
+
+Test 3: successful update.
+
+- const newFirstName = 'Alice';
+
+- cy.getBySel('user-settings-firstName-input').clear().type(newFirstName);
+
+- similarly other fields.
+
+- intercept patch.
+
+- click submit.
+
+- wait for patch, assert request body includes newFirstName.
+
+- after success, maybe UI shows success toast? Not defined. We'll just assert that the input retains new value.
+
+Now produce final code.
+
+
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Cypress Real World App – User Settings Acceptance Tests
+ *
+ * This spec validates the core user‑settings workflow:
+ *   • Rendering of the settings form with pre‑filled user data
+ *   • Form field validation (required fields & format)
+ *   • Successful profile update via the PATCH /users/:userId endpoint
+ *
+ * The test suite uses the custom commands defined in
+ * `cypress/support/commands.ts` (loginByXstate, getBySel, etc.).
+ */
+
+describe('User Settings', () => {
+  const username = 'testuser'; // default seeded user
+  const newProfile = {
+    firstName: 'Alice',
+    lastName: 'Wonderland',
+    email: 'alice.wonderland@example.com',
+    phoneNumber: '+1 555-123-4567',
+  };
+
+  // Seed the DB once for the whole suite
+  before(() => {
+    cy.task('db:seed');
+  });
+
+  // Log in before each test and navigate to the settings page
+  beforeEach(() => {
+    cy.loginByXstate(username);
+    cy.visit('/settings');
+    // Ensure the settings container has loaded
+    cy.getBySel('user-settings-form').should('be.visible');
+  });
+
+  it('renders the user settings form with pre‑filled values', () => {
+    // All inputs should have a non‑empty value (coming from the logged‑in user)
+    cy.getBySel('user-settings-firstName-input')
+      .should('have.attr', 'value')
+      .and('not.be.empty');
+
+    cy.getBySel('user-settings-lastName-input')
+      .should('have.attr', 'value')
+      .and('not.be.empty');
+
+    cy.getBySel('user-settings-email-input')
+      .should('have.attr', 'value')
+      .and('not.be.empty');
+
+    cy.getBySel('user-settings-phoneNumber-input')
+      .should('have.attr', 'value')
+      .and('not.be.empty');
+  });
+
+  it('shows validation errors for required fields and invalid formats', () => {
+    // First name – required
+    cy.getBySel('user-settings-firstName-input')
+      .clear()
+      .blur();
+    cy.contains('Enter a first name')
+      .should('be.visible');
+
+    // Last name – required
+    cy.getBySel('user-settings-lastName-input')
+      .clear()
+      .blur();
+    cy.contains('Enter a last name')
+      .should('be.visible');
+
+    // Email – required + format
+    cy.getBySel('user-settings-email-input')
+      .clear()
+      .blur();
+    cy.contains('Enter an email address')
+      .should('be.visible');
+
+    cy.getBySel('user-settings-email-input')
+      .type('invalid-email')
+      .blur();
+    cy.contains('Must contain a valid email address')
+      .should('be.visible');
+
+    // Phone – required + format
+    cy.getBySel('user-settings-phoneNumber-input')
+      .clear()
+      .blur();
+    cy.contains('Enter a phone number')
+      .should('be.visible');
+
+    cy.getBySel('user-settings-phoneNumber-input')
+      .type('123')
+      .blur();
+    cy.contains('Phone number is not valid')
+      .should('be.visible');
+  });
+
+  it('updates the user profile successfully', () => {
+    // Intercept the PATCH request that updates the user
+    cy.intercept('PATCH', '/users/*').as('patchUser');
+
+    // Fill in new values
+    cy.getBySel('user-settings-firstName-input')
+      .clear()
+      .type(newProfile.firstName);
+    cy.getBySel('user-settings-lastName-input')
+      .clear()
+      .type(newProfile.lastName);
+    cy.getBySel('user-settings-email-input')
+      .clear()
+      .type(newProfile.email);
+    cy.getBySel('user-settings-phoneNumber-input')
+      .clear()
+      .type(newProfile.phoneNumber);
+
+    // Submit the form
+    cy.getBySel('user-settings-submit').click();
+
+    // Verify the PATCH request payload
+    cy.wait('@patchUser').its('request.body').should((body) => {
+      expect(body).to.include({
+        firstName: newProfile.firstName,
+        lastName: newProfile.lastName,
+        email: newProfile.email,
+        phoneNumber: newProfile.phoneNumber,
+      });
+    });
+
+    // The request should respond with 204 No Content
+    cy.wait('@patchUser').its('response.statusCode').should('eq', 204);
+
+    // After a successful update the form should reflect the new values
+    cy.getBySel('user-settings-firstName-input')
+      .should('have.value', newProfile.firstName);
+    cy.getBySel('user-settings-lastName-input')
+      .should('have.value', newProfile.lastName);
+    cy.getBySel('user-settings-email-input')
+      .should('have.value', newProfile.email);
+    cy.getBySel('user-settings-phoneNumber-input')
+      .should('have.value', newProfile.phoneNumber);
+
+    // Optional: verify that the sidenav now shows the updated name
+    cy.getBySel('sidenav-username')
+      .should('contain', `${newProfile.firstName} ${newProfile.lastName}`);
+  });
+});
+```

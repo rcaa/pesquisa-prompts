@@ -1,0 +1,109 @@
+### Reasoning & Approach
+
+1. **Understand Requirements & Context**:
+   - **Target**: Generate a complete Cypress UI acceptance test suite for User Settings (`cypress/tests/ui/user-settings.spec.ts`).
+   - **Cypress Version**: 5.4.0 (uses `cy.server()`, `cy.route()`, `cy.request()`, custom `cy.getBySel()`, `cy.loginByApi()`, `cy.database()`).
+   - **Key Components & Files**:
+     - `UserSettingsForm.tsx`: Formik form with fields for `firstName`, `lastName`, `email`, and `phoneNumber`. Submit button has selector `[data-test=user-settings-submit]`. Form inputs have data-test attributes: `user-settings-firstName-input`, `user-settings-lastName-input`, `user-settings-email-input`, `user-settings-phoneNumber-input`. Form wrapper: `user-settings-form`.
+     - `UserSettingsContainer.tsx`: Renders title "User Settings" and `UserSettingsForm`.
+     - Validation errors rendered as Material-UI `helperText`:
+       - `firstName`: `"Enter a first name"`
+       - `lastName`: `"Enter a last name"`
+       - `email`: `"Enter an email address"`, `"Must contain a valid email address"`
+       - `phoneNumber`: `"Enter a phone number"`, `"Phone number is not valid"`
+     - Backend routes: `PATCH /users/:userId` updates user details.
+
+2. **Test Scenarios to Cover**:
+   - **Form Initial State & Rendering**: Verify user settings form loads with logged-in user's initial information (`firstName`, `lastName`, `email`, `phoneNumber`).
+   - **Field Validation Errors**:
+     - Clearing required fields shows helper validation messages.
+     - Entering invalid email formats shows specific email error message.
+     - Entering invalid phone number formats shows specific phone error message.
+   - **Submit Button State**: Ensure the Save button (`user-settings-submit`) is disabled when any field is invalid.
+   - **Updating User Settings**:
+     - Modify profile fields with valid data.
+     - Submit the form and intercept `PATCH /users/*` response to ensure successful API update (HTTP 204).
+     - Reload page or re-fetch settings to verify updated data persists in the UI.
+
+3. **Cypress Setup & Execution Flow**:
+   - Use `cy.task("db:seed")` in `beforeEach` to reset data state.
+   - Use `cy.loginByApi("Edgar9")` or database lookup for user credentials.
+   - Navigate to `/user/settings`.
+   - Use standard custom commands (`cy.getBySel(...)`).
+
+Now, let's write out the complete TypeScript code block for `cypress/tests/ui/user-settings.spec.ts`.
+
+```typescript
+describe("User Settings", () => {
+  beforeEach(() => {
+    cy.task("db:seed");
+    cy.loginByApi("Edgar9");
+    cy.visit("/user/settings");
+  });
+
+  it("should render the user settings form with initial user details", () => {
+    cy.database("find", "users", { username: "Edgar9" }).then((user: any) => {
+      cy.getBySel("user-settings-form").should("be.visible");
+      cy.getBySel("user-settings-firstName-input").should("have.value", user.firstName);
+      cy.getBySel("user-settings-lastName-input").should("have.value", user.lastName);
+      cy.getBySel("user-settings-email-input").should("have.value", user.email);
+      cy.getBySel("user-settings-phoneNumber-input").should("have.value", user.phoneNumber);
+    });
+  });
+
+  it("should display validation errors for required fields when cleared", () => {
+    cy.getBySel("user-settings-firstName-input").clear().blur();
+    cy.contains("Enter a first name").should("be.visible");
+
+    cy.getBySel("user-settings-lastName-input").clear().blur();
+    cy.contains("Enter a last name").should("be.visible");
+
+    cy.getBySel("user-settings-email-input").clear().blur();
+    cy.contains("Enter an email address").should("be.visible");
+
+    cy.getBySel("user-settings-phoneNumber-input").clear().blur();
+    cy.contains("Enter a phone number").should("be.visible");
+  });
+
+  it("should display validation error for invalid email format", () => {
+    cy.getBySel("user-settings-email-input").clear().type("invalidemail").blur();
+    cy.contains("Must contain a valid email address").should("be.visible");
+  });
+
+  it("should display validation error for invalid phone number format", () => {
+    cy.getBySel("user-settings-phoneNumber-input").clear().type("abc-12345").blur();
+    cy.contains("Phone number is not valid").should("be.visible");
+  });
+
+  it("should disable submit button when form fields are invalid", () => {
+    cy.getBySel("user-settings-firstName-input").clear();
+    cy.getBySel("user-settings-submit").should("be.disabled");
+  });
+
+  it("should successfully update user profile details", () => {
+    cy.server();
+    cy.route("PATCH", "/users/*").as("updateUser");
+
+    const updatedFirstName = "UpdatedFirstName";
+    const updatedLastName = "UpdatedLastName";
+    const updatedEmail = "updated.email@example.com";
+    const updatedPhone = "555-432-1098";
+
+    cy.getBySel("user-settings-firstName-input").clear().type(updatedFirstName);
+    cy.getBySel("user-settings-lastName-input").clear().type(updatedLastName);
+    cy.getBySel("user-settings-email-input").clear().type(updatedEmail);
+    cy.getBySel("user-settings-phoneNumber-input").clear().type(updatedPhone);
+
+    cy.getBySel("user-settings-submit").should("not.be.disabled").click();
+
+    cy.wait("@updateUser").its("status").should("eq", 204);
+
+    cy.reload();
+
+    cy.getBySel("user-settings-firstName-input").should("have.value", updatedFirstName);
+    cy.getBySel("user-settings-lastName-input").should("have.value", updatedLastName);
+    cy.getBySel("user-settings-email-input").should("have.value", updatedEmail);
+    cy.getBySel("user-settings-phoneNumber-input").should("have.value", updatedPhone);
+  });
+});
+```

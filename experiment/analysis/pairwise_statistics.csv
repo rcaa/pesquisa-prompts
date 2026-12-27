@@ -1,0 +1,22 @@
+level,metric,metric_label,strategy_a,strategy_b,comparison,n_pairs,mean_a,mean_b,mean_diff_b_minus_a,std_diff,wilcoxon_stat,p_value,cliffs_delta,effect_magnitude,p_holm,significant_005
+suite,exec_rate_pct,Executability Rate (%),zero-shot,cot,CoT vs. Zero-Shot,18,24.73,24.84,0.11,13.7,62.0,0.5168,0.0247,negligible,0.5168,False
+suite,exec_rate_pct,Executability Rate (%),zero-shot,few-shot,Few-Shot vs. Zero-Shot,18,24.73,19.37,-5.36,8.11,19.0,0.008942,-0.1852,small,0.026826,True
+suite,exec_rate_pct,Executability Rate (%),cot,few-shot,Few-Shot vs. CoT,18,24.84,19.37,-5.47,15.78,39.0,0.077942,-0.2377,small,0.155884,False
+suite,cov_statements_pct,Statement Coverage (%),zero-shot,cot,CoT vs. Zero-Shot,18,65.95,65.18,-0.76,10.39,80.0,0.823158,0.0247,negligible,0.823158,False
+suite,cov_statements_pct,Statement Coverage (%),zero-shot,few-shot,Few-Shot vs. Zero-Shot,18,65.95,61.97,-3.98,9.64,36.0,0.055557,-0.1173,negligible,0.166671,False
+suite,cov_statements_pct,Statement Coverage (%),cot,few-shot,Few-Shot vs. CoT,18,65.18,61.97,-3.22,10.74,44.0,0.132141,-0.1049,negligible,0.264282,False
+suite,cov_branches_pct,Branch Coverage (%),zero-shot,cot,CoT vs. Zero-Shot,18,52.78,51.68,-1.11,15.3,81.0,0.856621,0.0216,negligible,0.856621,False
+suite,cov_branches_pct,Branch Coverage (%),zero-shot,few-shot,Few-Shot vs. Zero-Shot,18,52.78,45.74,-7.04,15.86,32.5,0.035889,-0.1235,negligible,0.107667,False
+suite,cov_branches_pct,Branch Coverage (%),cot,few-shot,Few-Shot vs. CoT,18,51.68,45.74,-5.93,14.79,39.0,0.079483,-0.1852,small,0.158966,False
+suite,cov_functions_pct,Function Coverage (%),zero-shot,cot,CoT vs. Zero-Shot,18,48.95,47.96,-0.99,14.31,78.0,0.757767,0.0247,negligible,0.757767,False
+suite,cov_functions_pct,Function Coverage (%),zero-shot,few-shot,Few-Shot vs. Zero-Shot,18,48.95,43.01,-5.93,13.16,42.0,0.05867,-0.1204,negligible,0.17601,False
+suite,cov_functions_pct,Function Coverage (%),cot,few-shot,Few-Shot vs. CoT,18,47.96,43.01,-4.94,14.76,43.5,0.12294,-0.1358,negligible,0.24588,False
+suite,cov_lines_pct,Line Coverage (%),zero-shot,cot,CoT vs. Zero-Shot,18,67.1,66.43,-0.67,10.23,80.0,0.823021,0.0432,negligible,0.823021,False
+suite,cov_lines_pct,Line Coverage (%),zero-shot,few-shot,Few-Shot vs. Zero-Shot,18,67.1,63.35,-3.75,9.33,46.0,0.087868,-0.108,negligible,0.263604,False
+suite,cov_lines_pct,Line Coverage (%),cot,few-shot,Few-Shot vs. CoT,18,66.43,63.35,-3.08,10.44,44.0,0.132141,-0.1019,negligible,0.264282,False
+spec,exec_rate_pct,Spec Executability (%),zero-shot,cot,CoT vs. Zero-Shot,126,23.82,23.28,-0.54,24.24,570.0,0.857449,0.0146,negligible,0.857449,False
+spec,exec_rate_pct,Spec Executability (%),zero-shot,few-shot,Few-Shot vs. Zero-Shot,126,23.82,18.36,-5.46,24.6,287.5,0.009565,-0.0811,negligible,0.028695,True
+spec,exec_rate_pct,Spec Executability (%),cot,few-shot,Few-Shot vs. CoT,126,23.28,18.36,-4.92,29.55,513.0,0.073504,-0.0989,negligible,0.147008,False
+spec,cov_branches_pct,Spec Branch Cov. (%),zero-shot,cot,CoT vs. Zero-Shot,126,27.14,25.32,-1.81,18.07,3015.0,0.141429,-0.0836,negligible,0.141429,False
+spec,cov_branches_pct,Spec Branch Cov. (%),zero-shot,few-shot,Few-Shot vs. Zero-Shot,126,27.14,21.69,-5.45,16.73,1932.5,0.000352,-0.1774,small,0.001056,True
+spec,cov_branches_pct,Spec Branch Cov. (%),cot,few-shot,Few-Shot vs. CoT,126,25.32,21.69,-3.64,17.55,2489.5,0.008918,-0.0952,negligible,0.017836,True

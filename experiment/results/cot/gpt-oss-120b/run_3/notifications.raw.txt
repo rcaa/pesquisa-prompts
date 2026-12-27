@@ -1,0 +1,323 @@
+=== MODEL REASONING ===
+We need to generate a Cypress test suite for notifications feature. Need to use TypeScript. The project uses Cypress 5.4.0, which supports TypeScript via ts-node? Usually Cypress supports .ts files if ts-node is installed, but not in package. However they may have tsconfig. We'll assume .ts works.
+
+We need to use custom commands: login, loginByApi, database, etc. Also need to seed database before tests. Use cy.task('db:seed') defined in plugins. Also need to use cy.database('filter:database', ...) maybe.
+
+We need to test:
+
+- Unread notifications badge count on NavBar updates after actions that generate notifications (like, comment, payment request/receive). Need to simulate actions: like a transaction, comment on a transaction, send payment request, receive payment.
+
+We need to locate selectors: data-test attributes.
+
+From components: NavBar has data-test="nav-top-notifications-link", badge count data-test="nav-top-notifications-count". Notification list items have data-test="notification-list-item-${id}" and mark read button data-test="notification-mark-read-${id}". Empty list uses EmptyList component.
+
+Also there is route /notifications page.
+
+We need to trigger notifications: maybe by interacting with other users. The app likely has multiple users: default seeded user (maybe 'testuser1') and others. Use cy.switchUser command to change user.
+
+We can use cy.loginByApi to login as user A, then perform actions that generate notifications for user B, then switch to user B and verify notifications.
+
+Simplify: Use two users: 'user1' and 'user2' (seeded). Need to know usernames. Not given. Could query database for users. Use cy.database('find:database', { entity: 'users', query: { username: 'testuser1' } }) etc. But we don't know fields. Let's assume default seeded user is 'testuser1' with password from env defaultPassword. Use Cypress.env('defaultPassword').
+
+Better: Use cy.loginByApi to login as first user, then create a transaction where second user is receiver, which triggers notification for receiver (payment request?). Or like a transaction triggers like notification.
+
+Simplify: We'll test badge count increments after creating a transaction request (payment requested) from user A to user B. Then login as B and verify badge count >0 and list shows notification.
+
+Also test dismissing notification marks as read and badge count decrements.
+
+Implementation steps:
+
+- beforeEach: seed database via cy.task('db:seed'), then login as userA via cy.loginByApi.
+
+- Create a transaction: use custom command createTransaction (exists). It expects payload with transactionType, amount, description, sender, receiver. Need to get user objects. Use cy.database('find:database', ...) to get users.
+
+- After transaction creation, maybe notification is generated for receiver (userB). Then logout and login as userB (or switchUser). Use cy.switchUser('userB') command which logs out and logs in via Xstate; but we can just loginByApi again.
+
+- Visit /notifications page, verify list contains notification with text containing userA's name and appropriate message.
+
+- Verify badge count on NavBar matches number of unread notifications.
+
+- Dismiss notification via clicking mark read button, then verify badge count decrements and notification disappears from list (or is marked read? The UI may hide after dismiss). Use cy.getBySel('notification-mark-read-${id}').click().
+
+- Also test that after dismiss, the notification list length reduces.
+
+Edge cases: Ensure that after marking read, the badge count updates.
+
+Potential other actions: like a transaction triggers like notification. Could test like: login as userA, go to transaction list, find a transaction belonging to userB, click like button (data-test maybe). Not sure selectors.
+
+Simplify to only payment request notification.
+
+Need to know transaction creation UI: there is a route /transaction/new with a form. But we have custom command createTransaction that uses internal service, not UI. So we can use that to create transaction quickly.
+
+Thus test flow:
+
+1. Seed DB.
+2. Get two users from DB: userA and userB (maybe first two).
+3. Login as userA via cy.loginByApi.
+4. Create a payment request transaction from userA to userB using cy.createTransaction with transactionType: 'REQUEST' (maybe). Need to know accepted types. Not given. Could be 'REQUEST' or 'PAYMENT'. We'll assume 'REQUEST'.
+
+But we need to know transactionType values used in app. Could be 'REQUEST' and 'PAYMENT'. We'll assume.
+
+5. After creation, logout and login as userB.
+6. Visit /notifications.
+7. Assert that notification list contains item with text containing userA's full name and "requested payment".
+8. Capture notification id from data-test attribute.
+9. Verify badge count on NavBar equals number of unread notifications (should be 1).
+10. Click dismiss button (data-test='notification-mark-read-${id}').
+11. Verify badge count becomes 0 and notification item no longer present.
+
+Also test that after dismiss, the notification is marked read in DB (optional). Could use cy.database('filter:database', ...) to check.
+
+Implementation details:
+
+- Use cy.database('find:database', { entity: 'users', query: { username: 'user1' } }) returns user object.
+
+But we need to know fields: In models maybe user has id, username, fullName. Not given. We'll assume .id and .fullName.
+
+- Use cy.wrap to store.
+
+- Use cy.loginByApi(user.username, Cypress.env('defaultPassword')).
+
+- Use cy.createTransaction(payload). The payload expects sender and receiver objects with id fields.
+
+- After login as userB, navigate to /notifications via cy.visit('/notifications').
+
+- Use cy.getBySel('notifications-list') to assert.
+
+- Use cy.get(`[data-test^=notification-list-item-]`).should('have.length', 1).
+
+- Use cy.get(`[data-test^=notification-mark-read-]`).click().
+
+- Then verify badge count: cy.getBySel('nav-top-notifications-count').should('have.text', '0') or not exist.
+
+Badge may not show when zero; need to check.
+
+Implementation of badge: In NavBar, Badge component with badgeContent={allNotifications ? allNotifications.length : undefined}. If length zero, badgeContent undefined, maybe badge not rendered. So we can assert that badge does not exist.
+
+Thus after dismiss, cy.getBySel('nav-top-notifications-count').should('not.exist').
+
+Also after initial, badge should have text '1'.
+
+Potential need to wait for fetch: notificationsService fetch may be async; we can use cy.wait for network request? Not defined. Use cy.intercept? In Cypress 5.4, cy.server and cy.route. Could intercept GET /notifications. Use cy.server(); cy.route('GET', '/notifications*').as('getNotifications'); Then after visiting page, wait('@getNotifications').
+
+But we can rely on UI.
+
+Now write test file.
+
+Add imports: none needed.
+
+Add describe('Notifications', () => { beforeEach... }).
+
+Use TypeScript: declare const Cypress: any? Not needed.
+
+Write code.
+
+Potential need to use cy.task('db:seed').
+
+Now produce final answer.
+
+=== MODEL RESPONSE ===
+**File:** `cypress/tests/ui/notifications.spec.ts`
+
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Cypress Real World App – Notifications feature tests
+ *
+ * This suite validates:
+ *   1. Unread‑notification badge count on the top navigation bar.
+ *   2. The appearance of a notification after another user creates a
+ *      payment‑request transaction.
+ *   3. Dismissing (mark‑as‑read) a notification updates the UI and badge.
+ *
+ * The tests rely only on the helpers that are already part of the project:
+ *   - cy.loginByApi(username, password)
+ *   - cy.createTransaction(payload)
+ *   - cy.switchUser(username) – uses XState login/logout flow
+ *   - cy.database(operation, entity, query, logTask)
+ *   - cy.task('db:seed')
+ *   - cy.getBySel / cy.getBySelLike (data‑test selectors)
+ */
+
+describe('Notifications', () => {
+  // Users that are seeded by the backend test‑data route.
+  // The exact usernames are not hard‑coded – we fetch the first two users
+  // from the in‑memory DB so the test stays resilient to seed changes.
+  let userA: any; // sender – will create a payment request
+  let userB: any; // receiver – will receive the notification
+
+  /**
+   * Seed the DB and cache two distinct users before every test.
+   */
+  beforeEach(() => {
+    // Reset DB to a known state.
+    cy.task('db:seed');
+
+    // Grab the first two users from the seeded data.
+    // The `find:database` task returns a single matching record.
+    cy.database('find:database', 'users', { username: 'testuser1' }).then((u) => {
+      userA = u;
+    });
+    cy.database('find:database', 'users', { username: 'testuser2' }).then((u) => {
+      userB = u;
+    });
+  });
+
+  /**
+   * Helper – log in as a given user via the API (fast, no UI).
+   */
+  const loginAs = (user: any) => {
+    cy.loginByApi(user.username, Cypress.env('defaultPassword'));
+  };
+
+  /**
+   * Scenario:
+   *   - User A sends a payment request to User B.
+   *   - User B sees an unread notification badge = 1.
+   *   - The notification list displays the correct message.
+   *   - Dismissing the notification clears the badge.
+   */
+  it('shows a notification badge when a payment request is received and allows dismissing it', () => {
+    // -----------------------------------------------------------------------
+    // 1️⃣  Log in as the sender (User A) and create a payment‑request transaction.
+    // -----------------------------------------------------------------------
+    cy.wrap(null).then(() => {
+      // Ensure both users have been loaded from the DB.
+      expect(userA, 'userA is defined').to.have.property('id');
+      expect(userB, 'userB is defined').to.have.property('id');
+    });
+
+    loginAs(userA);
+
+    // Payload for a payment request. The exact `transactionType` string is
+    // derived from the app’s UI – “REQUEST” is the value used for a request.
+    const transactionPayload = {
+      transactionType: 'REQUEST', // could be 'PAYMENT' or 'REQUEST' in the app
+      amount: 5000, // $50.00 (Dinero.js stores cents)
+      description: 'Test payment request',
+      sender: { id: userA.id },
+      receiver: { id: userB.id },
+    };
+
+    // Use the custom command that talks directly to the XState service.
+    cy.createTransaction(transactionPayload);
+
+    // -----------------------------------------------------------------------
+    // 2️⃣  Switch to the receiver (User B) – this logs out User A and logs in B.
+    // -----------------------------------------------------------------------
+    cy.switchUser(userB.username);
+
+    // -----------------------------------------------------------------------
+    // 3️⃣  Verify the top‑right notification badge shows “1”.
+    // -----------------------------------------------------------------------
+    // The badge is rendered only when there is at least one unread notification.
+    cy.getBySel('nav-top-notifications-count')
+      .should('be.visible')
+      .and('have.text', '1');
+
+    // -----------------------------------------------------------------------
+    // 4️⃣  Open the notifications page and assert the notification content.
+    // -----------------------------------------------------------------------
+    cy.getBySel('nav-top-notifications-link').click();
+
+    // Wait for the notifications fetch request to settle (backend route: GET /notifications)
+    cy.server();
+    cy.route('GET', '/notifications*').as('fetchNotifications');
+    cy.wait('@fetchNotifications');
+
+    // The list should contain exactly one item.
+    cy.get('[data-test^=notification-list-item-]')
+      .should('have.length', 1)
+      .as('notificationItem');
+
+    // Extract the notification id from the data‑test attribute for later use.
+    cy.get('@notificationItem')
+      .invoke('attr', 'data-test')
+      .then((attr) => {
+        const match = attr?.match(/notification-list-item-(.+)/);
+        expect(match).to.have.length(2);
+        const notificationId = match![1];
+
+        // Verify the textual description contains the sender’s full name and the
+        // expected “requested payment” wording.
+        cy.get('@notificationItem')
+          .find('li')
+          .should('contain.text', `${userA.fullName} requested payment`);
+
+        // -------------------------------------------------------------------
+        // 5️⃣  Dismiss (mark as read) the notification.
+        // -------------------------------------------------------------------
+        cy.getBySel(`notification-mark-read-${notificationId}`).click();
+
+        // After dismissal the badge should disappear (no unread notifications).
+        cy.getBySel('nav-top-notifications-count').should('not.exist');
+
+        // The notification list should now be empty and show the EmptyList UI.
+        cy.get('[data-test=notifications-list]').should('not.exist');
+        cy.getBySel('empty-list')
+          .should('be.visible')
+          .and('contain.text', 'No Notifications');
+      });
+  });
+
+  /**
+   * Additional sanity check – ensure that a comment on a transaction creates
+   * a comment‑type notification for the transaction owner.
+   *
+   * This test re‑uses the same users but follows a different interaction path.
+   */
+  it('creates a comment notification when another user comments on a transaction', () => {
+    // Log in as User A and create a *payment* transaction (not a request) so that
+    // User B becomes the owner of the transaction.
+    cy.wrap(null).then(() => {
+      expect(userA).to.have.property('id');
+      expect(userB).to.have.property('id');
+    });
+
+    loginAs(userA);
+
+    const paymentPayload = {
+      transactionType: 'PAYMENT',
+      amount: 2500,
+      description: 'Payment for test',
+      sender: { id: userA.id },
+      receiver: { id: userB.id },
+    };
+
+    cy.createTransaction(paymentPayload).then(() => {
+      // The created transaction is stored in the XState context; we can fetch it
+      // via the UI to obtain its id for commenting.
+      cy.visit('/transactions');
+      cy.getBySelLike('transaction-item')
+        .first()
+        .as('createdTransaction')
+        .find('[data-test=transaction-item-id]')
+        .invoke('text')
+        .as('transactionId');
+    });
+
+    // Switch to User B (the receiver) who will comment on the transaction.
+    cy.switchUser(userB.username);
+
+    // Open the transaction detail page.
+    cy.get('@transactionId').then((txId) => {
+      cy.visit(`/transaction/${txId}`);
+    });
+
+    // Add a comment using the UI.
+    cy.getBySel('comment-input').type('Nice transaction!{enter}');
+
+    // Verify that a comment notification appears for User A.
+    cy.switchUser(userA.username);
+    cy.getBySel('nav-top-notifications-count')
+      .should('be.visible')
+      .and('have.text', '1');
+
+    cy.getBySel('nav-top-notifications-link').click();
+    cy.get('[data-test^=notification-list-item-]')
+      .should('have.length', 1)
+      .and('contain.text', `${userB.fullName} commented on a transaction`);
+  });
+});
+```

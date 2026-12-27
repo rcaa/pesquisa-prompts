@@ -1,0 +1,201 @@
+=== MODEL REASONING ===
+We need to generate a Cypress test suite for transaction view. Need to use TypeScript. The project uses Cypress 5.4.0, which supports TypeScript via ts-node? Usually need to have .ts files and tsconfig. We'll just write .ts file.
+
+We need to cover:
+
+- Viewing transaction details: navigate to transaction detail page (maybe via clicking a transaction item). Need to know route: likely /transactions/:id or similar. In UI, transaction list items have data-test like "transaction-item-<id>" as per TransactionDetail component uses data-test `transaction-item-${transaction.id}`. So list items have that attribute.
+
+- Liking a transaction: click like button with data-test `transaction-like-button-${transaction.id}` and verify like count increments.
+
+- Commenting: fill comment input with data-test `transaction-comment-input-${transaction.id}` and submit (maybe pressing Enter? The form uses Formik with a submit button? Actually there is no explicit submit button; Formik's onSubmit triggers when form is submitted. The form likely has a button? Not in component. Might rely on pressing Enter key in input. We'll simulate pressing Enter key after typing.
+
+- Accept/reject request: only visible if receiver is current user and transaction is pending request. Buttons have data-test `transaction-accept-request-${transaction.id}` and `transaction-reject-request-${transaction.id}`.
+
+Need to seed DB before tests. In plugins, there is task "db:seed". So before each test suite we can call cy.task('db:seed').
+
+Authentication: custom command loginByXstate or login. Use loginByXstate for speed. Use default password env var.
+
+We need to pick a user that has a pending request transaction. Need to query database to find such transaction. Use cy.database('find:database', {entity:'transactions', query:{requestStatus:'pending'}}). But need to ensure the transaction belongs to a user where current user is receiver. Could also just use a known seeded user. In seed data, there are default users: maybe 'testuser1', 'testuser2'. Not sure. Could use cy.task to get a transaction with requestStatus pending and then switch to receiver user.
+
+Simplify: We'll test like functionality on a transaction that is not a request (any transaction). For accept/reject, we can conditionally test if such transaction exists; else skip.
+
+Implementation steps:
+
+- before(() => cy.task('db:seed'))
+
+- beforeEach(() => cy.loginByXstate('testuser1') ) maybe use env variable for default user? Not defined. Use default seeded user: maybe 'testuser1' with password from env defaultPassword. We'll use Cypress.env('defaultPassword').
+
+- Navigate to transaction list page: root path '/' maybe shows list. We'll visit '/'.
+
+- Find first transaction item: cy.getBySelLike('transaction-item-').first().then($el => { const id = $el.attr('data-test').split('transaction-item-')[1]; ... })
+
+- Click it to go to detail page: cy.wrap($el).click();
+
+- Verify transaction detail header visible.
+
+- Like: capture initial like count from data-test `transaction-like-count-${id}` then click like button and verify count increments.
+
+- Comment: type comment and press Enter (cy.get(`[data-test=transaction-comment-input-${id}]`).type('Cypress comment{enter}') ). Then verify comment appears in list: comment list items have data-test `comment-list-item-<commentId>` but we don't know id. Could check that a list item contains the text.
+
+- Accept/reject: if accept button exists, click accept and verify requestStatus changes? UI may update like button disabled? Not sure. Could assert that accept/reject buttons no longer exist after accept.
+
+We'll need to use cy.wait for network calls? There are routes for likes and comments. Use cy.server() and cy.route to stub? Not needed.
+
+Make sure to use correct selectors.
+
+Write test file with describe('Transaction View', () => { ... }).
+
+Add TypeScript types: none needed.
+
+Let's craft final code.
+
+
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Transaction View Acceptance Tests
+ *
+ * Covers:
+ *  - Viewing a transaction detail page
+ *  - Liking a transaction
+ *  - Adding a comment to a transaction
+ *  - Accepting / rejecting a pending payment request (when applicable)
+ *
+ * The tests rely on the custom commands defined in `cypress/support/commands.ts`
+ * and the database helper tasks defined in `cypress/plugins/index.ts`.
+ */
+
+describe('Transaction View', () => {
+  // Seed the DB once for the whole suite
+  before(() => {
+    cy.task('db:seed');
+  });
+
+  // Log in before each test – the seed creates a user called `testuser1`
+  beforeEach(() => {
+    cy.loginByXstate('testuser1');
+    // Ensure we start from the transaction list page
+    cy.visit('/');
+    // Wait for the list to be rendered
+    cy.getBySelLike('transaction-item-')
+      .should('have.length.greaterThan', 0);
+  });
+
+  /**
+   * Helper – opens the first transaction in the list and returns its id.
+   */
+  const openFirstTransaction = (): Cypress.Chainable<string> => {
+    return cy
+      .getBySelLike('transaction-item-')
+      .first()
+      .invoke('attr', 'data-test')
+      .then((dataTest) => {
+        // data-test looks like "transaction-item-<id>"
+        const transactionId = dataTest?.replace('transaction-item-', '');
+        if (!transactionId) {
+          throw new Error('Could not extract transaction id from data-test attribute');
+        }
+        // Click to navigate to the detail view
+        cy.getBySel(`transaction-item-${transactionId}`).click();
+        // Verify we are on the detail page
+        cy.getBySel('transaction-detail-header')
+          .should('be.visible')
+          .and('contain', 'Transaction Detail');
+        return transactionId;
+      });
+  };
+
+  it('should display transaction details correctly', () => {
+    openFirstTransaction().then((transactionId) => {
+      // Basic assertions on the detail view
+      cy.getBySel(`transaction-item-${transactionId}`).should('be.visible');
+      cy.getBySel(`transaction-like-count-${transactionId}`).should('exist');
+      cy.getBySel(`transaction-like-button-${transactionId}`).should('be.enabled');
+      cy.get(`[data-test=transaction-comment-input-${transactionId}]`).should('exist');
+    });
+  });
+
+  it('should allow the user to like a transaction', () => {
+    openFirstTransaction().then((transactionId) => {
+      const likeCountSel = `transaction-like-count-${transactionId}`;
+      const likeButtonSel = `transaction-like-button-${transactionId}`;
+
+      // Capture the initial like count
+      cy.getBySel(likeCountSel)
+        .invoke('text')
+        .then((text) => {
+          const initialCount = Number(text.trim()) || 0;
+
+          // Click the like button
+          cy.getBySel(likeButtonSel).click();
+
+          // The button becomes disabled after a successful like
+          cy.getBySel(likeButtonSel).should('be.disabled');
+
+          // Verify the count increased by 1
+          cy.getBySel(likeCountSel)
+            .should('have.text', `${initialCount + 1}`);
+        });
+    });
+  });
+
+  it('should allow the user to add a comment to a transaction', () => {
+    const commentText = `Cypress comment ${Date.now()}`;
+
+    openFirstTransaction().then((transactionId) => {
+      const commentInputSel = `transaction-comment-input-${transactionId}`;
+
+      // Type the comment and submit (press Enter)
+      cy.get(`[data-test=${commentInputSel}]`).type(`${commentText}{enter}`);
+
+      // The comment list appears after the comment is posted
+      cy.getBySelLike('comment-list-item-')
+        .should('contain', commentText);
+    });
+  });
+
+  it('should allow the receiver to accept or reject a pending payment request', () => {
+    // Find a pending request where the current user is the receiver.
+    // If none exists, the test will be skipped.
+    cy.database('find:database', {
+      entity: 'transactions',
+      query: { requestStatus: 'pending' },
+    }).then((transactions: any[]) => {
+      const pendingTx = transactions.find((tx) => tx.receiver?.username === 'testuser1');
+
+      if (!pendingTx) {
+        // No suitable transaction – skip the test gracefully.
+        cy.log('No pending request for the logged‑in user; skipping accept/reject test');
+        return;
+      }
+
+      const transactionId = pendingTx.id;
+
+      // Navigate directly to the transaction detail page
+      cy.visit(`/transactions/${transactionId}`);
+
+      // Ensure the accept / reject buttons are visible
+      const acceptBtn = `transaction-accept-request-${transactionId}`;
+      const rejectBtn = `transaction-reject-request-${transactionId}`;
+
+      cy.getBySel(acceptBtn).should('be.visible');
+      cy.getBySel(rejectBtn).should('be.visible');
+
+      // Accept the request
+      cy.getBySel(acceptBtn).click();
+
+      // After acceptance the buttons should disappear (state changes to success)
+      cy.getBySel(acceptBtn).should('not.exist');
+      cy.getBySel(rejectBtn).should('not.exist');
+
+      // Verify the transaction status badge updates (optional – depends on UI)
+      // Example: a status chip with text "Accepted"
+      cy.getBySel(`transaction-item-${transactionId}`)
+        .should('contain', 'Accepted');
+    });
+  });
+});
+```

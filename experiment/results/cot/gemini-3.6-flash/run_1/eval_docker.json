@@ -1,0 +1,741 @@
+{
+  "mode": "suite",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-23T14:11:40.145Z",
+  "specsCount": 7,
+  "specs": [
+    {
+      "specFile": "auth.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 4,
+        "testsDeclared": 10,
+        "testsTotal": 10,
+        "testsPassed": 6,
+        "testsFailed": 4,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 4,
+        "failureBreakdown": {
+          "other_runtime_error": 2,
+          "timeout_or_selector_not_found": 2
+        },
+        "testDetails": [
+          {
+            "title": "Authentication Sign Up should navigate to the sign up page from the sign in page",
+            "passed": true,
+            "durationMs": 1056,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication Sign Up should display validation errors for empty and invalid fields",
+            "passed": false,
+            "durationMs": 469,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.clear()` failed because it requires a valid clearable element.\n\nThe element cleared was:\n\n  > `<div class=\"MuiFormControl-root MuiTextField-root MuiFormControl-marginNormal MuiFormControl-fullWidth\" data-test=\"signup-first-name\">...</div>`\n\nA clearable element matches one of the following selectors:\n  'a[href]'\n  'area[href]'\n  'input'\n  'select'\n  'textarea'\n  'button'\n  'iframe'\n  '[tabindex"
+          },
+          {
+            "title": "Authentication Sign Up should successfully sign up a new user and direct to onboarding",
+            "passed": false,
+            "durationMs": 5749,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-onboarding-dialog]`, but never found it."
+          },
+          {
+            "title": "Authentication Sign In should display validation errors on invalid input",
+            "passed": false,
+            "durationMs": 483,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.clear()` failed because it requires a valid clearable element.\n\nThe element cleared was:\n\n  > `<div class=\"MuiFormControl-root MuiTextField-root MuiFormControl-marginNormal MuiFormControl-fullWidth\" data-test=\"signin-username\">...</div>`\n\nA clearable element matches one of the following selectors:\n  'a[href]'\n  'area[href]'\n  'input'\n  'select'\n  'textarea'\n  'button'\n  'iframe'\n  '[tabindex]'"
+          },
+          {
+            "title": "Authentication Sign In should display an error message on invalid credentials",
+            "passed": false,
+            "durationMs": 5021,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<div.MuiPaper-root.MuiAlert-root.MuiAlert-standardError.makeStyles-alertMessage-20.MuiPaper-elevation0>' to contain 'Incorrect username or password.'"
+          },
+          {
+            "title": "Authentication Sign In should log in successfully with valid credentials",
+            "passed": true,
+            "durationMs": 1146,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication Sign In should allow logging in with 'Remember me' option checked",
+            "passed": true,
+            "durationMs": 1358,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication Sign Out should allow user to log out from the side navigation",
+            "passed": true,
+            "durationMs": 1186,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication Session & Protected Routes should redirect unauthenticated users to the sign in page when accessing root",
+            "passed": true,
+            "durationMs": 161,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication Session & Protected Routes should prevent access to protected routes after sign out",
+            "passed": true,
+            "durationMs": 1136,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 6,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 723,
+          "skipped": 0,
+          "pct": 61.17
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 764,
+          "skipped": 0,
+          "pct": 59.83
+        },
+        "functions": {
+          "total": 395,
+          "covered": 160,
+          "skipped": 0,
+          "pct": 40.51
+        },
+        "branches": {
+          "total": 460,
+          "covered": 202,
+          "skipped": 0,
+          "pct": 43.91
+        }
+      }
+    },
+    {
+      "specFile": "bankaccounts.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 4,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 1
+        },
+        "testDetails": [
+          {
+            "title": "Bank Accounts should render the list of bank accounts for the authenticated user",
+            "passed": true,
+            "durationMs": 1817,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Bank Accounts should navigate to create bank account form and successfully create a new bank account",
+            "passed": true,
+            "durationMs": 1990,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Bank Accounts should display validation errors when bank account form inputs are invalid",
+            "passed": false,
+            "durationMs": 4783,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<button.MuiButtonBase-root.MuiButton-root.MuiButton-contained.makeStyles-submit-29.MuiButton-containedPrimary.MuiButton-fullWidth>' to be 'disabled'"
+          },
+          {
+            "title": "Bank Accounts should soft delete a bank account",
+            "passed": true,
+            "durationMs": 944,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Bank Accounts should show empty state header when user has no active bank accounts",
+            "passed": true,
+            "durationMs": 636,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 4,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 747,
+          "skipped": 0,
+          "pct": 63.2
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 788,
+          "skipped": 0,
+          "pct": 61.71
+        },
+        "functions": {
+          "total": 395,
+          "covered": 166,
+          "skipped": 0,
+          "pct": 42.03
+        },
+        "branches": {
+          "total": 460,
+          "covered": 194,
+          "skipped": 0,
+          "pct": 42.17
+        }
+      }
+    },
+    {
+      "specFile": "new-transaction.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 4,
+        "testsDeclared": 4,
+        "testsTotal": 4,
+        "testsPassed": 0,
+        "testsFailed": 4,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 4,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 4
+        },
+        "testDetails": [
+          {
+            "title": "New Transaction navigates to the new transaction form and searches for a contact",
+            "passed": false,
+            "durationMs": 5076,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-list-search-input]`, but never found it."
+          },
+          {
+            "title": "New Transaction submits a payment transaction and returns to transactions feed",
+            "passed": false,
+            "durationMs": 4419,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-list-item-qywYp6hS0U]`, but never found it."
+          },
+          {
+            "title": "New Transaction submits a request transaction and resets to create another transaction",
+            "passed": false,
+            "durationMs": 4323,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-list-item-qywYp6hS0U]`, but never found it."
+          },
+          {
+            "title": "New Transaction displays form validation errors for missing amount and description",
+            "passed": false,
+            "durationMs": 4370,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-list-item-qywYp6hS0U]`, but never found it."
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 560,
+          "skipped": 0,
+          "pct": 47.38
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 587,
+          "skipped": 0,
+          "pct": 45.97
+        },
+        "functions": {
+          "total": 395,
+          "covered": 94,
+          "skipped": 0,
+          "pct": 23.8
+        },
+        "branches": {
+          "total": 460,
+          "covered": 55,
+          "skipped": 0,
+          "pct": 11.96
+        }
+      }
+    },
+    {
+      "specFile": "notifications.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 2,
+        "testsDeclared": 6,
+        "testsTotal": 6,
+        "testsPassed": 4,
+        "testsFailed": 2,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 2,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1,
+          "timeout_or_selector_not_found": 1
+        },
+        "testDetails": [
+          {
+            "title": "Notifications renders the notifications list and header badge count",
+            "passed": true,
+            "durationMs": 1655,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Notifications allows a user to dismiss / mark read a notification",
+            "passed": true,
+            "durationMs": 859,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Notifications creates notification when another user likes a transaction",
+            "passed": true,
+            "durationMs": 939,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Notifications creates notification when another user comments on a transaction",
+            "passed": true,
+            "durationMs": 859,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Notifications creates notification when another user requests payment",
+            "passed": false,
+            "durationMs": 551,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'send' of undefined"
+          },
+          {
+            "title": "Notifications displays empty state when user has no unread notifications",
+            "passed": false,
+            "durationMs": 4681,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=empty-list]`, but never found it."
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 4,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 781,
+          "skipped": 0,
+          "pct": 66.07
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 825,
+          "skipped": 0,
+          "pct": 64.6
+        },
+        "functions": {
+          "total": 395,
+          "covered": 173,
+          "skipped": 0,
+          "pct": 43.8
+        },
+        "branches": {
+          "total": 460,
+          "covered": 175,
+          "skipped": 0,
+          "pct": 38.04
+        }
+      }
+    },
+    {
+      "specFile": "transaction-feeds.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 6,
+        "testsTotal": 6,
+        "testsPassed": 5,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction Feeds navigates between Public (Everyone), Contacts (Friends), and Personal (Mine) transaction feeds",
+            "passed": true,
+            "durationMs": 1975,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feeds renders transaction details correctly in the public feed",
+            "passed": true,
+            "durationMs": 601,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feeds paginates public transaction feed items",
+            "passed": true,
+            "durationMs": 584,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feeds filters transactions by amount range and clears the filter",
+            "passed": true,
+            "durationMs": 810,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feeds filters transactions by date range and clears the filter",
+            "passed": false,
+            "durationMs": 5548,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: `cy.click()` failed because this element:\n\n`<svg class=\"MuiSvgIcon-root MuiChip-deleteIcon MuiChip-deleteIconOutlinedColorPrimary\" focusable=\"false\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" data-test=\"transaction-list-filter-date-clear-button\">...</svg>`\n\nis being covered by another element:\n\n`<h1 class=\"MuiTypography-root makeStyles-title-25 MuiTypography-h6 MuiTypography-colorI"
+          },
+          {
+            "title": "Transaction Feeds supports navigation drawer and filter drawer on mobile viewport",
+            "passed": true,
+            "durationMs": 1503,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 5,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 810,
+          "skipped": 0,
+          "pct": 68.53
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 866,
+          "skipped": 0,
+          "pct": 67.82
+        },
+        "functions": {
+          "total": 395,
+          "covered": 201,
+          "skipped": 0,
+          "pct": 50.89
+        },
+        "branches": {
+          "total": 460,
+          "covered": 202,
+          "skipped": 0,
+          "pct": 43.91
+        }
+      }
+    },
+    {
+      "specFile": "transaction-view.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 0,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 5,
+        "testsFailed": 0,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 0,
+        "failureBreakdown": {},
+        "testDetails": [
+          {
+            "title": "Transaction View should display transaction detail information",
+            "passed": true,
+            "durationMs": 1631,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction View should allow a user to like a transaction",
+            "passed": true,
+            "durationMs": 814,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction View should allow a user to comment on a transaction",
+            "passed": true,
+            "durationMs": 1295,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction View should allow a receiver to accept a pending payment request",
+            "passed": true,
+            "durationMs": 709,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction View should allow a receiver to reject a pending payment request",
+            "passed": true,
+            "durationMs": 839,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 5,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 822,
+          "skipped": 0,
+          "pct": 69.54
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 878,
+          "skipped": 0,
+          "pct": 68.75
+        },
+        "functions": {
+          "total": 395,
+          "covered": 203,
+          "skipped": 0,
+          "pct": 51.39
+        },
+        "branches": {
+          "total": 460,
+          "covered": 192,
+          "skipped": 0,
+          "pct": 41.74
+        }
+      }
+    },
+    {
+      "specFile": "user-settings.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 8,
+        "testsDeclared": 8,
+        "testsTotal": 8,
+        "testsPassed": 0,
+        "testsFailed": 8,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 8,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 8
+        },
+        "testDetails": [
+          {
+            "title": "User Settings should render the user settings form with initial user profile data",
+            "passed": false,
+            "durationMs": 5150,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-form]`, but never found it."
+          },
+          {
+            "title": "User Settings should display validation error when first name is empty",
+            "passed": false,
+            "durationMs": 4459,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-firstName-input]`, but never found it."
+          },
+          {
+            "title": "User Settings should display validation error when last name is empty",
+            "passed": false,
+            "durationMs": 4343,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-lastName-input]`, but never found it."
+          },
+          {
+            "title": "User Settings should display validation error when email is empty",
+            "passed": false,
+            "durationMs": 4400,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-email-input]`, but never found it."
+          },
+          {
+            "title": "User Settings should display validation error when email format is invalid",
+            "passed": false,
+            "durationMs": 4391,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-email-input]`, but never found it."
+          },
+          {
+            "title": "User Settings should display validation error when phone number is empty",
+            "passed": false,
+            "durationMs": 4322,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-phoneNumber-input]`, but never found it."
+          },
+          {
+            "title": "User Settings should display validation error when phone number format is invalid",
+            "passed": false,
+            "durationMs": 4375,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-phoneNumber-input]`, but never found it."
+          },
+          {
+            "title": "User Settings should successfully update user profile information",
+            "passed": false,
+            "durationMs": 4343,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-settings-firstName-input]`, but never found it."
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 647,
+          "skipped": 0,
+          "pct": 54.74
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 690,
+          "skipped": 0,
+          "pct": 54.03
+        },
+        "functions": {
+          "total": 395,
+          "covered": 135,
+          "skipped": 0,
+          "pct": 34.18
+        },
+        "branches": {
+          "total": 460,
+          "covered": 72,
+          "skipped": 0,
+          "pct": 15.65
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1182,
+      "covered": 980,
+      "skipped": 0,
+      "pct": 82.91
+    },
+    "statements": {
+      "total": 1277,
+      "covered": 1046,
+      "skipped": 0,
+      "pct": 81.91
+    },
+    "functions": {
+      "total": 395,
+      "covered": 282,
+      "skipped": 0,
+      "pct": 71.39
+    },
+    "branches": {
+      "total": 460,
+      "covered": 328,
+      "skipped": 0,
+      "pct": 71.3
+    }
+  }
+}
