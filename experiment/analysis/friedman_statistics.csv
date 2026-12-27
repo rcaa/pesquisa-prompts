@@ -1,0 +1,8 @@
+level,metric,metric_label,n_blocks,k,chi2,p_value,kendalls_w
+suite,exec_rate_pct,Executability Rate (%),18,3,3.791,0.15024,0.1053
+suite,cov_statements_pct,Statement Coverage (%),18,3,4.3143,0.115655,0.1198
+suite,cov_branches_pct,Branch Coverage (%),18,3,4.3143,0.115655,0.1198
+suite,cov_functions_pct,Function Coverage (%),18,3,3.7465,0.153625,0.1041
+suite,cov_lines_pct,Line Coverage (%),18,3,2.9014,0.234405,0.0806
+spec,exec_rate_pct,Spec Executability (%),126,3,9.961,0.006871,0.0395
+spec,cov_branches_pct,Spec Branch Cov. (%),126,3,21.315,2.4e-05,0.0846
