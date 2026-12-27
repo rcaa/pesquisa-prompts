@@ -1,0 +1,100 @@
+
+- User A selects User C: `cy.getBySel(`user-list-item-${ctx.userC.id}`).click();`
+- User A enters amount "50", description "Dinner":
+  `cy.getBySelLike("amount-input").type("50");`
+  `cy.getBySelLike("description-input").type("Dinner");`
+- User A clicks submit request: `cy.getBySelLike("submit-request").click();`
+- `cy.wait("@createTransaction");`
+- User C logs in: `cy.loginByXstate(ctx.userC.username);`
+- `cy.wait("@notifications");`
+- User C navigates to notifications: `cy.getBySel("nav-top-notifications-link").click();`
+- `cy.location("pathname").should("equal", "/notifications");`
+- First notification contains:
+  `${ctx.userA.firstName} ${ctx.userA.lastName} requested payment.`
+
+In Test 6 (Like):
+- User A creates a transaction (or we pick an existing transaction of User A):
+  Wait, if User A creates a transaction via UI or `cy.request`:
+  Wait! Let's check:
+  Can User A create a transaction via `cy.request("POST", ...)` or via UI?
+  If via UI:
+  ```ts
+  cy.getBySel("nav-top-new-transaction").click();
+  cy.getBySel(`user-list-item-${ctx.userB.id}`).click();
+  cy.getBySelLike("amount-input").type("25");
+  cy.getBySelLike("description-input").type("Coffee");
+  cy.getBySelLike("submit-payment").click();
+  cy.wait("@createTransaction").then((xhr: any) => {
+    const transactionId = xhr.response.body.transaction.id;
+    cy.loginByXstate(ctx.userB.username);
+    cy.visit(`/transaction/${transactionId}`);
+    cy.getBySelLike("like-button").click();
+    cy.wait("@postLike");
+
+    cy.loginByXstate(ctx.userA.username);
+    cy.wait("@notifications");
+    cy.getBySel("nav-top-notifications-link").click();
+    cy.location("pathname").should("equal", "/notifications");
+    cy.getBySelLike("notification-list-item")
+      .first()
+      .should("contain", `${ctx.userB.firstName} ${ctx.userB.lastName} liked a transaction.`);
+  });
+  ```
+  Wait! Does User A get a notification when User B likes a transaction where User A paid User B?
+  Let's check:
+  In `backend/like-routes.ts`:
+  When a like is created on a transaction:
+  Who gets notified?
+  Let's check:
+  In RWA:
+  `transaction.senderId` gets notified!
+  User A was the sender (`senderId = userA.id`)!
+  So User A gets the notification:
+  `${ctx.userB.firstName} ${ctx.userB.lastName} liked a transaction.`!
+  And in `NotificationListItem.tsx`:
+  `listItemText = `${notification.userFullName} liked a transaction.`;`
+  So it contains `${ctx.userB.firstName} ${ctx.userB.lastName} liked a transaction.`!
+  That is 100% verified!
+
+In Test 7 (Comment):
+- User A creates a transaction to User B:
+  ```ts
+  cy.getBySel("nav-top-new-transaction").click();
+  cy.getBySel(`user-list-item-${ctx.userB.id}`).click();
+  cy.getBySelLike("amount-input").type("20");
+  cy.getBySelLike("description-input").type("Snacks");
+  cy.getBySelLike("submit-payment").click();
+  cy.wait("@createTransaction").then((xhr: any) => {
+    const transactionId = xhr.response.body.transaction.id;
+    cy.loginByXstate(ctx.userB.username);
+    cy.visit(`/transaction/${transactionId}`);
+    cy.getBySelLike("comment-input").type("Thanks for snacks!{enter}");
+    cy.wait("@postComment");
+
+    cy.loginByXstate(ctx.userA.username);
+    cy.wait("@notifications");
+    cy.getBySel("nav-top-notifications-link").click();
+    cy.location("pathname").should("equal", "/notifications");
+    cy.getBySelLike("notification-list-item")
+      .first()
+      .should("contain", `${ctx.userB.firstName} ${ctx.userB.lastName} commented on a transaction.`);
+  });
+  ```
+  Wait! Does User A get notified when User B comments on the transaction?
+  Yes! In `backend/comment-routes.ts`:
+  `transaction.senderId` gets notified!
+  User A was sender!
+  Notification text: `${ctx.userB.firstName} ${ctx.userB.lastName} commented on a transaction.`!
+
+Wait! What if we check badge counts in these tests as well?
+When User B (or User A) receives a notification:
+Before navigating to `/notifications`, `nav-top-notifications-count` has the badge!
+`cy.getBySel("nav-top-notifications-count").should("be.visible");`
+Then clicking `cy.getBySel("nav-top-notifications-link").click()` navigates to `/notifications`.
+
+Wait! What about the test for:
+"renders the notifications badge with the count of unread notifications"
+Can we test:
+```ts
+  it("renders the notifications badge with the count of unread notifications", function () {
+    cy.wait

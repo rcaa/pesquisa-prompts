@@ -1,0 +1,58 @@
+{
+  "strategy": "cot",
+  "model_slug": "gemini-3.8-flash",
+  "model_display_name": "Gemini 3.8 Flash",
+  "model_architecture": "Proprietary (flagship Flash / reasoning)",
+  "provider": "gemini",
+  "api_model_requested": "gemini-3.8-flash",
+  "spec_id": "notifications",
+  "spec_filename": "notifications.spec.ts",
+  "run": 3,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 32768,
+    "reasoning_effort": null,
+    "seed": null
+  },
+  "context_mode": "compact",
+  "context_file": "experiment/contexts/notifications.txt",
+  "context_chars": 17508,
+  "context_sha256": "70afcbe258e9c2c9869f98a2a550c134f669e5578338849618c04dcce75adf6b",
+  "prompt_sha256": "5dbe3e1f45c7f351e681c72d0f8e431c1d4bbcaaf7965fb24a6f860d64c3fde4",
+  "status": "ok",
+  "generation": {
+    "provider": "gemini",
+    "api_model_requested": "gemini-3.8-flash",
+    "api_model_resolved": "gemini-3.8-flash",
+    "system_fingerprint": null,
+    "finish_reason": "FinishReason.MAX_TOKENS",
+    "prompt_tokens": 5465,
+    "completion_tokens": 1310,
+    "reasoning_tokens": 31454,
+    "total_tokens": 38229,
+    "latency_seconds": 208.512,
+    "timestamp_utc": "2026-12-23T13:55:37.154715+00:00",
+    "sdk_version": "3.12.0",
+    "has_reasoning_text": false
+  },
+  "extraction": {
+    "had_code_fence": true,
+    "unclosed_fence": true,
+    "code_block_count": 1,
+    "it_count": 6,
+    "describe_count": 1,
+    "cy_intercept_count": 0,
+    "cy_server_route_count": 7,
+    "async_await_count": 0,
+    "imports": [
+      "../../support/utils"
+    ],
+    "code_chars": 3321,
+    "code_lines": 106
+  },
+  "artifacts": {
+    "raw_file": "cot/gemini-3.8-flash/run_3/notifications.raw.txt",
+    "spec_file": "cot/gemini-3.8-flash/run_3/notifications.spec.ts"
+  }
+}

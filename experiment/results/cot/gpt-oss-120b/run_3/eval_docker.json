@@ -1,0 +1,559 @@
+{
+  "mode": "suite",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-24T01:10:37.523Z",
+  "specsCount": 7,
+  "specs": [
+    {
+      "specFile": "auth.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 8,
+        "testsDeclared": 9,
+        "testsTotal": 8,
+        "testsPassed": 0,
+        "testsFailed": 8,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 8,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 8
+        },
+        "testDetails": [
+          {
+            "title": "Authentication Sign‑up shows validation errors for empty fields",
+            "passed": false,
+            "durationMs": 5861,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<form.makeStyles-form-4>' to contain text 'Last Name is required', but the text was 'First Name *First Name *First Name is requiredLast Name *Last Name *Username *Username *Password *Password *Confirm Password *Confirm Password *Sign UpHave an account? Sign In'"
+          },
+          {
+            "title": "Authentication Sign‑up shows validation error when passwords do not match",
+            "passed": false,
+            "durationMs": 6834,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: `cy.click()` failed because this element is `disabled`:\n\n`<button class=\"MuiButtonBase-root MuiButton-root MuiButton-contained makeStyles-submit-5 MuiButton-containedPrimary Mui-disabled MuiButton-fullWidth Mui-disabled\" tabindex=\"-1\" type=\"submit\" data-test=\"signup-submit\" disabled=\"\">...</button>`\n\nFix this problem, or use `{force: true}` to disable error checking.\n\nhttps://o"
+          },
+          {
+            "title": "Authentication Sign‑up creates a new account and logs the user in",
+            "passed": false,
+            "durationMs": 12663,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '/signin' to equal '/'"
+          },
+          {
+            "title": "Authentication Sign‑in shows validation errors when fields are empty",
+            "passed": false,
+            "durationMs": 4566,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<form.makeStyles-form-4>' to contain text 'Enter your password', but the text was 'UsernameUsernameUsername is requiredPasswordPasswordRemember meSign InDon\\'t have an account? Sign Up'"
+          },
+          {
+            "title": "Authentication Sign‑in rejects invalid credentials",
+            "passed": false,
+            "durationMs": 5284,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<div.MuiPaper-root.MuiAlert-root.MuiAlert-standardError.makeStyles-alertMessage-20.MuiPaper-elevation0>' to contain text 'Incorrect username or password', but the text was 'Username or password is invalid'"
+          },
+          {
+            "title": "Authentication Sign‑in logs in a seeded user successfully",
+            "passed": false,
+            "durationMs": 10847,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '/signin' to equal '/'"
+          },
+          {
+            "title": "Authentication Sign‑in persists session when 'Remember me' is checked",
+            "passed": false,
+            "durationMs": 5163,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '/signin' to equal '/'"
+          },
+          {
+            "title": "Authentication Logout & protected routes logs out via XState command and redirects to sign‑in",
+            "passed": false,
+            "durationMs": 5008,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '/signin' to equal '/'\n\nBecause this error occurred during a `before each` hook we are skipping the remaining tests in the current suite: `Logout & protected routes`"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 490,
+          "skipped": 0,
+          "pct": 41.46
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 500,
+          "skipped": 0,
+          "pct": 39.15
+        },
+        "functions": {
+          "total": 395,
+          "covered": 47,
+          "skipped": 0,
+          "pct": 11.9
+        },
+        "branches": {
+          "total": 460,
+          "covered": 77,
+          "skipped": 0,
+          "pct": 16.74
+        }
+      }
+    },
+    {
+      "specFile": "bankaccounts.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 5,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 0,
+        "testsFailed": 5,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 5,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 5
+        },
+        "testDetails": [
+          {
+            "title": "Bank Accounts feature should display a list of bank accounts for the logged‑in user",
+            "passed": false,
+            "durationMs": 5705,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=bankaccount-list]`, but never found it."
+          },
+          {
+            "title": "Bank Accounts feature should show the empty state when the user has no bank accounts",
+            "passed": false,
+            "durationMs": 5031,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=empty-list-header]`, but never found it."
+          },
+          {
+            "title": "Bank Accounts feature should validate the bank account creation form",
+            "passed": false,
+            "durationMs": 5139,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=bankaccount-submit]`, but never found it."
+          },
+          {
+            "title": "Bank Accounts feature should allow creating a new bank account and display it in the list",
+            "passed": false,
+            "durationMs": 5171,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=bankaccount-bankName-input]`, but never found it."
+          },
+          {
+            "title": "Bank Accounts feature should soft‑delete a bank account and reflect the deleted state in the UI",
+            "passed": false,
+            "durationMs": 5193,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=bankaccount-new]`, but never found it."
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 472,
+          "skipped": 0,
+          "pct": 39.93
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 480,
+          "skipped": 0,
+          "pct": 37.59
+        },
+        "functions": {
+          "total": 395,
+          "covered": 35,
+          "skipped": 0,
+          "pct": 8.86
+        },
+        "branches": {
+          "total": 460,
+          "covered": 40,
+          "skipped": 0,
+          "pct": 8.7
+        }
+      }
+    },
+    {
+      "specFile": "new-transaction.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 4,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "New Transaction displays validation errors and disables submit buttons when form is incomplete",
+            "passed": false,
+            "durationMs": 1664,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 468,
+          "skipped": 0,
+          "pct": 39.59
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 475,
+          "skipped": 0,
+          "pct": 37.2
+        },
+        "functions": {
+          "total": 395,
+          "covered": 33,
+          "skipped": 0,
+          "pct": 8.35
+        },
+        "branches": {
+          "total": 460,
+          "covered": 31,
+          "skipped": 0,
+          "pct": 6.74
+        }
+      }
+    },
+    {
+      "specFile": "notifications.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 2,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Notifications shows a notification badge when a payment request is received and allows dismissing it",
+            "passed": false,
+            "durationMs": 204,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.task('find:database:database')` failed with the following error:\n\nThe task 'find:database:database' was not handled in the plugins file. The following tasks are registered: percyHealthCheck, db:seed, filter:database, find:database, resetCoverage, combineCoverage, coverageReport\n\nFix this in your plugins file here:\n/opt/packt-rwa/cypress-realworld-app/cypress/plugins/index.ts\n\nhttps://on.cypres"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 330,
+          "skipped": 0,
+          "pct": 54.28
+        },
+        "statements": {
+          "total": 657,
+          "covered": 335,
+          "skipped": 0,
+          "pct": 50.99
+        },
+        "functions": {
+          "total": 161,
+          "covered": 15,
+          "skipped": 0,
+          "pct": 9.32
+        },
+        "branches": {
+          "total": 69,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 7.25
+        }
+      }
+    },
+    {
+      "specFile": "transaction-feeds.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 8,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction Feeds shows public transactions and can paginate to the next page",
+            "passed": false,
+            "durationMs": 1747,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 468,
+          "skipped": 0,
+          "pct": 39.59
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 475,
+          "skipped": 0,
+          "pct": 37.2
+        },
+        "functions": {
+          "total": 395,
+          "covered": 33,
+          "skipped": 0,
+          "pct": 8.35
+        },
+        "branches": {
+          "total": 460,
+          "covered": 31,
+          "skipped": 0,
+          "pct": 6.74
+        }
+      }
+    },
+    {
+      "specFile": "transaction-view.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 4,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction View displays transaction details when a transaction is selected",
+            "passed": false,
+            "durationMs": 1800,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 468,
+          "skipped": 0,
+          "pct": 39.59
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 475,
+          "skipped": 0,
+          "pct": 37.2
+        },
+        "functions": {
+          "total": 395,
+          "covered": 33,
+          "skipped": 0,
+          "pct": 8.35
+        },
+        "branches": {
+          "total": 460,
+          "covered": 31,
+          "skipped": 0,
+          "pct": 6.74
+        }
+      }
+    },
+    {
+      "specFile": "user-settings.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 3,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 1,
+        "genuineFailures": 0,
+        "failureBreakdown": {
+          "version_incompatibility_cy_intercept": 1
+        },
+        "testDetails": [
+          {
+            "title": "User Settings renders the user settings form with pre‑filled data",
+            "passed": false,
+            "durationMs": 186,
+            "category": "version_incompatibility_cy_intercept",
+            "errorMessage": "cy.intercept is not a function\n\nBecause this error occurred during a `before each` hook we are skipping the remaining tests in the current suite: `User Settings`"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 330,
+          "skipped": 0,
+          "pct": 54.28
+        },
+        "statements": {
+          "total": 657,
+          "covered": 335,
+          "skipped": 0,
+          "pct": 50.99
+        },
+        "functions": {
+          "total": 161,
+          "covered": 15,
+          "skipped": 0,
+          "pct": 9.32
+        },
+        "branches": {
+          "total": 69,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 7.25
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1186,
+      "covered": 489,
+      "skipped": 0,
+      "pct": 41.23
+    },
+    "statements": {
+      "total": 1273,
+      "covered": 499,
+      "skipped": 0,
+      "pct": 39.2
+    },
+    "functions": {
+      "total": 394,
+      "covered": 46,
+      "skipped": 0,
+      "pct": 11.68
+    },
+    "branches": {
+      "total": 454,
+      "covered": 72,
+      "skipped": 0,
+      "pct": 15.86
+    }
+  }
+}

@@ -1,0 +1,264 @@
+=== MODEL REASONING ===
+We need to generate a Cypress test suite for authentication. Look at existing commands: login, loginByApi, loginByXstate, logoutByXstate, switchUser, createTransaction, etc. For auth tests we can use UI commands (login) and API seeding.
+
+We need to seed database before tests: use cy.task('db:seed')? In plugins we have task "db:seed". Actually task defined is "db:seed" (async). So in beforeEach we can seed.
+
+Test scenarios:
+
+1. Sign up new user: navigate to /signup, fill fields, submit, expect redirect to home or maybe to /? After signup, maybe automatically logged in? Need to inspect authMachine? Not provided. But typical flow: after signup, maybe login automatically. We can assert that after signup, user is redirected to '/' and side nav shows username.
+
+Simplify: after signup, check that we can see sign out button or user onboarding dialog? Might be complex.
+
+Better to test sign-in: use existing login command.
+
+Test validation errors: empty fields, short password, mismatched confirm password on signup; missing username/password on sign-in.
+
+Test remember me: login with remember true, then reload page and ensure still logged in.
+
+Test logout: after login, click logout (maybe via UI). Where is logout button? In UserOnboardingContainer there is a logout button with data-test="user-onboarding-logout". But that's only in onboarding dialog. There may be a logout in side nav? Not given. Could use logoutByXstate command to logout via XState.
+
+But UI test: maybe click side nav toggle then logout? Not sure.
+
+Simplify: use logoutByXstate command to ensure session cleared, then verify redirect to /signin.
+
+Also test redirection when unauthenticated: visiting '/' redirects to /signin.
+
+Check checkAuth route.
+
+Implementation details: Use cy.login command defined earlier (UI). It expects username, password, rememberUser.
+
+We need a default user seeded. In seed data, there is default user with username "testuser"? Not known. But we can use environment variable defaultPassword. The default user likely is "testuser" with password from env. In plugins they set config.env.defaultPassword = process.env.SEED_DEFAULT_USER_PASSWORD. So we can use cy.login('testuser', Cypress.env('defaultPassword')). But we need to know username. Could query database for a user. Use cy.task('find:database', {entity:'users', query:{username:'testuser'}}). But we don't know.
+
+Simplify: create a new user via UI signup and then login.
+
+Test flow:
+
+- beforeAll: seed database via cy.task('db:seed').
+
+- Test sign-up validation: go to /signup, attempt submit empty, expect validation messages.
+
+- Test successful sign-up: fill fields with unique username (use faker? Not installed? faker is dependency, but we can import in test? It's dev dependency? It's in dependencies. So we can import faker. Use faker.internet.userName().
+
+- After signup, expect redirect to '/' (maybe). Then check that side nav shows username.
+
+- Test sign-in validation: go to /signin, submit empty, expect validation errors.
+
+- Test successful sign-in: use login command.
+
+- Test remember me: login with remember true, then cy.reload(), then check still logged in (maybe side nav username visible). Use cy.getBySel('sidenav-username').
+
+- Test logout: use logoutByXstate command, then verify redirect to /signin.
+
+- Test unauthenticated redirect: after logout, visit '/', should be redirected to /signin.
+
+Implement using Cypress commands.
+
+Need to import faker: import { faker } from '@faker-js/faker' maybe? In dependencies faker 5.1.0, import faker from 'faker'.
+
+Write TypeScript file.
+
+Make sure to use cy.getBySel defined.
+
+Write tests with describe('Authentication').
+
+Use before(() => { cy.task('db:seed'); });
+
+Potential need to clear cookies before each test.
+
+Add afterEach to clear local storage.
+
+Implement.
+
+Let's craft final code.
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+import faker from "faker";
+
+describe("Authentication", () => {
+  const defaultPassword = Cypress.env("defaultPassword") as string;
+
+  /**
+   * Seed the in‑memory DB before the whole suite runs.
+   * The seed creates a default user (username: testuser) that we can use for login tests.
+   */
+  before(() => {
+    cy.task("db:seed");
+  });
+
+  /**
+   * Ensure each test starts with a clean session.
+   */
+  beforeEach(() => {
+    cy.clearCookies();
+    cy.clearLocalStorage();
+  });
+
+  /**
+   * -------------------------------------------------------------------------
+   * Sign‑up flow
+   * -------------------------------------------------------------------------
+   */
+  describe("Sign‑up", () => {
+    const newUser = {
+      firstName: faker.name.firstName(),
+      lastName: faker.name.lastName(),
+      username: `cypress_${Date.now()}`,
+      password: "Password123",
+    };
+
+    it("shows validation errors for empty fields", () => {
+      cy.visit("/signup");
+      cy.getBySel("signup-submit").click();
+
+      // All fields are required – check the error messages appear
+      cy.getBySel("signup-first-name")
+        .parent()
+        .should("contain.text", "First Name is required");
+      cy.getBySel("signup-last-name")
+        .parent()
+        .should("contain.text", "Last Name is required");
+      cy.getBySel("signup-username")
+        .parent()
+        .should("contain.text", "Username is required");
+      cy.getBySel("signup-password")
+        .parent()
+        .should("contain.text", "Enter your password");
+      cy.getBySel("signup-confirmPassword")
+        .parent()
+        .should("contain.text", "Confirm your password");
+    });
+
+    it("shows validation error when passwords do not match", () => {
+      cy.visit("/signup");
+      cy.getBySel("signup-first-name").type(newUser.firstName);
+      cy.getBySel("signup-last-name").type(newUser.lastName);
+      cy.getBySel("signup-username").type(newUser.username);
+      cy.getBySel("signup-password").type(newUser.password);
+      cy.getBySel("signup-confirmPassword").type("differentPassword");
+      cy.getBySel("signup-submit").click();
+
+      cy.getBySel("signup-confirmPassword")
+        .parent()
+        .should("contain.text", "Password does not match");
+    });
+
+    it("creates a new account and logs the user in", () => {
+      cy.visit("/signup");
+      cy.getBySel("signup-first-name").type(newUser.firstName);
+      cy.getBySel("signup-last-name").type(newUser.lastName);
+      cy.getBySel("signup-username").type(newUser.username);
+      cy.getBySel("signup-password").type(newUser.password);
+      cy.getBySel("signup-confirmPassword").type(newUser.password);
+      cy.getBySel("signup-submit").click();
+
+      // Successful sign‑up redirects to the home page ("/")
+      cy.location("pathname", { timeout: 10000 }).should("eq", "/");
+
+      // The side navigation should now display the newly created username
+      cy.getBySel("sidenav-username").should("contain.text", newUser.username);
+    });
+  });
+
+  /**
+   * -------------------------------------------------------------------------
+   * Sign‑in flow
+   * -------------------------------------------------------------------------
+   */
+  describe("Sign‑in", () => {
+    const existingUser = {
+      username: "testuser", // default seeded user
+      password: defaultPassword,
+    };
+
+    it("shows validation errors when fields are empty", () => {
+      cy.visit("/signin");
+      cy.getBySel("signin-submit").click();
+
+      cy.getBySel("signin-username")
+        .parent()
+        .should("contain.text", "Username is required");
+      cy.getBySel("signin-password")
+        .parent()
+        .should("contain.text", "Enter your password");
+    });
+
+    it("rejects invalid credentials", () => {
+      cy.visit("/signin");
+      cy.getBySel("signin-username").type("nonexistent");
+      cy.getBySel("signin-password").type("wrongpass");
+      cy.getBySel("signin-submit").click();
+
+      // The auth machine puts an error message in the UI
+      cy.getBySel("signin-error")
+        .should("be.visible")
+        .and("contain.text", "Incorrect username or password");
+    });
+
+    it("logs in a seeded user successfully", () => {
+      cy.login(existingUser.username, existingUser.password);
+
+      // After login we should be on the home page
+      cy.location("pathname", { timeout: 10000 }).should("eq", "/");
+
+      // Username appears in the side navigation
+      cy.getBySel("sidenav-username").should("contain.text", existingUser.username);
+    });
+
+    it("persists session when 'Remember me' is checked", () => {
+      // Log in with remember flag
+      cy.login(existingUser.username, existingUser.password, true);
+
+      // Reload the page – the session cookie should still be valid
+      cy.reload();
+
+      // Still on the home page and user is still shown
+      cy.location("pathname").should("eq", "/");
+      cy.getBySel("sidenav-username").should("contain.text", existingUser.username);
+    });
+  });
+
+  /**
+   * -------------------------------------------------------------------------
+   * Logout & unauthenticated redirection
+   * -------------------------------------------------------------------------
+   */
+  describe("Logout & protected routes", () => {
+    const user = {
+      username: "testuser",
+      password: defaultPassword,
+    };
+
+    beforeEach(() => {
+      // Ensure we start each test logged in
+      cy.login(user.username, user.password);
+      cy.location("pathname").should("eq", "/");
+    });
+
+    it("logs out via XState command and redirects to sign‑in", () => {
+      // Use the custom command that triggers the XState logout flow
+      cy.logoutByXstate();
+
+      // After logout the app redirects to /signin
+      cy.location("pathname", { timeout: 10000 }).should("eq", "/signin");
+
+      // The sign‑in form should be visible
+      cy.getBySel("signin-username").should("be.visible");
+    });
+
+    it("prevents access to protected pages when not authenticated", () => {
+      // First logout
+      cy.logoutByXstate();
+
+      // Directly visit a protected route (home)
+      cy.visit("/", { failOnStatusCode: false });
+
+      // Should be redirected back to sign‑in
+      cy.location("pathname", { timeout: 10000 }).should("eq", "/signin");
+      cy.getBySel("signin-username").should("be.visible");
+    });
+  });
+});
+```

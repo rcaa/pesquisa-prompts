@@ -1,0 +1,560 @@
+{
+  "mode": "suite",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-24T01:07:18.173Z",
+  "specsCount": 7,
+  "specs": [
+    {
+      "specFile": "auth.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": false,
+        "unresolvedImports": [
+          {
+            "import": "@faker-js/faker",
+            "reason": "uninstalled_package"
+          }
+        ]
+      },
+      "level3_execution": {
+        "executed": false,
+        "exitCode": 1,
+        "testsDeclared": 6,
+        "testsTotal": 0,
+        "testsPassed": 0,
+        "testsFailed": 0,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "errorSnippet": "alworld-app/cypress/tests/ui'\u001b[31m\u001b[39m\n\u001b[31m\u001b[33mresolve '@faker-js/faker' in '/opt/packt-rwa/cypress-realworld-app/cypress/tests/ui'\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m  Parsed request is a module\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m  using description file: /opt/packt-rwa/cypress-realworld-app/package.json (relative path: ./cypress/tests/ui)\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m    Field 'browser' doesn't contain a valid alias configuration\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m    Looked for and couldn't find the file at the following paths:\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m[/opt/packt-rwa/cypress-realworld-app/cypress/tests/ui/node_modules]\u001b[31m\u001b[39m\n\u001b[31m\u001b[33m[/opt",
+        "testDetails": []
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": null
+    },
+    {
+      "specFile": "bankaccounts.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 5,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 0,
+        "testsFailed": 5,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 5,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 5
+        },
+        "testDetails": [
+          {
+            "title": "Bank Accounts should display a list of bank accounts for the logged‑in user",
+            "passed": false,
+            "durationMs": 5839,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<body>' to contain 'Bank Accounts'"
+          },
+          {
+            "title": "Bank Accounts should allow the user to create a new bank account",
+            "passed": false,
+            "durationMs": 5122,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<body>' to contain 'Bank Accounts'"
+          },
+          {
+            "title": "Bank Accounts should validate the bank account creation form",
+            "passed": false,
+            "durationMs": 5123,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<body>' to contain 'Bank Accounts'"
+          },
+          {
+            "title": "Bank Accounts should allow the user to soft‑delete a bank account",
+            "passed": false,
+            "durationMs": 5167,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<body>' to contain 'Bank Accounts'"
+          },
+          {
+            "title": "Bank Accounts should display the empty state when a user has no bank accounts",
+            "passed": false,
+            "durationMs": 5102,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected 201 to equal 200"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 472,
+          "skipped": 0,
+          "pct": 39.93
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 480,
+          "skipped": 0,
+          "pct": 37.59
+        },
+        "functions": {
+          "total": 395,
+          "covered": 35,
+          "skipped": 0,
+          "pct": 8.86
+        },
+        "branches": {
+          "total": 460,
+          "covered": 40,
+          "skipped": 0,
+          "pct": 8.7
+        }
+      }
+    },
+    {
+      "specFile": "new-transaction.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 3,
+        "testsDeclared": 3,
+        "testsTotal": 3,
+        "testsPassed": 0,
+        "testsFailed": 3,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 3,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 3
+        },
+        "testDetails": [
+          {
+            "title": "New Transaction should prevent submission when required fields are empty",
+            "passed": false,
+            "durationMs": 1825,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "New Transaction should create a payment transaction successfully",
+            "passed": false,
+            "durationMs": 608,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "New Transaction should create a request transaction successfully",
+            "passed": false,
+            "durationMs": 493,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 468,
+          "skipped": 0,
+          "pct": 39.59
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 475,
+          "skipped": 0,
+          "pct": 37.2
+        },
+        "functions": {
+          "total": 395,
+          "covered": 33,
+          "skipped": 0,
+          "pct": 8.35
+        },
+        "branches": {
+          "total": 460,
+          "covered": 31,
+          "skipped": 0,
+          "pct": 6.74
+        }
+      }
+    },
+    {
+      "specFile": "notifications.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 3,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Notifications shows the correct unread notifications badge count",
+            "passed": false,
+            "durationMs": 193,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.request()` failed on:\n\nhttp://localhost:3001/login\n\nThe response we received from your web server was:\n\n  > 401: Unauthorized\n\nThis was considered a failure because the status code was not `2xx` or `3xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n\n-----------------------------------------------------------\n\nThe request we sent was:\n\nMethod: P"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 330,
+          "skipped": 0,
+          "pct": 54.28
+        },
+        "statements": {
+          "total": 657,
+          "covered": 335,
+          "skipped": 0,
+          "pct": 50.99
+        },
+        "functions": {
+          "total": 161,
+          "covered": 15,
+          "skipped": 0,
+          "pct": 9.32
+        },
+        "branches": {
+          "total": 69,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 7.25
+        }
+      }
+    },
+    {
+      "specFile": "transaction-feeds.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 10,
+        "testsDeclared": 10,
+        "testsTotal": 10,
+        "testsPassed": 0,
+        "testsFailed": 10,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 10,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 10
+        },
+        "testDetails": [
+          {
+            "title": "Transaction Feeds Feed navigation shows the public feed by default and can navigate to contacts and personal feeds",
+            "passed": false,
+            "durationMs": 1808,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction Feeds Pagination loads next page in the public feed",
+            "passed": false,
+            "durationMs": 593,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction Feeds Pagination loads next page in the contacts feed",
+            "passed": false,
+            "durationMs": 498,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction Feeds Pagination loads next page in the personal feed",
+            "passed": false,
+            "durationMs": 500,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction Feeds Date‑range filter applies a date range and displays the selected range in the chip",
+            "passed": false,
+            "durationMs": 557,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction Feeds Date‑range filter clears the date range filter",
+            "passed": false,
+            "durationMs": 505,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction Feeds Amount‑range filter sets a custom amount range and reflects it in the chip label",
+            "passed": false,
+            "durationMs": 492,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction Feeds Amount‑range filter clears the amount range filter",
+            "passed": false,
+            "durationMs": 542,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction Feeds Mobile drawer behavior opens and closes the date‑range filter drawer",
+            "passed": false,
+            "durationMs": 556,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction Feeds Mobile drawer behavior opens and closes the amount‑range filter drawer",
+            "passed": false,
+            "durationMs": 568,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 468,
+          "skipped": 0,
+          "pct": 39.59
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 475,
+          "skipped": 0,
+          "pct": 37.2
+        },
+        "functions": {
+          "total": 395,
+          "covered": 33,
+          "skipped": 0,
+          "pct": 8.35
+        },
+        "branches": {
+          "total": 460,
+          "covered": 31,
+          "skipped": 0,
+          "pct": 6.74
+        }
+      }
+    },
+    {
+      "specFile": "transaction-view.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction View should display transaction details when a transaction is selected",
+            "passed": false,
+            "durationMs": 1868,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 468,
+          "skipped": 0,
+          "pct": 39.59
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 475,
+          "skipped": 0,
+          "pct": 37.2
+        },
+        "functions": {
+          "total": 395,
+          "covered": 33,
+          "skipped": 0,
+          "pct": 8.35
+        },
+        "branches": {
+          "total": 460,
+          "covered": 31,
+          "skipped": 0,
+          "pct": 6.74
+        }
+      }
+    },
+    {
+      "specFile": "user-settings.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "User Settings renders the settings form pre‑filled with the current user data",
+            "passed": false,
+            "durationMs": 1761,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 468,
+          "skipped": 0,
+          "pct": 39.59
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 475,
+          "skipped": 0,
+          "pct": 37.2
+        },
+        "functions": {
+          "total": 395,
+          "covered": 33,
+          "skipped": 0,
+          "pct": 8.35
+        },
+        "branches": {
+          "total": 460,
+          "covered": 31,
+          "skipped": 0,
+          "pct": 6.74
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1186,
+      "covered": 471,
+      "skipped": 0,
+      "pct": 39.71
+    },
+    "statements": {
+      "total": 1273,
+      "covered": 479,
+      "skipped": 0,
+      "pct": 37.63
+    },
+    "functions": {
+      "total": 394,
+      "covered": 34,
+      "skipped": 0,
+      "pct": 8.63
+    },
+    "branches": {
+      "total": 454,
+      "covered": 35,
+      "skipped": 0,
+      "pct": 7.71
+    }
+  }
+}

@@ -1,0 +1,88 @@
+### Reasoning for Test Suite Design
+
+1.  **Setup & Teardown**: Use `cy.task("db:seed")` to ensure a clean state before the test suite runs. Use `cy.loginByXstate` for authentication, as it is the established pattern in the provided `commands.ts`.
+2.  **Navigation**: The application uses `react-router-dom`. To test the transaction detail view, I will navigate to `/transaction/:transactionId`. I will use `cy.database` to find a specific transaction ID to ensure the test is dynamic and not reliant on hardcoded IDs that might change.
+3.  **Core Workflows**:
+    *   **Viewing**: Assert that the transaction details (amount, title, description) are rendered.
+    *   **Liking**: Click the like button and assert the count increments or the button becomes disabled (as per `TransactionDetail.tsx` logic).
+    *   **Commenting**: Use `cy.getBySel` to target the comment input, type a message, and submit. Assert the comment appears in the list.
+    *   **Request Handling**: Identify a transaction that is a "request" (using `cy.database` to filter for `status: 'pending'`). Assert that "Accept" and "Reject" buttons are visible and functional.
+4.  **Selectors**: Use the custom `cy.getBySel` command defined in `cypress/support/commands.ts` to interact with `data-test` attributes.
+5.  **Environment**: The test will run against the `apiUrl` defined in `cypress.json` (`http://localhost:3001`).
+
+---
+
+### Cypress Test Suite: `cypress/tests/ui/transaction-view.spec.ts`
+
+```typescript
+describe("Transaction View", () => {
+  beforeEach(() => {
+    cy.task("db:seed");
+    cy.loginByXstate("Kathryn_Koss");
+  });
+
+  it("should display transaction details and allow user interaction", () => {
+    // Find a transaction to view
+    cy.database("find", "transactions", { senderId: "5qYwJ174" }).then((transaction: any) => {
+      cy.visit(`/transaction/${transaction.id}`);
+
+      // Assert details are visible
+      cy.getBySel("transaction-detail-header").should("be.visible");
+      cy.getBySel(`transaction-item-${transaction.id}`).should("be.visible");
+    });
+  });
+
+  it("should allow a user to like a transaction", () => {
+    cy.database("find", "transactions", { senderId: "5qYwJ174" }).then((transaction: any) => {
+      cy.visit(`/transaction/${transaction.id}`);
+
+      cy.getBySel(`transaction-like-button-${transaction.id}`).click();
+      
+      // Assert button becomes disabled after liking
+      cy.getBySel(`transaction-like-button-${transaction.id}`).should("be.disabled");
+    });
+  });
+
+  it("should allow a user to comment on a transaction", () => {
+    const commentText = "Great job!";
+    cy.database("find", "transactions", { senderId: "5qYwJ174" }).then((transaction: any) => {
+      cy.visit(`/transaction/${transaction.id}`);
+
+      cy.getBySel(`transaction-comment-input-${transaction.id}`)
+        .type(`${commentText}{enter}`);
+
+      // Assert comment appears in the list
+      cy.getBySelLike("comment-list-item").should("contain", commentText);
+    });
+  });
+
+  it("should allow a user to accept a payment request", () => {
+    // Find a pending request transaction
+    cy.database("find", "transactions", { status: "pending" }).then((transaction: any) => {
+      cy.visit(`/transaction/${transaction.id}`);
+
+      // Assert action buttons are present
+      cy.getBySel(`transaction-accept-request-${transaction.id}`).should("be.visible");
+      cy.getBySel(`transaction-reject-request-${transaction.id}`).should("be.visible");
+
+      // Accept the request
+      cy.getBySel(`transaction-accept-request-${transaction.id}`).click();
+
+      // Assert buttons are removed after action
+      cy.getBySel(`transaction-accept-request-${transaction.id}`).should("not.exist");
+    });
+  });
+
+  it("should allow a user to reject a payment request", () => {
+    cy.database("find", "transactions", { status: "pending" }).then((transaction: any) => {
+      cy.visit(`/transaction/${transaction.id}`);
+
+      // Reject the request
+      cy.getBySel(`transaction-reject-request-${transaction.id}`).click();
+
+      // Assert buttons are removed after action
+      cy.getBySel(`transaction-reject-request-${transaction.id}`).should("not.exist");
+    });
+  });
+});
+```

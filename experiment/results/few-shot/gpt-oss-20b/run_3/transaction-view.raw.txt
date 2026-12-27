@@ -1,0 +1,175 @@
+=== MODEL REASONING ===
+Need to write tests for transaction view: view details, like, comment, accept/reject request. Use custom commands: login, createTransaction, etc. Use cy.task db:seed? plugin has db:seed. Use cy.login. Use cy.getBySel. Use data-test selectors from components: transaction-item-${id}, transaction-like-button-${id}, transaction-like-count-${id}, transaction-accept-request-${id}, transaction-reject-request-${id}, transaction-comment-input-${id}. Also need to navigate to transaction detail page: maybe route /transactions/:id. Use cy.visit(`/transactions/${id}`). Use createTransaction command to create a transaction between two users. Use switchUser to test request acceptance. Let's write tests.
+
+We'll seed database, login as user1, create transaction to user2. Then visit detail page, assert description, amount, likes count 0, like button enabled. Click like, wait for like API? There's like route POST /likes/:transactionId. But custom command createTransaction uses service. For like, we can use cy.getBySel(`transaction-like-button-${id}`).click(); then wait for like? We can stub route: cy.route("POST", "/likes/*").as("likeTransaction"); then wait. Similarly comment: use form input, submit, wait POST /comments/:transactionId. Use cy.route("POST", "/comments/*").as("commentTransaction");.
+
+For request acceptance: create transaction with type REQUEST? transactionType maybe "REQUEST". In createTransaction command, payload includes transactionType. We'll create transaction with type REQUEST from user1 to user2. Then login as user2, visit detail, accept request: click accept button. Wait PATCH /transactions/:id. Use cy.route("PATCH", "/transactions/*").as("updateTransaction");.
+
+Also test reject.
+
+Let's write tests.
+
+Use beforeEach to seed and login. Use cy.task("db:seed")? plugin has "db:seed". Use cy.task("db:seed")? In plugin, task name is "db:seed". So cy.task("db:seed") returns data. We'll call beforeEach.
+
+Also need to use cy.loginByApi? We'll use cy.login.
+
+Let's write.
+
+
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+import { TransactionRequestStatus } from "../../src/models";
+
+describe("Transaction View", () => {
+  const userA = { username: "alice", password: "password" };
+  const userB = { username: "bob", password: "password" };
+
+  // Helper to create a transaction via the UI service
+  const createTransaction = (payload: any) => {
+    cy.createTransaction(payload);
+  };
+
+  beforeEach(() => {
+    // Reset the database to a known state
+    cy.task("db:seed");
+
+    // Login as Alice before each test
+    cy.login(userA.username, userA.password);
+  });
+
+  context("Viewing a transaction", () => {
+    let transactionId: string;
+
+    beforeEach(() => {
+      // Create a simple transfer transaction from Alice to Bob
+      createTransaction({
+        transactionType: "TRANSFER",
+        sender: { id: "alice" },
+        receiver: { id: "bob" },
+        amount: 5000, // $50.00
+        description: "Lunch payment",
+      });
+
+      // Grab the transaction id from the list
+      cy.getBySelLike("transaction-item")
+        .contains("Lunch payment")
+        .invoke("attr", "data-test")
+        .then((attr) => {
+          // data-test is like transaction-item-<id>
+          transactionId = attr?.split("-").pop() as string;
+        });
+    });
+
+    it("shows the transaction details correctly", () => {
+      cy.visit(`/transactions/${transactionId}`);
+
+      // Header
+      cy.getBySel("transaction-detail-header")
+        .should("be.visible")
+        .and("contain", "Transaction Detail");
+
+      // Description
+      cy.getBySel(`transaction-item-${transactionId}`)
+        .find("p")
+        .should("contain", "Lunch payment");
+
+      // Amount
+      cy.getBySel(`transaction-item-${transactionId}`)
+        .find("[data-test=transaction-amount]")
+        .should("contain", "$50.00");
+
+      // Like count starts at 0
+      cy.getBySel(`transaction-like-count-${transactionId}`)
+        .should("contain", "0");
+    });
+  });
+
+  context("Liking a transaction", () => {
+    let transactionId: string;
+
+    beforeEach(() => {
+      // Create a transaction to like
+      createTransaction({
+        transactionType: "TRANSFER",
+        sender: { id: "alice" },
+        receiver: { id: "bob" },
+        amount: 2000,
+        description: "Coffee",
+      });
+
+      cy.getBySelLike("transaction-item")
+        .contains("Coffee")
+        .invoke("attr", "data-test")
+        .then((attr) => {
+          transactionId = attr?.split("-").pop() as string;
+        });
+
+      // Stub the like API
+      cy.route("POST", `/likes/${transactionId}`).as("likeTransaction");
+    });
+
+    it("increments the like count when liked", () => {
+      cy.visit(`/transactions/${transactionId}`);
+
+      // Like button should be enabled
+      cy.getBySel(`transaction-like-button-${transactionId}`)
+        .should("be.enabled")
+        .click();
+
+      cy.wait("@likeTransaction").its("status").should("eq", 200);
+
+      // Like count should now be 1
+      cy.getBySel(`transaction-like-count-${transactionId}`)
+        .should("contain", "1");
+
+      // Button should be disabled after liking
+      cy.getBySel(`transaction-like-button-${transactionId}`)
+        .should("be.disabled");
+    });
+  });
+
+  context("Commenting on a transaction", () => {
+    let transactionId: string;
+
+    beforeEach(() => {
+      // Create a transaction to comment on
+      createTransaction({
+        transactionType: "TRANSFER",
+        sender: { id: "alice" },
+        receiver: { id: "bob" },
+        amount: 1500,
+        description: "Book",
+      });
+
+      cy.getBySelLike("transaction-item")
+        .contains("Book")
+        .invoke("attr", "data-test")
+        .then((attr) => {
+          transactionId = attr?.split("-").pop() as string;
+        });
+
+      // Stub the comment API
+      cy.route("POST", `/comments/${transactionId}`).as("commentTransaction");
+    });
+
+    it("adds a comment and displays it", () => {
+      cy.visit(`/transactions/${transactionId}`);
+
+      const commentText = "Thanks for the book!";
+
+      cy.getBySel(`transaction-comment-input-${transactionId}`)
+        .type(commentText)
+        .should("have.value", commentText);
+
+      cy.getBySel(`transaction-comment-input-${transactionId}`)
+        .closest("form")
+        .submit();
+
+      cy.wait("@commentTransaction").its("status").should("eq", 200);
+
+      // The comment should appear in the list
+      cy.getBySelLike("comment-list-item")
+        .should("contain", commentText

@@ -1,0 +1,93 @@
+An analysis of the application and testing requirements shows:
+- **Routing & Backend**: User update uses `PATCH /users/:userId` (mounted via `user-routes.ts`). Cypress 5's `cy.server()` and `cy.route("PATCH", "/users/*").as("updateUser")` can intercept and assert the 204 response.
+- **Authentication & Setup**: `cy.task("db:seed")` resets the test database before each test. `cy.database("find", "users")` retrieves the seed user and `cy.loginByXstate(user.username)` authenticates the session before navigating to `/user/settings`.
+- **Form Selectors**:
+  - Form container: `[data-test="user-settings-form"]`
+  - Input fields: `user-settings-firstName-input`, `user-settings-lastName-input`, `user-settings-email-input`, and `user-settings-phoneNumber-input` (assigned via `inputProps` on Material-UI `TextField`)
+  - Validation error helper texts: Material-UI generates IDs `#${id}-helper-text` (e.g., `#user-settings-firstName-input-helper-text`)
+  - Submit button: `[data-test="user-settings-submit"]`
+- **Scenarios Covered**:
+  1. Rendering the user settings form with all fields and the submit button.
+  2. Form validation error states for required and format-restricted fields (first name, last name, email, phone number) and asserting that the submit button is disabled when the form is invalid.
+  3. Updating user profile attributes (first name, last name, email, phone number), submitting the form, and asserting the `PATCH` API request returns status 204.
+
+Here is the complete acceptance test suite for `cypress/tests/ui/user-settings.spec.ts`:
+
+```typescript
+import { User } from "../../../src/models";
+
+describe("User Settings", function () {
+  beforeEach(function () {
+    cy.task("db:seed");
+
+    cy.server();
+    cy.route("PATCH", "/users/*").as("updateUser");
+
+    cy.database("find", "users").then((user: User) => {
+      cy.loginByXstate(user.username);
+    });
+
+    cy.visit("/user/settings");
+  });
+
+  it("renders the user settings form", function () {
+    cy.getBySel("user-settings-form").should("be.visible");
+    cy.getBySel("user-settings-firstName-input").should("be.visible");
+    cy.getBySel("user-settings-lastName-input").should("be.visible");
+    cy.getBySel("user-settings-email-input").should("be.visible");
+    cy.getBySel("user-settings-phoneNumber-input").should("be.visible");
+    cy.getBySel("user-settings-submit").should("be.visible");
+  });
+
+  it("should display user setting form errors", function () {
+    cy.getBySel("user-settings-firstName-input").clear();
+    cy.get("#user-settings-firstName-input-helper-text").should(
+      "contain",
+      "Enter a first name"
+    );
+
+    cy.getBySel("user-settings-lastName-input").clear();
+    cy.get("#user-settings-lastName-input-helper-text").should(
+      "contain",
+      "Enter a last name"
+    );
+
+    cy.getBySel("user-settings-email-input").clear();
+    cy.get("#user-settings-email-input-helper-text").should(
+      "contain",
+      "Enter an email address"
+    );
+
+    cy.getBySel("user-settings-email-input").type("abc");
+    cy.get("#user-settings-email-input-helper-text").should(
+      "contain",
+      "Must contain a valid email address"
+    );
+
+    cy.getBySel("user-settings-phoneNumber-input").clear();
+    cy.get("#user-settings-phoneNumber-input-helper-text").should(
+      "contain",
+      "Enter a phone number"
+    );
+
+    cy.getBySel("user-settings-phoneNumber-input").type("abc");
+    cy.get("#user-settings-phoneNumber-input-helper-text").should(
+      "contain",
+      "Phone number is not valid"
+    );
+
+    cy.getBySel("user-settings-submit").should("be.disabled");
+  });
+
+  it("updates first name, last name, email and phone number", function () {
+    cy.getBySel("user-settings-firstName-input").clear().type("New First Name");
+    cy.getBySel("user-settings-lastName-input").clear().type("New Last Name");
+    cy.getBySel("user-settings-email-input").clear().type("email@email.com");
+    cy.getBySel("user-settings-phoneNumber-input").clear().type("6155551212");
+
+    cy.getBySel("user-settings-submit").click();
+
+    cy.wait("@updateUser").its("status").should("equal", 204);
+  });
+});
+```

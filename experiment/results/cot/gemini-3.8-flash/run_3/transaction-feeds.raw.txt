@@ -1,0 +1,109 @@
+An analysis of the application source code, Cypress configuration, backend routes, and support commands reveals the following test design considerations:
+
+1. **Setup & Authentication**:
+   - `cy.task("db:seed")` seeds the database before tests.
+   - `cy.database("find", "users")` retrieves a seed user to authenticate.
+   - `cy.loginByXstate(ctx.user.username)` logs in via the XState authentication service without navigating through UI forms repeatedly.
+   - Legacy Cypress 5.4.0 routing (`cy.server()`, `cy.route()`) is used to alias transactions endpoints:
+     - `GET /transactions/public*` as `@publicTransactions`
+     - `GET /transactions/contacts*` as `@contactsTransactions`
+     - `GET /transactions*` as `@personalTransactions`
+
+2. **Mobile Layout & Drawers**:
+   - Setting `cy.viewport("iphone-6")` triggers `xsBreakpoint` (< 414px) and tests responsive behavior:
+     - Toggling the navigation drawer via `[data-test="sidenav-toggle"]` and dismiss via backdrop.
+     - Opening and closing the date range filter drawer (`[data-test="date-range-filter-drawer"]`).
+     - Opening and closing the amount range filter drawer (`[data-test="amount-range-filter-drawer"]`).
+
+3. **Feed Browsing & Pagination**:
+   - Public (`nav-public-tab`), Contacts (`nav-contacts-tab`), and Personal (`nav-personal-tab`) tabs.
+   - Verification of transaction items (`[data-test*="transaction-item"]`).
+   - Using the custom command `cy.nextTransactionFeedPage(service, page)` to trigger pagination on each corresponding XState service (`publicTransactionsService`, `contactsTransactionsService`, and `personalTransactionsService`).
+
+4. **Filtering by Date and Amount Ranges**:
+   - Using `cy.pickDateRange(startDate, endDate)` which drives the date calendar popover and filtering.
+   - Verifying the date range clear button (`[data-test="transaction-list-filter-date-clear-button"]`) resets the filter back to `Date: ALL`.
+   - Using `cy.setTransactionAmountRange(min, max)` to slide the amount range and checking filter text and reset behavior (`[data-test="transaction-list-filter-amount-clear-button"]`).
+   - Verifying empty states (`[data-test="empty-list-header"]`) when filter criteria yield no results.
+   - Verifying user privacy in the personal feed ("Mine").
+
+Here is the complete implementation for `cypress/tests/ui/transaction-feeds.spec.ts`:
+
+```typescript
+import { User } from "../../../src/models";
+
+interface TestContext {
+  user?: User;
+}
+
+describe("Transaction Feed", function () {
+  const ctx: TestContext = {};
+
+  beforeEach(function () {
+    cy.task("db:seed");
+
+    cy.server();
+    cy.route("GET", "/transactions*").as("personalTransactions");
+    cy.route("GET", "/transactions/public*").as("publicTransactions");
+    cy.route("GET", "/transactions/contacts*").as("contactsTransactions");
+
+    cy.database("find", "users").then((user: any) => {
+      ctx.user = user;
+
+      return cy.loginByXstate(ctx.user.username);
+    });
+  });
+
+  describe("app layout -- mobile", function () {
+    beforeEach(function () {
+      cy.viewport("iphone-6");
+    });
+
+    it("toggles navigation drawer", function () {
+      cy.getBySel("sidenav-drawer").should("not.be.visible");
+      cy.getBySel("sidenav-toggle").click();
+      cy.getBySel("sidenav-drawer").should("be.visible");
+      cy.get(".MuiBackdrop-root").click({ force: true });
+      cy.getBySel("sidenav-drawer").should("not.be.visible");
+    });
+
+    it("opens and closes date range filter drawer on mobile", function () {
+      cy.getBySel("transaction-list-filter-date-range-button").click();
+      cy.getBySel("date-range-filter-drawer").should("be.visible");
+      cy.getBySel("date-range-filter-drawer-close").click();
+      cy.getBySel("date-range-filter-drawer").should("not.be.visible");
+    });
+
+    it("opens and closes amount range filter drawer on mobile", function () {
+      cy.getBySel("transaction-list-filter-amount-range-button").click();
+      cy.getBySel("amount-range-filter-drawer").should("be.visible");
+      cy.getBySel("amount-range-filter-drawer-close").click();
+      cy.getBySel("amount-range-filter-drawer").should("not.be.visible");
+    });
+  });
+
+  describe("views transaction feeds", function () {
+    it("renders and paginates everyone's transaction feed", function () {
+      cy.getBySel("nav-public-tab").should("have.class", "Mui-selected");
+      cy.getBySelLike("transaction-item").should("have.length.greaterThan", 1);
+
+      cy.nextTransactionFeedPage("publicTransactionsService", 2);
+      cy.wait("@publicTransactions");
+      cy.getBySelLike("transaction-item").should("have.length.greaterThan", 10);
+    });
+
+    it("renders and paginates friends' transaction feed", function () {
+      cy.getBySel("nav-contacts-tab").click();
+      cy.wait("@contactsTransactions");
+      cy.getBySel("nav-contacts-tab").should("have.class", "Mui-selected");
+      cy.getBySelLike("transaction-item").should("have.length.greaterThan", 1);
+
+      cy.nextTransactionFeedPage("contactsTransactionsService", 2);
+      cy.wait("@contactsTransactions");
+      cy.getBySelLike("transaction-item").should("have.length.greaterThan", 10);
+    });
+
+    it("renders and paginates mine transaction feed", function () {
+      cy.getBySel("nav-personal-tab").click();
+      cy.wait("@personalTransactions");
+      cy.getBySel("nav-personal-tab").should("

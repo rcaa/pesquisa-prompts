@@ -1,0 +1,215 @@
+=== MODEL REASONING ===
+Need to write tests using Cypress 5.4.0. Use custom commands: login, database, etc. Use selectors data-test. Need to seed database before tests. Use beforeEach to login. Use cy.database('find', 'bankAccounts', ...) maybe. For bank accounts, need to test listing, create, validation, delete, empty state. Use cy.getBySel etc. Use cy.login. Use cy.createTransaction? Not needed. Use cy.getBySel('bankaccount-new') etc. For empty state, need to delete all accounts. Use API to delete? Use database to get accounts and delete via UI. Use cy.getBySel('bankaccount-delete').click().
+
+Also test onboarding: when no accounts, show empty list with header "No Bank Accounts". Also maybe onboarding message? Not in code. Just empty list.
+
+Use cy.percySnapshot? optional.
+
+Write tests: describe('Bank Accounts', () => { before(() => { cy.task('db:seed'); }); beforeEach(() => { cy.login('user1', 'password'); }); etc.
+
+Need to use cy.database('find', 'bankAccounts', { userId: 1 })? The testdata route returns all entities. Use find:database to filter. Use query payload: { entity: 'bankAccounts', query: { userId: 1 } }. But the plugin expects operation 'find:database' with params {entity, query}. So cy.database('find', 'bankAccounts', { userId: 1 }) will call task. Good.
+
+For create test: fill form fields: bankaccount-bankName-input, routingNumber-input, accountNumber-input. Use cy.getBySel('bankaccount-bankName-input').type('First Bank'); etc. Then click submit. Wait for API? The createBankAccountService sends XState event; no network call? But backend route exists. The UI will send XState event which triggers API call. We can wait for network: cy.wait('@createBankAccount')? Not defined. But we can use cy.server() and cy.route('POST', '/bankAccounts').as('createBankAccount'). Then after submit, wait. Use cy.wait('@createBankAccount').then(() => { cy.getBySel('bankaccount-list-item-...').should('exist'); });
+
+But we don't know id. We can check list length increased.
+
+For delete: click delete button, confirm? No confirm. After click, account is soft-deleted; UI shows "(Deleted)" and delete button removed. So we can assert that the list item text contains "(Deleted)" and delete button not present.
+
+For empty state: delete all accounts via UI or API. Use cy.database('find', 'bankAccounts', { userId: 1 }) to get list, then iterate and delete via UI. Then assert empty list header.
+
+Also test validation: try submit empty form, expect error messages. Use cy.getBySel('bankaccount-submit').should('be.disabled'). Or try typing invalid values and check helperText.
+
+Let's craft tests.
+
+Use cy.getBySel('bankaccount-new').click() to go to form.
+
+Use cy.getBySel('bankaccount-form').
+
+Use cy.getBySel('bankaccount-submit').
+
+Use cy.getBySel('bankaccount-bankName-input') etc.
+
+Use cy.getBySel('bankaccount-list-item-'). Should exist.
+
+Use cy.getBySel('bankaccount-delete').
+
+Use cy.getBySel('empty-list-header').
+
+Ok.
+
+Let's write file.
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+// cypress/tests/ui/bankaccounts.spec.ts
+// Acceptance tests for the Bank Accounts feature
+
+describe('Bank Accounts', () => {
+  const user = { username: 'user1', password: 'password' };
+
+  // Seed the database once before all tests
+  before(() => {
+    cy.task('db:seed');
+  });
+
+  // Login before each test
+  beforeEach(() => {
+    cy.login(user.username, user.password);
+  });
+
+  /**
+   * Helper to delete all bank accounts for the current user via the UI
+   */
+  const deleteAllAccounts = () => {
+    cy.database('find', 'bankAccounts', { userId: 1 }).then((accounts) => {
+      accounts.forEach((account: any) => {
+        cy.getBySel(`bankaccount-list-item-${account.id}`)
+          .within(() => {
+            cy.getBySel('bankaccount-delete').click();
+          })
+          .then(() => {
+            // Wait for the soft‑delete to propagate
+            cy.wait(200);
+          });
+      });
+    });
+  };
+
+  it('shows an empty list when the user has no bank accounts', () => {
+    deleteAllAccounts();
+
+    cy.visit('/bankaccounts');
+    cy.getBySel('empty-list-header')
+      .should('be.visible')
+      .and('contain.text', 'No Bank Accounts');
+  });
+
+  it('allows the user to create a new bank account', () => {
+    // Ensure we start from a clean state
+    deleteAllAccounts();
+
+    cy.visit('/bankaccounts');
+    cy.getBySel('bankaccount-new').click();
+
+    // Intercept the POST request to /bankAccounts
+    cy.server();
+    cy.route('POST', '/bankAccounts').as('createBankAccount');
+
+    // Fill the form
+    cy.getBySel('bankaccount-bankName-input').type('First Bank');
+    cy.getBySel('bankaccount-routingNumber-input').type('123456789');
+    cy.getBySel('bankaccount-accountNumber-input').type('9876543210');
+
+    // Submit
+    cy.getBySel('bankaccount-submit').should('not.be.disabled').click();
+
+    // Wait for the API call
+    cy.wait('@createBankAccount').its('status').should('eq', 200);
+
+    // Verify the new account appears in the list
+    cy.getBySel('bankaccount-list-item-').should('have.length', 1);
+    cy.getBySel('bankaccount-list-item-')
+      .first()
+      .within(() => {
+        cy.contains('First Bank');
+      });
+  });
+
+  it('validates the bank account form fields', () => {
+    cy.visit('/bankaccounts/new');
+
+    // Intercept the POST request to /bankAccounts
+    cy.server();
+    cy.route('POST', '/bankAccounts').as('createBankAccount');
+
+    // Submit empty form
+    cy.getBySel('bankaccount-submit').should('be.disabled');
+
+    // Enter invalid routing number (too short)
+    cy.getBySel('bankaccount-routingNumber-input').type('123');
+    cy.getBySel('bankaccount-routingNumber-input')
+      .parent()
+      .within(() => {
+        cy.get('.MuiFormHelperText-root')
+          .should('be.visible')
+          .and('contain.text', 'Must contain a valid routing number');
+      });
+
+    // Enter invalid account number (too short)
+    cy.getBySel('bankaccount-accountNumber-input').type('12345');
+    cy.getBySel('bankaccount-accountNumber-input')
+      .parent()
+      .within(() => {
+        cy.get('.MuiFormHelperText-root')
+          .should('be.visible')
+          .and('contain.text', 'Must contain at least 9 digits');
+      });
+
+    // Enter a valid bank name
+    cy.getBySel('bankaccount-bankName-input').type('Bank');
+    cy.getBySel('bankaccount-bankName-input')
+      .parent()
+      .within(() => {
+        cy.get('.MuiFormHelperText-root')
+          .should('be.visible')
+          .and('contain.text', 'Must contain at least 5 characters');
+      });
+
+    // Now fill all fields correctly
+    cy.getBySel('bankaccount-bankName-input').clear().type('First Bank');
+    cy.getBySel('bankaccount-routingNumber-input').clear().type('123456789');
+    cy.getBySel('bankaccount-accountNumber-input').clear().type('9876543210');
+
+    // Submit should now be enabled
+    cy.getBySel('bankaccount-submit').should('not.be.disabled').click();
+
+    // Wait for the API call
+    cy.wait('@createBankAccount').its('status').should('eq', 200);
+
+    // Verify the new account appears
+    cy.getBySel('bankaccount-list-item-').should('have.length', 1);
+  });
+
+  it('soft‑deletes a bank account and updates the UI', () => {
+    // Ensure there is at least one account
+    deleteAllAccounts();
+    cy.visit('/bankaccounts');
+    cy.getBySel('bankaccount-new').click();
+
+    cy.server();
+    cy.route('POST', '/bankAccounts').as('createBankAccount');
+
+    cy.getBySel('bankaccount-bankName-input').type('Delete Me Bank');
+    cy.getBySel('bankaccount-routingNumber-input').type('123456789');
+    cy.getBySel('bankaccount-accountNumber-input').type('9876543210');
+    cy.getBySel('bankaccount-submit').click();
+    cy.wait('@createBankAccount');
+
+    // Now delete the account
+    cy.getBySel('bankaccount-delete').click();
+
+    // The account should now show "(Deleted)" and no delete button
+    cy.getBySel('bankaccount-list-item-')
+      .first()
+      .within(() => {
+        cy.contains('(Deleted)');
+        cy.getBySel('bankaccount-delete').should('not.exist');
+      });
+  });
+
+  it('shows onboarding message when no bank accounts exist', () => {
+    deleteAllAccounts();
+
+    cy.visit('/bankaccounts');
+    cy.getBySel('empty-list-header')
+      .should('be.visible')
+      .and('contain.text', 'No Bank Accounts');
+
+    // The empty list component should render its children if provided
+    // (not used in this app, but we test that the component exists)
+    cy.getBySel('empty-list-children').should('exist');
+  });
+});
+```

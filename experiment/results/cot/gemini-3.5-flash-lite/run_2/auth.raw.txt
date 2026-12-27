@@ -1,0 +1,114 @@
+To generate the Cypress acceptance test suite for the Authentication feature (`cypress/tests/ui/auth.spec.ts`), let's break down the required test scenarios, custom commands, and selectors available in the project context:
+
+1. **Test Setup & Environment**:
+   - Cypress Version: `5.4.0` (Standard modern Cypress commands like `cy.visit`, `cy.getBySel`, `cy.intercept` or legacy `cy.server`/`cy.route` as used across custom commands, `cy.wait`, etc.).
+   - Database Seeding: `cy.task("db:seed")` to ensure a clean state before tests.
+   - Base URL: `http://localhost:3000` (from `cypress.json`).
+
+2. **Core Workflows & Test Cases**:
+   - **Sign Up**:
+     - Navigating to `/signup`.
+     - Filling out First Name, Last Name, Username, Password, and Confirm Password (`data-test` selectors: `signup-first-name`, `signup-last-name`, `signup-username`, `signup-password`, `signup-confirmPassword`, `signup-submit`).
+     - Submitting and verifying redirection to the onboarding dialog or sign-in page.
+   - **Sign In**:
+     - Navigating to `/signin`.
+     - Entering valid credentials (`signin-username`, `signin-password`, `signin-submit`).
+     - Checking "Remember me" (`signin-remember-me`).
+     - Verifying successful authentication and arrival at the main dashboard feed (`[data-test=main]`, transaction items, etc.).
+   - **Sign In Validation / Errors**:
+     - Submitting empty or invalid credentials.
+     - Verifying error alerts (`signin-error`) when incorrect username or password is provided.
+   - **Sign Out**:
+     - Logging in, opening the navigation menu / drawer (or via UI / side nav logout button), and logging out successfully back to the sign-in page (`signin-submit`).
+
+3. **Custom Commands & Selectors Reference**:
+   - `cy.getBySel(selector)` uses `[data-test=${selector}]`.
+   - `cy.login(username, password, rememberUser)` or `cy.loginByXstate(username, password)` / `cy.logoutByXstate()`.
+
+Below is the complete, executable TypeScript test suite for `cypress/tests/ui/auth.spec.ts`.
+
+```typescript
+describe("Authentication", () => {
+  beforeEach(() => {
+    cy.task("db:seed");
+  });
+
+  it("should allow a user to sign up, sign in, and sign out", () => {
+    // 1. Sign Up Workflow
+    cy.visit("/signup");
+    cy.getBySel("signup-title").should("contain", "Sign Up");
+
+    const uniqueUsername = `testuser_${Date.now()}`;
+    cy.getBySel("signup-first-name").type("Cypress");
+    cy.getBySel("signup-last-name").type("Tester");
+    cy.getBySel("signup-username").type(uniqueUsername);
+    cy.getBySel("signup-password").type("s3cret");
+    cy.getBySel("signup-confirmPassword").type("s3cret");
+    cy.getBySel("signup-submit").click();
+
+    // After successful sign up, users are redirected to sign in
+    cy.url().should("include", "/signin");
+
+    // 2. Sign In Workflow with Remember Me
+    cy.getBySel("signin-username").type(uniqueUsername);
+    cy.getBySel("signin-password").type("s3cret");
+    cy.getBySel("signin-remember-me").find("input").check();
+    cy.getBySel("signin-submit").click();
+
+    // Onboarding modal appears for new users without bank accounts; handle or logout
+    cy.getBySel("user-onboarding-dialog").should("be.visible");
+    cy.getBySel("user-onboarding-logout").click();
+
+    cy.url().should("include", "/signin");
+  });
+
+  it("should log in with seeded user credentials and log out", () => {
+    // Use existing seeded user (e.g. Healthier / tAt8O985Z)
+    cy.fixture("users").then((users) => {
+      const regularUser = users.users[0];
+      cy.visit("/signin");
+
+      cy.getBySel("signin-username").type(regularUser.username);
+      cy.getBySel("signin-password").type(Cypress.env("defaultPassword") || "s3cret");
+      cy.getBySel("signin-submit").click();
+
+      // Verify successful login to main dashboard feed
+      cy.url().should("not.include", "/signin");
+      cy.getBySel("main").should("be.visible");
+
+      // Log out via UI
+      if (Cypress.config("viewportWidth") < Cypress.env("mobileViewportWidthBreakpoint")) {
+        cy.getBySel("sidenav-toggle").click();
+      }
+      cy.getBySel("sidenav-signout").click();
+
+      // Verify redirection back to sign in
+      cy.url().should("include", "/signin");
+      cy.getBySel("signin-submit").should("be.visible");
+    });
+  });
+
+  it("should display validation errors on invalid sign-in attempt", () => {
+    cy.visit("/signin");
+
+    // Attempt login with incorrect credentials
+    cy.getBySel("signin-username").type("nonexistentuser");
+    cy.getBySel("signin-password").type("wrongpassword");
+    cy.getBySel("signin-submit").click();
+
+    // Verify error banner is visible
+    cy.getBySel("signin-error").should("be.visible");
+    cy.getBySel("signin-error").should("contain", "Incorrect username or password.");
+  });
+
+  it("should validate required fields on the sign-in form", () => {
+    cy.visit("/signin");
+
+    // Submit button should be disabled initially or error when fields are touched/empty
+    cy.getBySel("signin-username").type("user").clear();
+    cy.getBySel("signin-password").type("pass").clear();
+
+    cy.getBySel("signin-submit").should("be.disabled");
+  });
+});
+```

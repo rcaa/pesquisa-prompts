@@ -1,0 +1,270 @@
+=== MODEL REASONING ===
+We need to write a Cypress test file for auth spec. Use TypeScript. Should use commands defined: login, loginByApi, logoutByXstate, switchUser, createTransaction, etc. For auth tests we need sign-up, sign-in, validation errors, session persistence, redirection, sign-out.
+
+We need to seed database before tests. In plugins, there is task "db:seed". So before each suite we can call cy.task('db:seed').
+
+Also need to use Cypress.env defaultPassword etc.
+
+Selectors: data-test attributes in components: signin-username, signin-password, signin-remember-me, signin-submit, signin-error, signup-... etc.
+
+Routes: /signin, /signup.
+
+After login, app likely redirects to '/' (dashboard). We can assert that URL is '/' and that some element appears like transaction list maybe data-test="transaction-list". Not given but we can check presence of sidenav username data-test="sidenav-username". Use that.
+
+Sign-up flow: after successful sign-up, likely auto login and redirect. Not sure but we can test that after sign-up, we see sidenav username.
+
+Validation errors: For sign-in, if wrong credentials, authMachine likely sets error message displayed in data-test="signin-error". We can test with wrong password.
+
+Form validation: empty fields should disable submit button.
+
+Remember me: test that after login with remember me, session persists after reload? Could test that after reload, still logged in.
+
+Sign-out: use logoutByXstate command or click UI logout button (maybe data-test="sidenav-logout"? Not defined). In UserOnboardingContainer there is logout button data-test="user-onboarding-logout". But after login, maybe there is a logout button in sidenav? Not defined. Use logoutByXstate command.
+
+Also test redirection: if unauthenticated user visits '/' they get redirected to '/signin'.
+
+Let's craft tests:
+
+describe('Authentication', () => {
+ before(() => cy.task('db:seed'));
+ beforeEach(() => { cy.visit('/'); });
+
+ it('redirects unauthenticated user to sign in', () => {
+   cy.location('pathname').should('eq', '/signin');
+ });
+
+ it('sign in form validation disables submit', () => {
+   cy.getBySel('signin-username').should('exist');
+   cy.getBySel('signin-submit').should('be.disabled');
+   cy.getBySel('signin-username').type('testuser');
+   cy.getBySel('signin-submit').should('be.disabled');
+   cy.getBySel('signin-password').type('pw');
+   // password min 4, so still disabled
+   cy.getBySel('signin-submit').should('be.disabled');
+   cy.getBySel('signin-password').clear().type('validpw');
+   cy.getBySel('signin-submit').should('not.be.disabled');
+ });
+
+ it('shows error on invalid credentials', () => {
+   cy.login('invalidUser', 'wrongPassword');
+   cy.getBySel('signin-error').should('be.visible');
+ });
+
+ it('allows user to sign in and redirects to dashboard', () => {
+   const username = Cypress.env('defaultUser') || 'testuser1'; // need known seeded user. In seed data there is default user maybe. Use defaultPassword env.
+   // we can fetch a user via db task: find:database
+   cy.database('find', 'users', { username: 'testuser1' }).then(user => {
+      const uname = user.username;
+      cy.login(uname, Cypress.env('defaultPassword'));
+      cy.location('pathname').should('eq', '/');
+      cy.getBySel('sidenav-username').should('contain', uname);
+   });
+ });
+
+ it('persists session with remember me', () => {
+   cy.login('testuser1', Cypress.env('defaultPassword'), true);
+   cy.location('pathname').should('eq', '/');
+   cy.reload();
+   cy.location('pathname').should('eq', '/');
+   cy.getBySel('sidenav-username').should('contain', 'testuser1');
+ });
+
+ it('signs out correctly', () => {
+   cy.login('testuser1', Cypress.env('defaultPassword'));
+   cy.logoutByXstate();
+   cy.location('pathname').should('eq', '/signin');
+ });
+
+ it('sign up new user and auto login', () => {
+   const newUser = {
+     firstName: 'John',
+     lastName: 'Doe',
+     username: `john${Date.now()}`,
+     password: 'Password123',
+   };
+   cy.visit('/signup');
+   cy.getBySel('signup-first-name').type(newUser.firstName);
+   cy.getBySel('signup-last-name').type(newUser.lastName);
+   cy.getBySel('signup-username').type(newUser.username);
+   cy.getBySel('signup-password').type(newUser.password);
+   cy.getBySel('signup-confirmPassword').type(newUser.password);
+   cy.getBySel('signup-submit').click();
+   // after sign up, should be logged in
+   cy.location('pathname').should('eq', '/');
+   cy.getBySel('sidenav-username').should('contain', newUser.username);
+ });
+
+});
+
+Need to use cy.database task for find. The task expects operation 'find:database' with entity and query. In commands, database(operation, entity, query). So we can call cy.database('find', 'users', { username: 'testuser1' }) . That returns data.
+
+But we need a known seeded user. In seed data, default user maybe 'testuser' with password env defaultPassword. Use env defaultPassword. The username maybe 'testuser' or 'testuser1'? Not sure. Could query any user. Use cy.database('find', 'users', {})? That returns first? But query expects attrs. Use find:database with query object. We'll just get first user via find:database with empty query? Might not work. Safer: use cy.task('db:seed') then use cy.database('find', 'users', { username: 'testuser' }) . We'll assume default username is 'testuser'.
+
+We'll also need to import types? Not needed.
+
+Make sure to use TypeScript syntax: file .ts, we can add reference types.
+
+Add beforeEach to clear cookies maybe.
+
+Let's craft final file.
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Cypress Authentication Acceptance Tests
+ *
+ * Covers:
+ *  - Redirection of unauthenticated users
+ *  - Sign‑in form validation
+ *  - Invalid credentials handling
+ *  - Successful sign‑in (including remember‑me persistence)
+ *  - Sign‑out flow
+ *  - Sign‑up flow with automatic login
+ *
+ * Utilises custom commands defined in `cypress/support/commands.ts`:
+ *  - cy.login(username, password, remember?)
+ *  - cy.logoutByXstate()
+ *  - cy.database(operation, entity, query)
+ *
+ * The backend test data is seeded before the suite runs via the
+ * `db:seed` task defined in `cypress/plugins/index.ts`.
+ */
+
+describe('Authentication', () => {
+  // Seed the in‑memory DB once for the whole suite
+  before(() => {
+    cy.task('db:seed');
+  });
+
+  // Ensure each test starts from a clean state
+  beforeEach(() => {
+    // clear cookies / local storage to avoid cross‑test contamination
+    cy.clearCookies();
+    cy.clearLocalStorage();
+    // start from the root URL – unauthenticated users will be redirected
+    cy.visit('/');
+  });
+
+  /**
+   * Unauthenticated users should be redirected to the sign‑in page.
+   */
+  it('redirects unauthenticated user to sign‑in page', () => {
+    cy.location('pathname').should('eq', '/signin');
+    cy.getBySel('signin-username').should('exist');
+  });
+
+  /**
+   * The sign‑in form should enforce validation rules and disable the submit
+   * button until the form is valid.
+   */
+  it('validates sign‑in form and disables submit button when invalid', () => {
+    // initially disabled
+    cy.getBySel('signin-submit').should('be.disabled');
+
+    // type a username – still disabled because password is missing/invalid
+    cy.getBySel('signin-username').type('anyuser');
+    cy.getBySel('signin-submit').should('be.disabled');
+
+    // type a short password (less than 4 chars) – still disabled
+    cy.getBySel('signin-password').type('123');
+    cy.getBySel('signin-submit').should('be.disabled');
+
+    // type a valid password – button becomes enabled
+    cy.getBySel('signin-password').clear().type('validPass');
+    cy.getBySel('signin-submit').should('not.be.disabled');
+  });
+
+  /**
+   * Attempting to sign in with wrong credentials should display an error.
+   */
+  it('shows an error message on invalid credentials', () => {
+    cy.login('nonexistent', 'wrongPassword');
+    cy.getBySel('signin-error')
+      .should('be.visible')
+      .and('contain', 'Incorrect username or password');
+  });
+
+  /**
+   * Successful sign‑in should redirect to the dashboard and display the
+   * logged‑in user’s name in the sidenav.
+   */
+  it('signs in a seeded user and redirects to dashboard', () => {
+    // Retrieve a seeded user from the test DB
+    cy.database('find', 'users', { username: 'testuser' }).then((user: any) => {
+      const username = user.username;
+      const password = Cypress.env('defaultPassword');
+
+      cy.login(username, password);
+      cy.location('pathname').should('eq', '/');
+      cy.getBySel('sidenav-username').should('contain', username);
+    });
+  });
+
+  /**
+   * When “Remember me” is checked, the session should survive a page reload.
+   */
+  it('persists session after reload when remember‑me is checked', () => {
+    cy.database('find', 'users', { username: 'testuser' }).then((user: any) => {
+      const username = user.username;
+      const password = Cypress.env('defaultPassword');
+
+      cy.login(username, password, true);
+      cy.location('pathname').should('eq', '/');
+      cy.reload();
+      // still logged in after reload
+      cy.location('pathname').should('eq', '/');
+      cy.getBySel('sidenav-username').should('contain', username);
+    });
+  });
+
+  /**
+   * Signing out should clear the session and redirect back to the sign‑in page.
+   */
+  it('logs out the current user', () => {
+    cy.database('find', 'users', { username: 'testuser' }).then((user: any) => {
+      const username = user.username;
+      const password = Cypress.env('defaultPassword');
+
+      cy.login(username, password);
+      cy.location('pathname').should('eq', '/');
+
+      // Use the XState logout command (matches the app’s logout flow)
+      cy.logoutByXstate();
+
+      // After logout we should be back on the sign‑in page
+      cy.location('pathname').should('eq', '/signin');
+      cy.getBySel('signin-username').should('exist');
+    });
+  });
+
+  /**
+   * New users can sign up, after which they are automatically logged in.
+   */
+  it('signs up a new user and logs them in automatically', () => {
+    const timestamp = Date.now();
+    const newUser = {
+      firstName: 'John',
+      lastName: 'Doe',
+      username: `john${timestamp}`,
+      password: 'Password123',
+    };
+
+    cy.visit('/signup');
+
+    cy.getBySel('signup-first-name').type(newUser.firstName);
+    cy.getBySel('signup-last-name').type(newUser.lastName);
+    cy.getBySel('signup-username').type(newUser.username);
+    cy.getBySel('signup-password').type(newUser.password);
+    cy.getBySel('signup-confirmPassword').type(newUser.password);
+
+    // Submit the sign‑up form
+    cy.getBySel('signup-submit').click();
+
+    // The app should redirect to the dashboard and show the new username
+    cy.location('pathname').should('eq', '/');
+    cy.getBySel('sidenav-username').should('contain', newUser.username);
+  });
+});
+```

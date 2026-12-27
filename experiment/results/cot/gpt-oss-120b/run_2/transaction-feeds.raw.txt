@@ -1,0 +1,117 @@
+=== MODEL REASONING ===
+We need to generate a Cypress test suite for transaction feeds. Use TypeScript. Need to import commands already defined. Use cy.login, cy.loginByApi, cy.database, etc.
+
+We need to cover browsing public, contacts, personal feeds, pagination, navigation drawer behavior (mobile), filtering by date range and amount range.
+
+We need to seed DB before tests: use cy.task('db:seed')? In plugins, there is task "db:seed". Actually defined as "db:seed". In plugins: async "db:seed"() { const { data } = await axios.post(`${testDataApiEndpoint}/seed`); return data; }. So we can call cy.task('db:seed').
+
+Also need to use cy.loginByXstate or cy.login. Probably use cy.loginByXstate for speed.
+
+Selectors: data-test attributes. For navigation tabs: data-test="nav-transaction-tabs", and each tab has data-test like "nav-public-tab", "nav-contacts-tab", "nav-personal-tab". Transaction list items: data-test like "transaction-item-<id>" and generic "transaction-item". Filter buttons: "transaction-list-filter-date-range-button", "transaction-list-filter-amount-range-button". Clear buttons: "transaction-list-filter-amount-clear-button", "transaction-list-filter-date-clear-button". Drawer selectors: "date-range-filter-drawer", "amount-range-filter-drawer". Also need to test pagination: there is command nextTransactionFeedPage(service, page). Service names? In code, there are services like transactionPublicListService? Not sure. In commands, nextTransactionFeedPage(service, page) expects service name string to call win[service].send("FETCH", { page }). We need to know service variable names used in UI components. Search in repo? Not provided. But we can guess: In TransactionPublicList component, there may be a service exported as transactionPublicListService. However not in context. Could use generic approach: use UI pagination controls? Not present. Maybe infinite scroll? Not sure.
+
+Simplify: test pagination by clicking "Load More" button? Not known.
+
+We can still test that after scrolling to bottom, more items appear? Might be complex.
+
+Given limited info, we can test that after applying filters, results change.
+
+We can also test that switching tabs updates URL and list.
+
+Also test mobile drawer behavior: set viewport to mobile width (e.g., 375) and verify that clicking filter opens drawer.
+
+We need to include beforeEach hook to seed DB and login.
+
+Let's design tests:
+
+describe('Transaction Feeds', () => {
+ before(() => { cy.task('db:seed'); });
+ beforeEach(() => { cy.loginByXstate('testuser1'); // need a known username from seed. Use default? maybe 'testuser1' exists. Use env default? Not defined. Could use cy.loginByApi with default password. Use cy.loginByXstate('testuser1'); })
+ 
+ it('should navigate to public feed and display transactions', () => {
+   cy.visit('/');
+   cy.get('[data-test=nav-transaction-tabs]').should('exist');
+   cy.get('[data-test=nav-public-tab]').should('have.attr', 'href', '/');
+   cy.get('[data-test=nav-public-tab]').click();
+   cy.url().should('eq', `${Cypress.config().baseUrl}/`);
+   cy.get('[data-test^=transaction-item-]').should('have.length.greaterThan', 0);
+ });
+
+ it('should switch to contacts feed and show contacts transactions', () => {
+   cy.get('[data-test=nav-contacts-tab]').click();
+   cy.url().should('include', '/contacts');
+   cy.get('[data-test^=transaction-item-]').should('have.length.greaterThan', 0);
+ });
+
+ it('should switch to personal feed and show user transactions', () => {
+   cy.get('[data-test=nav-personal-tab]').click();
+   cy.url().should('include', '/personal');
+   cy.get('[data-test^=transaction-item-]').should('have.length.greaterThan', 0);
+ });
+
+ it('should filter transactions by amount range', () => {
+   // open amount filter
+   cy.get('[data-test=transaction-list-filter-amount-range-button]').click();
+   // slider: use custom command setTransactionAmountRange
+   cy.setTransactionAmountRange(20, 80);
+   // verify that displayed transactions amounts are within range
+   cy.get('[data-test^=transaction-item-]').each(($el) => {
+     cy.wrap($el).find('[data-test=transaction-amount]').invoke('text').then((text) => {
+        const amount = parseFloat(text.replace(/[^0-9.-]+/g, ''));
+        expect(amount).to.be.gte(20);
+        expect(amount).to.be.lte(80);
+     });
+   });
+ });
+
+ it('should filter transactions by date range', () => {
+   const start = new Date();
+   start.setDate(start.getDate() - 7);
+   const end = new Date();
+   cy.pickDateRange(start, end);
+   // verify each transaction date within range
+   cy.get('[data-test^=transaction-item-]').each(($el) => {
+     cy.wrap($el).find('[data-test=transaction-date]').invoke('attr', 'data-date').then((dateStr) => {
+        const date = new Date(dateStr);
+        expect(date.getTime()).to.be.gte(start.getTime());
+        expect(date.getTime()).to.be.lte(end.getTime());
+     });
+   });
+ });
+
+ it('should clear amount filter', () => {
+   // assume amount filter already set from previous test? Use fresh state
+   cy.reload();
+   cy.get('[data-test=transaction-list-filter-amount-range-button]').click();
+   cy.get('[data-test=transaction-list-filter-amount-clear-button]').click();
+   // verify chip label resets to default maybe "Amount: 0 - 100"
+   cy.get('[data-test=transaction-list-filter-amount-range-button]').should('contain', 'Amount: 0 - 100');
+ });
+
+ it('should clear date filter', () => {
+   cy.reload();
+   const start = new Date();
+   start.setDate(start.getDate() - 3);
+   const end = new Date();
+   cy.pickDateRange(start, end);
+   // clear
+   cy.get('[data-test=transaction-list-filter-date-clear-button]').click();
+   // verify chip label back to "Date: ALL"
+   cy.get('[data-test=transaction-list-filter-date-range-button]').should('contain', 'Date: ALL');
+ });
+
+ describe('Mobile drawer behavior', () => {
+   beforeEach(() => {
+     cy.viewport(375, 667);
+   });
+   it('opens amount range drawer on mobile', () => {
+     cy.visit('/');
+     cy.get('[data-test=transaction-list-filter-amount-range-button]').click();
+     cy.get('[data-test=amount-range-filter-drawer]').should('be.visible');
+     cy.get('[data-test=amount-range-filter-drawer-close]').click();
+     cy.get('[data-test=amount-range-filter-drawer]').should('not.be.visible');
+   });
+   it('opens date range drawer on mobile', () => {
+     cy.visit('/');
+     cy
+
+=== MODEL RESPONSE ===

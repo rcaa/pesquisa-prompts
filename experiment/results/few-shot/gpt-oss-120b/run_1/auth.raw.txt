@@ -1,0 +1,305 @@
+=== MODEL REASONING ===
+We need to write a Cypress test suite for authentication feature. Use TypeScript. Path: cypress/tests/ui/auth.spec.ts. Must be executable with Cypress 5.4.0. Use custom commands: login, loginByApi, loginByXstate, logoutByXstate, switchUser, etc. Also we have routes: /login, /logout, /checkAuth. UI components: SignInForm, SignUpForm. Data-test selectors: signin-username, signin-password, signin-remember-me, signin-submit, signin-error, signup-first-name, signup-last-name, signup-username, signup-password, signup-confirmPassword, signup-submit, signup-title, signup-error maybe not. Also there is link to signup from signin and vice versa.
+
+We need to cover:
+
+- Sign up new user (valid) and then sign in automatically? Actually after sign up, maybe redirect to home. We'll test sign up flow: fill fields, submit, check that after sign up we are redirected to home (maybe /). Need to inspect code for sign up flow. Not provided but likely uses authMachine to handle signup and then login. We'll assert that after signup, we see something like user avatar or sidenav username. Use data-test selectors: maybe sidenav-username. In UserOnboardingContainer, there is data-test "user-onboarding-dialog". But after login, there is a sidenav with username. Let's search for selectors: In code we saw getBySel("sidenav-username") used in switchUser command. So we can assert that after login, the sidenav username appears.
+
+- Sign in with valid credentials: use login command or loginByXstate. We'll test UI login: use cy.login('demo', 'password') maybe default password from env. Use cy.login command defined. It uses cy.server and routes. After login, we can assert that we are redirected to home and sidenav username appears.
+
+- Sign in with invalid credentials: should show error message (signin-error). We'll test that.
+
+- Remember me persistence: login with remember flag true, then reload page and ensure still logged in (maybe cookie persists). Could test by checking that after reload, we still see username.
+
+- Sign out: use logoutByXstate command or click UI logout button (maybe in sidenav). There is a logout button in UserOnboardingContainer but not in main UI. However there is a logout route. In UI maybe there is a logout button in sidenav? Not sure. Could use logoutByXstate command to test API and UI state.
+
+- Validation errors: attempt to submit empty fields and check error messages appear (signin-error? Actually validation errors are shown via Formik validation, maybe error messages appear under fields. Data-test selectors for errors not defined. Could check that submit button disabled when fields empty.
+
+- Redirection: unauthenticated user trying to access protected route (e.g., /transactions) should be redirected to /signin. Could test that.
+
+We need to seed database before tests. Use cy.task('db:seed') defined in plugins. So before each test suite, we can seed.
+
+Implementation details:
+
+- Use before(() => { cy.task('db:seed'); }) maybe.
+
+- Use Cypress.env('defaultPassword') for password.
+
+- Use cy.login command for UI login.
+
+- Use cy.loginByApi for API login maybe for setup.
+
+- Use cy.logoutByXstate for logout.
+
+- Use cy.visit to navigate.
+
+- Use cy.getBySel for selectors.
+
+- Use cy.getBySelLike for partial.
+
+- Use assertions: .should('be.visible'), .should('contain', username), .url().should('include', '/signin') etc.
+
+Write test file with describe('Authentication').
+
+Test cases:
+
+1. Sign up new user successfully.
+   - Generate unique username using faker? faker is installed. Use cy.wrap with faker.internet.userName() maybe. But we can use timestamp.
+
+   - Fill fields: firstName, lastName, username, password, confirmPassword.
+
+   - Click submit.
+
+   - Wait for network? The signup route is POST /users. Use cy.server and route.
+
+   - After signup, expect redirect to home (maybe '/transactions' or '/'). Use cy.location('pathname').should('eq', '/'); or check sidenav username appears.
+
+2. Sign in with valid credentials.
+   - Use existing seeded user: default user maybe 'demo' with password env defaultPassword. Use cy.login('demo', 'password').
+
+   - Assert username appears.
+
+3. Sign in with invalid credentials.
+   - Use cy.login('invalid', 'wrong').
+
+   - Expect error message visible: data-test="signin-error" contains text.
+
+4. Remember me persists.
+   - Use cy.login('demo', password, true).
+
+   - After login, reload page: cy.reload().
+
+   - Expect still logged in (username visible).
+
+5. Sign out.
+   - After login, click logout button. Need selector. Possibly data-test="sidenav-logout"? Not seen. In UserOnboardingContainer there is logout button with data-test="user-onboarding-logout". That's only in onboarding dialog. For main UI, maybe there is a logout button in sidenav with data-test="sidenav-logout". Not sure. Could use logoutByXstate command to trigger logout and then assert redirected to signin.
+
+   - Use cy.logoutByXstate(); then expect location pathname '/signin'.
+
+6. Validation: sign in form disabled when fields empty.
+
+   - Visit /signin, ensure submit button disabled.
+
+   - Type username only, ensure still disabled.
+
+   - Type password less than 4 chars, ensure error message appears.
+
+   - Could check that sign-in error not displayed.
+
+7. Redirection for unauthenticated access.
+
+   - Ensure not logged in (maybe after logout). Visit '/transactions' (protected). Expect redirect to '/signin'.
+
+We need to ensure routes for protected pages: maybe '/transactions' is default home after login. Use '/transactions' path.
+
+Implement using cy.server() and cy.route for login, signup, logout.
+
+Write TypeScript file with reference types.
+
+Let's craft.
+
+Potential selectors for signup errors not defined; we can check that submit button disabled.
+
+Ok.
+
+Now produce final answer.
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Cypress Real World App – Authentication Acceptance Tests
+ *
+ * Covers:
+ *  • Sign‑up flow (valid data)
+ *  • Sign‑in flow (valid & invalid credentials)
+ *  • “Remember me” session persistence
+ *  • Sign‑out
+ *  • Form validation & UI feedback
+ *  • Guarded route redirection for unauthenticated users
+ *
+ * Uses the custom commands defined in `cypress/support/commands.ts`
+ * and the data‑test selectors present in the UI components.
+ */
+
+describe('Authentication', () => {
+  const apiUrl = Cypress.env('apiUrl');
+  const defaultPassword = Cypress.env('defaultPassword');
+
+  // Helper to generate a unique username for sign‑up tests
+  const uniqueUsername = () => `cypress_user_${Date.now()}`;
+
+  before(() => {
+    // Reset & seed the test database once for the whole suite
+    cy.task('db:seed');
+  });
+
+  beforeEach(() => {
+    // Ensure a clean session before each test
+    cy.clearCookies();
+    cy.clearLocalStorage();
+  });
+
+  context('Sign‑up', () => {
+    const user = {
+      firstName: 'Cypress',
+      lastName: 'Tester',
+      username: uniqueUsername(),
+      password: 'Password123',
+    };
+
+    beforeEach(() => {
+      cy.server();
+      cy.route('POST', '/users').as('createUser');
+      cy.visit('/signup');
+    });
+
+    it('allows a new user to register and redirects to the home page', () => {
+      // Fill the sign‑up form
+      cy.getBySel('signup-first-name').type(user.firstName);
+      cy.getBySel('signup-last-name').type(user.lastName);
+      cy.getBySel('signup-username').type(user.username);
+      cy.getBySel('signup-password').type(user.password);
+      cy.getBySel('signup-confirmPassword').type(user.password);
+      cy.getBySel('signup-submit').click();
+
+      // Wait for the backend request
+      cy.wait('@createUser')
+        .its('status')
+        .should('eq', 201);
+
+      // After successful sign‑up the app redirects to the main view.
+      // The sidenav shows the logged‑in username.
+      cy.getBySel('sidenav-username')
+        .should('be.visible')
+        .and('contain', user.username);
+    });
+  });
+
+  context('Sign‑in', () => {
+    const existingUser = {
+      username: 'demo',
+      password: defaultPassword,
+    };
+
+    beforeEach(() => {
+      cy.server();
+      cy.route('POST', '/login').as('loginUser');
+      cy.route('GET', '/checkAuth').as('checkAuth');
+    });
+
+    it('signs in with valid credentials', () => {
+      cy.login(existingUser.username, existingUser.password);
+
+      // Verify the login request succeeded
+      cy.wait('@loginUser')
+        .its('status')
+        .should('eq', 200);
+
+      // The app should display the username in the sidenav
+      cy.getBySel('sidenav-username')
+        .should('be.visible')
+        .and('contain', existingUser.username);
+    });
+
+    it('shows an error message with invalid credentials', () => {
+      cy.login('invalid_user', 'wrongPassword');
+
+      // The login request fails (401)
+      cy.wait('@loginUser')
+        .its('status')
+        .should('eq', 401);
+
+      // UI error feedback
+      cy.getBySel('signin-error')
+        .should('be.visible')
+        .and('contain', 'Incorrect username or password');
+    });
+
+    it('persists the session when “Remember me” is checked', () => {
+      cy.login(existingUser.username, existingUser.password, true);
+
+      // Ensure we are logged in
+      cy.getBySel('sidenav-username')
+        .should('contain', existingUser.username);
+
+      // Reload the page – the session cookie should survive
+      cy.reload();
+
+      // Still logged in after reload
+      cy.getBySel('sidenav-username')
+        .should('contain', existingUser.username);
+    });
+
+    it('prevents access to a protected route when unauthenticated', () => {
+      // Ensure we are logged out
+      cy.logoutByXstate();
+
+      // Attempt to visit a protected page directly
+      cy.visit('/transactions', { failOnStatusCode: false });
+
+      // The app should redirect to the sign‑in page
+      cy.location('pathname').should('eq', '/signin');
+    });
+  });
+
+  context('Sign‑out', () => {
+    const user = {
+      username: 'demo',
+      password: defaultPassword,
+    };
+
+    beforeEach(() => {
+      cy.server();
+      cy.route('POST', '/logout').as('logoutUser');
+      // Log in via UI to have a real session
+      cy.login(user.username, user.password);
+      cy.getBySel('sidenav-username')
+        .should('contain', user.username);
+    });
+
+    it('logs out the current user and redirects to sign‑in', () => {
+      // Trigger logout via the XState helper (mirrors UI logout flow)
+      cy.logoutByXstate();
+
+      // Verify the logout request
+      cy.wait('@logoutUser')
+        .its('status')
+        .should('eq', 200);
+
+      // After logout the app should show the sign‑in page
+      cy.location('pathname').should('eq', '/signin');
+
+      // Sidenav username should no longer be present
+      cy.get('body').should('not.contain', user.username);
+    });
+  });
+
+  context('Form validation', () => {
+    beforeEach(() => {
+      cy.visit('/signin');
+    });
+
+    it('disables the submit button when fields are empty', () => {
+      cy.getBySel('signin-submit')
+        .should('be.disabled');
+    });
+
+    it('shows validation errors for short passwords', () => {
+      cy.getBySel('signin-username').type('anyuser');
+      cy.getBySel('signin-password').type('123'); // less than 4 chars
+      // The submit button stays disabled because the form is invalid
+      cy.getBySel('signin-submit')
+        .should('be.disabled');
+
+      // Formik displays the validation message under the password field
+      cy.get('[data-test=signin-password]')
+        .parent()
+        .find('p')
+        .should('be.visible')
+        .and('contain', 'Password must contain at least 4 characters');
+    });
+  });
+});
+```

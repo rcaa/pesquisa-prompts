@@ -1,0 +1,217 @@
+### Chain-of-Thought Reasoning
+
+1. **Context & Target Architecture**:
+   - The test target is `cypress/tests/ui/transaction-feeds.spec.ts` in the Cypress Real World App (Cypress 5.4.0).
+   - Backend routes:
+     - `GET /transactions` (Mine / Personal feed)
+     - `GET /transactions/contacts` (Friends / Contacts feed)
+     - `GET /transactions/public` (Everyone / Public feed)
+   - Cypress custom commands available in `cypress/support/commands.ts`:
+     - `loginByXstate(username, password)`
+     - `database(operation, entity, query)`
+     - `getBySel(selector)` & `getBySelLike(selector)`
+     - `nextTransactionFeedPage(service, page)`
+     - `pickDateRange(startDate, endDate)`
+     - `setTransactionAmountRange(min, max)`
+   - Cypress plugins task: `db:seed` clears and re-seeds the database with fixtures.
+
+2. **UI Structure & Selectors**:
+   - Navigation tabs: `nav-transaction-tabs`, `nav-public-tab`, `nav-contacts-tab`, `nav-personal-tab`.
+   - Transaction list items: `[data-test*="transaction-item"]`.
+   - Date range filter:
+     - Button: `transaction-list-filter-date-range-button`
+     - Clear button: `transaction-list-filter-date-clear-button`
+     - Mobile drawer: `date-range-filter-drawer`, close button: `date-range-filter-drawer-close`
+   - Amount range filter:
+     - Button: `transaction-list-filter-amount-range-button`
+     - Clear button: `transaction-list-filter-amount-clear-button`
+     - Mobile drawer: `amount-range-filter-drawer`, close button: `amount-range-filter-drawer-close`
+
+3. **Core Scenarios to Cover**:
+   - **Feed Navigation**:
+     - Navigating between Public (`/` or `/public`), Contacts (`/contacts`), and Personal (`/personal`) tabs.
+     - Verifying URL updates, active tab styles (`Mui-selected`), and item rendering.
+   - **Pagination**:
+     - Requesting page 2 via `cy.nextTransactionFeedPage` on public, contacts, and personal services and verifying list length expansion.
+   - **Filtering**:
+     - Date range filter: applying a date range via `cy.pickDateRange`, verifying filter indicator, and clearing.
+     - Amount range filter: setting range via `cy.setTransactionAmountRange`, verifying filter label, and clearing.
+     - Combined date and amount range filtering.
+   - **Transaction Details**:
+     - Clicking a transaction item in the feed to verify transition to `/transaction/:transactionId` and rendering detail header.
+   - **Mobile Drawer Behavior**:
+     - Responsive behavior on mobile viewport (`iphone-6`), verifying open/close states for both date and amount range drawers.
+
+---
+
+```typescript
+describe("Transaction Feeds", () => {
+  beforeEach(() => {
+    cy.task("db:seed");
+
+    cy.server();
+    cy.route("GET", "/transactions*").as("personalTransactions");
+    cy.route("GET", "/transactions/public*").as("publicTransactions");
+    cy.route("GET", "/transactions/contacts*").as("contactsTransactions");
+
+    cy.database("find", "users").then((user: any) => {
+      cy.loginByXstate(user.username);
+    });
+  });
+
+  context("Feed Navigation", () => {
+    it("browses between public, contacts, and personal transaction feeds", () => {
+      // Starts on Public (Everyone) feed
+      cy.location("pathname").should("match", /(\/|\/public)$/);
+      cy.getBySel("nav-public-tab").should("have.class", "Mui-selected");
+      cy.getBySelLike("transaction-item").should("have.length.greaterThan", 0);
+
+      // Friends / Contacts feed
+      cy.getBySel("nav-contacts-tab").click();
+      cy.wait("@contactsTransactions");
+      cy.location("pathname").should("equal", "/contacts");
+      cy.getBySel("nav-contacts-tab").should("have.class", "Mui-selected");
+      cy.getBySelLike("transaction-item").should("have.length.greaterThan", 0);
+
+      // Mine / Personal feed
+      cy.getBySel("nav-personal-tab").click();
+      cy.wait("@personalTransactions");
+      cy.location("pathname").should("equal", "/personal");
+      cy.getBySel("nav-personal-tab").should("have.class", "Mui-selected");
+      cy.getBySelLike("transaction-item").should("have.length.greaterThan", 0);
+
+      // Returns to Everyone / Public feed
+      cy.getBySel("nav-public-tab").click();
+      cy.wait("@publicTransactions");
+      cy.location("pathname").should("match", /(\/|\/public)$/);
+      cy.getBySel("nav-public-tab").should("have.class", "Mui-selected");
+      cy.getBySelLike("transaction-item").should("have.length.greaterThan", 0);
+    });
+  });
+
+  context("Feed Pagination", () => {
+    it("renders next page of transactions on public feed", () => {
+      cy.getBySelLike("transaction-item")
+        .should("have.length.greaterThan", 0)
+        .then(($items) => {
+          const initialCount = $items.length;
+          cy.nextTransactionFeedPage("publicTransactionService", 2);
+          cy.wait("@publicTransactions");
+          cy.getBySelLike("transaction-item").should("have.length.greaterThan", initialCount);
+        });
+    });
+
+    it("renders next page of transactions on contacts feed", () => {
+      cy.getBySel("nav-contacts-tab").click();
+      cy.wait("@contactsTransactions");
+
+      cy.getBySelLike("transaction-item")
+        .should("have.length.greaterThan", 0)
+        .then(($items) => {
+          const initialCount = $items.length;
+          cy.nextTransactionFeedPage("contactsTransactionService", 2);
+          cy.wait("@contactsTransactions");
+          cy.getBySelLike("transaction-item").should("have.length.greaterThan", initialCount);
+        });
+    });
+
+    it("renders next page of transactions on personal feed", () => {
+      cy.getBySel("nav-personal-tab").click();
+      cy.wait("@personalTransactions");
+
+      cy.getBySelLike("transaction-item")
+        .should("have.length.greaterThan", 0)
+        .then(($items) => {
+          const initialCount = $items.length;
+          cy.nextTransactionFeedPage("personalTransactionService", 2);
+          cy.wait("@personalTransactions");
+          cy.getBySelLike("transaction-item").should("have.length.greaterThan", initialCount);
+        });
+    });
+  });
+
+  context("Transaction Filters", () => {
+    it("filters transaction feed by date range and clears the filter", () => {
+      cy.getBySelLike("transaction-item").should("have.length.greaterThan", 0);
+
+      const startDate = new Date("Jan 01 2020");
+      const endDate = new Date("Jan 15 2020");
+
+      cy.pickDateRange(startDate, endDate);
+      cy.wait("@publicTransactions");
+
+      cy.getBySel("transaction-list-filter-date-clear-button").should("be.visible");
+
+      cy.getBySel("transaction-list-filter-date-clear-button").click();
+      cy.wait("@publicTransactions");
+      cy.getBySel("transaction-list-filter-date-range-button").should("contain", "Date: ALL");
+    });
+
+    it("filters transaction feed by amount range and clears the filter", () => {
+      cy.getBySelLike("transaction-item").should("have.length.greaterThan", 0);
+
+      cy.setTransactionAmountRange(50, 550);
+      cy.wait("@publicTransactions");
+      cy.getBySel("transaction-list-filter-amount-range-button").should("contain", "$50 - $550");
+
+      cy.getBySel("transaction-list-filter-amount-clear-button").click();
+      cy.wait("@publicTransactions");
+      cy.getBySel("transaction-list-filter-amount-range-button").should("contain", "$0 - $1,000");
+    });
+
+    it("filters transaction feed by both date range and amount range", () => {
+      cy.getBySelLike("transaction-item").should("have.length.greaterThan", 0);
+
+      const startDate = new Date("Jan 01 2020");
+      const endDate = new Date("Jan 15 2020");
+
+      cy.pickDateRange(startDate, endDate);
+      cy.wait("@publicTransactions");
+      cy.getBySel("transaction-list-filter-date-clear-button").should("be.visible");
+
+      cy.setTransactionAmountRange(50, 550);
+      cy.wait("@publicTransactions");
+      cy.getBySel("transaction-list-filter-amount-range-button").should("contain", "$50 - $550");
+
+      // Reset filters
+      cy.getBySel("transaction-list-filter-date-clear-button").click();
+      cy.wait("@publicTransactions");
+      cy.getBySel("transaction-list-filter-date-range-button").should("contain", "Date: ALL");
+
+      cy.getBySel("transaction-list-filter-amount-clear-button").click();
+      cy.wait("@publicTransactions");
+      cy.getBySel("transaction-list-filter-amount-range-button").should("contain", "$0 - $1,000");
+    });
+  });
+
+  context("Transaction Detail Navigation", () => {
+    it("navigates to transaction detail view on clicking a transaction item", () => {
+      cy.getBySelLike("transaction-item").first().click();
+      cy.location("pathname").should("match", /\/transaction\/[a-zA-Z0-9_-]+/);
+      cy.getBySel("transaction-detail-header").should("be.visible");
+    });
+  });
+
+  context("Mobile Resolution Filter Drawers", () => {
+    beforeEach(() => {
+      cy.viewport("iphone-6");
+    });
+
+    it("opens and closes the date range filter drawer on mobile", () => {
+      cy.getBySel("transaction-list-filter-date-range-button").click();
+      cy.getBySel("date-range-filter-drawer").should("be.visible");
+
+      cy.getBySel("date-range-filter-drawer-close").click();
+      cy.getBySel("date-range-filter-drawer").should("not.be.visible");
+    });
+
+    it("opens and closes the amount range filter drawer on mobile", () => {
+      cy.getBySel("transaction-list-filter-amount-range-button").click();
+      cy.getBySel("amount-range-filter-drawer").should("be.visible");
+
+      cy.getBySel("amount-range-filter-drawer-close").click();
+      cy.getBySel("amount-range-filter-drawer").should("not.be.visible");
+    });
+  });
+});
+```

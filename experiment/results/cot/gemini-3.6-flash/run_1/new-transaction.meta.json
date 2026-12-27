@@ -1,0 +1,56 @@
+{
+  "strategy": "cot",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "model_architecture": "Proprietary (standard Flash)",
+  "provider": "gemini",
+  "api_model_requested": "gemini-3.6-flash",
+  "spec_id": "new-transaction",
+  "spec_filename": "new-transaction.spec.ts",
+  "run": 1,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 16384,
+    "reasoning_effort": null,
+    "seed": null
+  },
+  "context_mode": "compact",
+  "context_file": "experiment/contexts/new-transaction.txt",
+  "context_chars": 25596,
+  "context_sha256": "b2a89e69fd12948e89fad6b6911c00f7cb7c9cd46efded9a4c27d8de07651004",
+  "prompt_sha256": "27a78c0ce74ad948d5cf25906cbc53458f24742a37e9e5d00b5679859e9d304f",
+  "status": "ok",
+  "generation": {
+    "provider": "gemini",
+    "api_model_requested": "gemini-3.6-flash",
+    "api_model_resolved": "gemini-3.6-flash",
+    "system_fingerprint": null,
+    "finish_reason": "FinishReason.STOP",
+    "prompt_tokens": 7884,
+    "completion_tokens": 736,
+    "reasoning_tokens": 3451,
+    "total_tokens": 12071,
+    "latency_seconds": 23.453,
+    "timestamp_utc": "2026-12-23T13:09:30.735381+00:00",
+    "sdk_version": "3.12.0",
+    "has_reasoning_text": false
+  },
+  "extraction": {
+    "had_code_fence": true,
+    "unclosed_fence": false,
+    "code_block_count": 1,
+    "it_count": 4,
+    "describe_count": 1,
+    "cy_intercept_count": 0,
+    "cy_server_route_count": 0,
+    "async_await_count": 0,
+    "imports": [],
+    "code_chars": 2548,
+    "code_lines": 71
+  },
+  "artifacts": {
+    "raw_file": "cot/gemini-3.6-flash/run_1/new-transaction.raw.txt",
+    "spec_file": "cot/gemini-3.6-flash/run_1/new-transaction.spec.ts"
+  }
+}

@@ -1,0 +1,95 @@
+### Reasoning for New Transaction Test Suite
+
+1.  **Setup & Prerequisites**:
+    *   The test requires a seeded database to ensure users and contacts exist. I will use `cy.task("db:seed")` in a `beforeEach` block.
+    *   Authentication is required to access the transaction creation flow. I will use `cy.loginByXstate` to authenticate as a known user (e.g., "Katharina_Bernier").
+    *   The application uses XState machines for navigation and transaction creation, so I will leverage `cy.createTransaction` for setup if needed, but for the UI test, I will manually navigate the steps to verify the component interactions.
+
+2.  **Workflow Scenarios**:
+    *   **Search & Select**: Verify that searching for a user in `TransactionCreateStepOne` filters the list and selecting a user transitions to `StepTwo`.
+    *   **Form Validation**: Ensure the "Pay" and "Request" buttons are disabled when the form is invalid (e.g., empty amount or description).
+    *   **Transaction Submission**:
+        *   Submit a "Payment" and verify the transition to `StepThree`.
+        *   Submit a "Request" and verify the transition to `StepThree`.
+    *   **Post-Transaction**: Verify the "Return to Transactions" and "Create Another" buttons function correctly.
+
+3.  **Selectors & Commands**:
+    *   Use `cy.getBySel` for data-test attributes (e.g., `user-list-search-input`, `transaction-create-amount-input`, `transaction-create-submit-payment`).
+    *   Use `cy.getBySelLike` for dynamic elements like `user-list-item-`.
+    *   Ensure the `isMobile` helper is considered if necessary, though the default viewport is 1280x1000.
+
+4.  **Implementation Details**:
+    *   The `TransactionCreateStepTwo` component uses `Formik` with `yup` validation. I will trigger input changes and verify the `disabled` state of the submit buttons.
+    *   I will use `cy.wait` if necessary, though the XState machines handle the async state transitions.
+
+---
+
+### Cypress Test File: `cypress/tests/ui/new-transaction.spec.ts`
+
+```typescript
+describe("New Transaction", () => {
+  beforeEach(() => {
+    cy.task("db:seed");
+    cy.loginByXstate("Katharina_Bernier");
+    cy.visit("/transaction/new");
+  });
+
+  it("should search for a user and navigate to the payment step", () => {
+    cy.getBySel("user-list-search-input").type("Devon Becker");
+    cy.getBySelLike("user-list-item-").should("have.length", 1);
+    cy.getBySelLike("user-list-item-").click();
+    cy.getBySel("transaction-create-amount-input").should("be.visible");
+  });
+
+  it("should validate the transaction form and disable submit buttons", () => {
+    cy.getBySel("user-list-search-input").type("Devon Becker");
+    cy.getBySelLike("user-list-item-").click();
+
+    // Buttons should be disabled initially
+    cy.getBySel("transaction-create-submit-payment").should("be.disabled");
+    cy.getBySel("transaction-create-submit-request").should("be.disabled");
+
+    // Fill amount but no description
+    cy.getBySel("transaction-create-amount-input").type("50");
+    cy.getBySel("transaction-create-submit-payment").should("be.disabled");
+
+    // Fill description
+    cy.getBySel("transaction-create-description-input").type("Dinner");
+    cy.getBySel("transaction-create-submit-payment").should("not.be.disabled");
+    cy.getBySel("transaction-create-submit-request").should("not.be.disabled");
+  });
+
+  it("should submit a payment transaction", () => {
+    cy.getBySel("user-list-search-input").type("Devon Becker");
+    cy.getBySelLike("user-list-item-").click();
+    cy.getBySel("transaction-create-amount-input").type("100");
+    cy.getBySel("transaction-create-description-input").type("Rent");
+    cy.getBySel("transaction-create-submit-payment").click();
+
+    cy.getBySel("new-transaction-return-to-transactions").should("be.visible");
+    cy.contains("Paid $100.00 for Rent").should("be.visible");
+  });
+
+  it("should submit a request transaction", () => {
+    cy.getBySel("user-list-search-input").type("Devon Becker");
+    cy.getBySelLike("user-list-item-").click();
+    cy.getBySel("transaction-create-amount-input").type("50");
+    cy.getBySel("transaction-create-description-input").type("Coffee");
+    cy.getBySel("transaction-create-submit-request").click();
+
+    cy.getBySel("new-transaction-return-to-transactions").should("be.visible");
+    cy.contains("Requested $50.00 for Coffee").should("be.visible");
+  });
+
+  it("should allow creating another transaction after completion", () => {
+    cy.getBySel("user-list-search-input").type("Devon Becker");
+    cy.getBySelLike("user-list-item-").click();
+    cy.getBySel("transaction-create-amount-input").type("10");
+    cy.getBySel("transaction-create-description-input").type("Tip");
+    cy.getBySel("transaction-create-submit-payment").click();
+
+    cy.getBySel("new-transaction-create-another-transaction").click();
+    cy.getBySel("user-list-search-input").should("be.visible");
+  });
+});
+```

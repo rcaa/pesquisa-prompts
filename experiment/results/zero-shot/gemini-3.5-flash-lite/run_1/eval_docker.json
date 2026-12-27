@@ -1,0 +1,547 @@
+{
+  "mode": "suite",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-23T13:01:52.463Z",
+  "specsCount": 7,
+  "specs": [
+    {
+      "specFile": "auth.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 4,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 1,
+        "testsFailed": 4,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 4,
+        "failureBreakdown": {
+          "other_runtime_error": 3,
+          "timeout_or_selector_not_found": 1
+        },
+        "testDetails": [
+          {
+            "title": "Authentication should allow a user to sign up",
+            "passed": true,
+            "durationMs": 2283,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication should display validation errors on sign-up form when fields are invalid",
+            "passed": false,
+            "durationMs": 338,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.focus()` can only be called on a valid focusable element. Your subject is a: `<div class=\"MuiFormControl-root MuiTextField-root MuiFormControl-marginNormal MuiFormControl-fullWidth\" data-test=\"signup-first-name\">...</div>`\n\nhttps://on.cypress.io/focus"
+          },
+          {
+            "title": "Authentication should allow an existing user to sign in, complete onboarding, and sign out",
+            "passed": false,
+            "durationMs": 133,
+            "category": "other_runtime_error",
+            "errorMessage": "A fixture file could not be found at any of the following paths:\n\n> cypress/fixtures/users\n> cypress/fixtures/users{{extension}}\n\nCypress looked for these file extensions at the provided path:\n\n> .json, .js, .coffee, .html, .txt, .csv, .png, .jpg, .jpeg, .gif, .tif, .tiff, .zip\n\nProvide a path to an existing fixture file."
+          },
+          {
+            "title": "Authentication should display an error message when signing in with incorrect credentials",
+            "passed": false,
+            "durationMs": 4940,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<div.MuiPaper-root.MuiAlert-root.MuiAlert-standardError.makeStyles-alertMessage-20.MuiPaper-elevation0>' to contain 'Incorrect username or password.'"
+          },
+          {
+            "title": "Authentication should remember user session when 'Remember me' is checked",
+            "passed": false,
+            "durationMs": 118,
+            "category": "other_runtime_error",
+            "errorMessage": "A fixture file could not be found at any of the following paths:\n\n> cypress/fixtures/users\n> cypress/fixtures/users{{extension}}\n\nCypress looked for these file extensions at the provided path:\n\n> .json, .js, .coffee, .html, .txt, .csv, .png, .jpg, .jpeg, .gif, .tif, .tiff, .zip\n\nProvide a path to an existing fixture file."
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 1,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 488,
+          "skipped": 0,
+          "pct": 41.29
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 498,
+          "skipped": 0,
+          "pct": 39
+        },
+        "functions": {
+          "total": 395,
+          "covered": 47,
+          "skipped": 0,
+          "pct": 11.9
+        },
+        "branches": {
+          "total": 460,
+          "covered": 75,
+          "skipped": 0,
+          "pct": 16.3
+        }
+      }
+    },
+    {
+      "specFile": "bankaccounts.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 4,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 1,
+        "testsFailed": 4,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 4,
+        "failureBreakdown": {
+          "other_runtime_error": 3,
+          "timeout_or_selector_not_found": 1
+        },
+        "testDetails": [
+          {
+            "title": "Bank Accounts displays bank accounts list for the logged-in user",
+            "passed": false,
+            "durationMs": 1883,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.task('filter:database')` failed with the following error:\n\n> Request failed with status code 422"
+          },
+          {
+            "title": "Bank Accounts shows empty state when no bank accounts exist",
+            "passed": false,
+            "durationMs": 145,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.task('filter:database')` failed with the following error:\n\n> Request failed with status code 422"
+          },
+          {
+            "title": "Bank Accounts validates bank account form inputs and enables submission upon valid data",
+            "passed": false,
+            "durationMs": 4708,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<button.MuiButtonBase-root.MuiButton-root.MuiButton-contained.makeStyles-submit-29.MuiButton-containedPrimary.MuiButton-fullWidth>' to be 'disabled'"
+          },
+          {
+            "title": "Bank Accounts successfully creates a new bank account and displays it in the list",
+            "passed": true,
+            "durationMs": 1850,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Bank Accounts successfully deletes (soft-deletes) an existing bank account",
+            "passed": false,
+            "durationMs": 119,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\n> Request failed with status code 422"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 1,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 710,
+          "skipped": 0,
+          "pct": 60.07
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 746,
+          "skipped": 0,
+          "pct": 58.42
+        },
+        "functions": {
+          "total": 395,
+          "covered": 146,
+          "skipped": 0,
+          "pct": 36.96
+        },
+        "branches": {
+          "total": 460,
+          "covered": 172,
+          "skipped": 0,
+          "pct": 37.39
+        }
+      }
+    },
+    {
+      "specFile": "new-transaction.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 3,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "New Transaction navigates to new transaction screen, searches for user, and performs a payment transaction",
+            "passed": false,
+            "durationMs": 123,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.task('seed:database')` failed with the following error:\n\nThe task 'seed:database' was not handled in the plugins file. The following tasks are registered: percyHealthCheck, db:seed, filter:database, find:database, resetCoverage, combineCoverage, coverageReport\n\nFix this in your plugins file here:\n/opt/packt-rwa/cypress-realworld-app/cypress/plugins/index.ts\n\nhttps://on.cypress.io/api/task\n\nBec"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 420,
+          "skipped": 0,
+          "pct": 69.08
+        },
+        "statements": {
+          "total": 657,
+          "covered": 444,
+          "skipped": 0,
+          "pct": 67.58
+        },
+        "functions": {
+          "total": 161,
+          "covered": 75,
+          "skipped": 0,
+          "pct": 46.58
+        },
+        "branches": {
+          "total": 69,
+          "covered": 29,
+          "skipped": 0,
+          "pct": 42.03
+        }
+      }
+    },
+    {
+      "specFile": "notifications.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 3,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Notifications renders notifications and badge count",
+            "passed": false,
+            "durationMs": 128,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "cy.loginByName is not a function\n\nBecause this error occurred during a `before each` hook we are skipping the remaining tests in the current suite: `Notifications`"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 420,
+          "skipped": 0,
+          "pct": 69.08
+        },
+        "statements": {
+          "total": 657,
+          "covered": 444,
+          "skipped": 0,
+          "pct": 67.58
+        },
+        "functions": {
+          "total": 161,
+          "covered": 75,
+          "skipped": 0,
+          "pct": 46.58
+        },
+        "branches": {
+          "total": 69,
+          "covered": 29,
+          "skipped": 0,
+          "pct": 42.03
+        }
+      }
+    },
+    {
+      "specFile": "transaction-feeds.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 4,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction Feeds renders public, contacts, and personal transaction feeds",
+            "passed": false,
+            "durationMs": 152,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\nThe task 'find:database' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.\n\nThe task handler was:\n\nfunction (queryPayload) {\n            return queryDatabase(queryPayload, function (data, attrs) { return lodash_1.default.find(data.results, attrs); });\n "
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 420,
+          "skipped": 0,
+          "pct": 69.08
+        },
+        "statements": {
+          "total": 657,
+          "covered": 444,
+          "skipped": 0,
+          "pct": 67.58
+        },
+        "functions": {
+          "total": 161,
+          "covered": 75,
+          "skipped": 0,
+          "pct": 46.58
+        },
+        "branches": {
+          "total": 69,
+          "covered": 29,
+          "skipped": 0,
+          "pct": 42.03
+        }
+      }
+    },
+    {
+      "specFile": "transaction-view.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 3,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction View displays transaction details, likes, and allows adding comments",
+            "passed": false,
+            "durationMs": 167,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\nThe task 'find:database' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.\n\nThe task handler was:\n\nfunction (queryPayload) {\n            return queryDatabase(queryPayload, function (data, attrs) { return lodash_1.default.find(data.results, attrs); });\n "
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 420,
+          "skipped": 0,
+          "pct": 69.08
+        },
+        "statements": {
+          "total": 657,
+          "covered": 444,
+          "skipped": 0,
+          "pct": 67.58
+        },
+        "functions": {
+          "total": 161,
+          "covered": 75,
+          "skipped": 0,
+          "pct": 46.58
+        },
+        "branches": {
+          "total": 69,
+          "covered": 29,
+          "skipped": 0,
+          "pct": 42.03
+        }
+      }
+    },
+    {
+      "specFile": "user-settings.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 2,
+        "testsDeclared": 2,
+        "testsTotal": 2,
+        "testsPassed": 0,
+        "testsFailed": 2,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 2,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 2
+        },
+        "testDetails": [
+          {
+            "title": "User Settings renders user settings and updates profile information",
+            "passed": false,
+            "durationMs": 5763,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=sidenav-user-settings]`, but never found it."
+          },
+          {
+            "title": "User Settings validates required fields and invalid input formats",
+            "passed": false,
+            "durationMs": 4712,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=sidenav-user-settings]`, but never found it."
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 556,
+          "skipped": 0,
+          "pct": 47.04
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 583,
+          "skipped": 0,
+          "pct": 45.65
+        },
+        "functions": {
+          "total": 395,
+          "covered": 94,
+          "skipped": 0,
+          "pct": 23.8
+        },
+        "branches": {
+          "total": 460,
+          "covered": 62,
+          "skipped": 0,
+          "pct": 13.48
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1186,
+      "covered": 733,
+      "skipped": 0,
+      "pct": 61.8
+    },
+    "statements": {
+      "total": 1273,
+      "covered": 772,
+      "skipped": 0,
+      "pct": 60.64
+    },
+    "functions": {
+      "total": 394,
+      "covered": 161,
+      "skipped": 0,
+      "pct": 40.86
+    },
+    "branches": {
+      "total": 454,
+      "covered": 212,
+      "skipped": 0,
+      "pct": 46.7
+    }
+  }
+}

@@ -1,0 +1,128 @@
+To generate the appropriate Cypress acceptance test suite for the Transaction View feature (`cypress/tests/ui/transaction-view.spec.ts`), let's analyze the codebase, setup requirements, available custom commands, and test scenarios.
+
+### Step-by-Step Reasoning
+
+1. **Environment and Version**:
+   - Cypress `5.4.0` is used (`package.json`).
+   - Custom commands available in `cypress/support/commands.ts`:
+     - `cy.loginByXstate(username, password)` (preferred over UI typing for speed and reliability, or `cy.login(username, password)`).
+     - `cy.database(operation, entity, query)`
+     - `cy.getBySel(selector)` -> `[data-test=${selector}]`
+     - `cy.getBySelLike(selector)` -> `[data-test*=${selector}]`
+
+2. **Backend Endpoints & Database**:
+   - Seeding: `cy.task("db:seed")` resets and seeds the database.
+   - Transactions, likes, comments, and requests can be queried or interacted with via UI or API.
+
+3. **Core Scenarios for Transaction View**:
+   - **Scenario 1: Viewing transaction details**. A user logs in, navigates to a specific transaction detail view, and verifies the transaction details (header, amount, description, avatars).
+   - **Scenario 2: Liking a transaction**. A user views a transaction, clicks the like button (`transaction-like-button-{id}`), and verifies that the like count increments (`transaction-like-count-{id}`) and the like button becomes disabled.
+   - **Scenario 3: Commenting on a transaction**. A user types a comment into the comment input (`transaction-comment-input-{id}`), submits it by pressing Enter (Formik form), and verifies that the comment appears in the comment list (`comment-list-item-{id}`).
+   - **Scenario 4: Accepting or Rejecting a payment request**. When a user is the receiver of a pending request transaction, they see the "Accept Request" or "Reject Request" buttons (`transaction-accept-request-{id}` / `transaction-reject-request-{id}`), click one, and verify its status updates.
+
+4. **Selectors used in components**:
+   - Transaction detail header: `data-test="transaction-detail-header"`
+   - Transaction item container: `data-test="transaction-item-{id}"`
+   - Like count: `data-test="transaction-like-count-{id}"`
+   - Like button: `data-test="transaction-like-button-{id}"`
+   - Accept request button: `data-test="transaction-accept-request-{id}"`
+   - Reject request button: `data-test="transaction-reject-request-{id}"`
+   - Comment input: `data-test="transaction-comment-input-{id}"`
+   - Comment list item: `data-test="comment-list-item-{id}"`
+
+---
+
+### Final Test Code (`cypress/tests/ui/transaction-view.spec.ts`)
+
+```typescript
+describe("Transaction View", () => {
+  let testUser: any;
+  let anotherUser: any;
+
+  beforeEach(() => {
+    cy.task("db:seed");
+
+    // Retrieve test users from database to run dynamic scenarios
+    cy.database("find", "users", { username: "heath93" }).then((user) => {
+      testUser = user;
+    });
+    cy.database("find", "users", { username: "telly.hoeger" }).then((user) => {
+      anotherUser = user;
+    });
+  });
+
+  it("displays transaction details, allows liking a transaction, and adding a comment", () => {
+    // Seed/find a public transaction for heath93
+    cy.database("find", "transactions", { senderId: testUser.id }).then((transaction: any) => {
+      cy.loginByXstate(testUser.username);
+      cy.visit(`/transaction/${transaction.id}`);
+
+      cy.getBySel("transaction-detail-header").should("be.visible");
+      cy.getBySel(`transaction-item-${transaction.id}`).should("be.visible");
+
+      // Like transaction
+      cy.getBySel(`transaction-like-count-${transaction.id}`).then(($count) => {
+        const initialLikes = parseInt($count.text().trim(), 10);
+        cy.getBySel(`transaction-like-button-${transaction.id}`).click();
+        cy.getBySel(`transaction-like-count-${transaction.id}`).should(
+          "contain",
+          initialLikes + 1
+        );
+        cy.getBySel(`transaction-like-button-${transaction.id}`).should("be.disabled");
+      });
+
+      // Add comment
+      const commentText = "Great transaction! Thanks!";
+      cy.getBySel(`transaction-comment-input-${transaction.id}`)
+        .type(`${commentText}{enter}`);
+
+      cy.getBySelLike("comment-list-item").should("contain", commentText);
+    });
+  });
+
+  it("allows the receiver to accept a payment request", () => {
+    // Create a pending request where anotherUser requests money from testUser
+    cy.database("find", "bankAccounts", { userId: testUser.id }).then((bankAccount: any) => {
+      cy.createTransaction({
+        transactionType: "request",
+        amount: 5000,
+        description: "Dinner request",
+        sender: anotherUser,
+        receiver: testUser,
+        bankAccountId: bankAccount.id,
+      }).then((response: any) => {
+        const transactionId = response.transaction.id;
+
+        cy.loginByXstate(testUser.username);
+        cy.visit(`/transaction/${transactionId}`);
+
+        cy.getBySel(`transaction-accept-request-${transactionId}`).should("be.visible");
+        cy.getBySel(`transaction-accept-request-${transactionId}`).click();
+        cy.getBySel(`transaction-accept-request-${transactionId}`).should("not.be.visible");
+      });
+    });
+  });
+
+  it("allows the receiver to reject a payment request", () => {
+    cy.database("find", "bankAccounts", { userId: testUser.id }).then((bankAccount: any) => {
+      cy.createTransaction({
+        transactionType: "request",
+        amount: 3500,
+        description: "Movie tickets request",
+        sender: anotherUser,
+        receiver: testUser,
+        bankAccountId: bankAccount.id,
+      }).then((response: any) => {
+        const transactionId = response.transaction.id;
+
+        cy.loginByXstate(testUser.username);
+        cy.visit(`/transaction/${transactionId}`);
+
+        cy.getBySel(`transaction-reject-request-${transactionId}`).should("be.visible");
+        cy.getBySel(`transaction-reject-request-${transactionId}`).click();
+        cy.getBySel(`transaction-reject-request-${transactionId}`).should("not.be.visible");
+      });
+    });
+  });
+});
+```

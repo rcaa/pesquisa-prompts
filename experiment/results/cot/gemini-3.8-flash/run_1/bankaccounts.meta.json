@@ -1,0 +1,59 @@
+{
+  "strategy": "cot",
+  "model_slug": "gemini-3.8-flash",
+  "model_display_name": "Gemini 3.8 Flash",
+  "model_architecture": "Proprietary (flagship Flash / reasoning)",
+  "provider": "gemini",
+  "api_model_requested": "gemini-3.8-flash",
+  "spec_id": "bankaccounts",
+  "spec_filename": "bankaccounts.spec.ts",
+  "run": 1,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 32768,
+    "reasoning_effort": null,
+    "seed": null
+  },
+  "context_mode": "compact",
+  "context_file": "experiment/contexts/bankaccounts.txt",
+  "context_chars": 18599,
+  "context_sha256": "e06f2407d6d200393decd040ab753a45a32aa4533de292c0bc657284ba64c5d0",
+  "prompt_sha256": "b765f3245388a298358e4e6393da8755f00b6f30e8404ab3d247b01b66f62cbc",
+  "status": "ok",
+  "generation": {
+    "provider": "gemini",
+    "api_model_requested": "gemini-3.8-flash",
+    "api_model_resolved": "gemini-3.8-flash",
+    "system_fingerprint": null,
+    "finish_reason": "FinishReason.STOP",
+    "prompt_tokens": 5985,
+    "completion_tokens": 1753,
+    "reasoning_tokens": 23217,
+    "total_tokens": 30955,
+    "latency_seconds": 154.144,
+    "timestamp_utc": "2026-12-23T13:09:07.277123+00:00",
+    "sdk_version": "3.12.0",
+    "has_reasoning_text": false
+  },
+  "extraction": {
+    "had_code_fence": true,
+    "unclosed_fence": false,
+    "code_block_count": 1,
+    "it_count": 4,
+    "describe_count": 1,
+    "cy_intercept_count": 0,
+    "cy_server_route_count": 5,
+    "async_await_count": 0,
+    "imports": [
+      "../../../src/models",
+      "../../support/utils"
+    ],
+    "code_chars": 4380,
+    "code_lines": 125
+  },
+  "artifacts": {
+    "raw_file": "cot/gemini-3.8-flash/run_1/bankaccounts.raw.txt",
+    "spec_file": "cot/gemini-3.8-flash/run_1/bankaccounts.spec.ts"
+  }
+}

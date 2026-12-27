@@ -1,0 +1,160 @@
+=== MODEL REASONING ===
+Need to write tests for user settings. Use loginByXstate or login. Use database seed. Use getBySel selectors. Tests: rendering form with current values, validation errors, successful update, error when invalid email, phone regex. Use cy.database to fetch user. Use cy.loginByXstate. Use cy.getBySel. Use cy.percySnapshot maybe. Use cy.getBySel("user-settings-form") etc. Ensure to seed before each. Use beforeEach to seed and login. Use afterEach maybe. Use cy.getBySel("user-settings-submit").click. Use cy.getBySel("user-settings-email-input") etc. Use .clear().type. Use .should('have.value',...). Use .should('contain',...). Use .should('be.disabled') for invalid. Use .should('not.be.disabled') for valid. Use .should('have.text', 'Save'). Use .should('be.visible'). Use .should('have.class', 'Mui-error') maybe. But simpler: check error text displayed. Use .getBySelLike('user-settings-'). For error messages, Formik shows helperText. We can check .getBySel("user-settings-email-input").parent().find('.MuiFormHelperText-root').should('contain', 'Must contain a valid email address'). But easier: check .getBySel("user-settings-email-input").parent().find('.MuiFormHelperText-root').should('be.visible'). etc.
+
+Also test that after update, the user profile shows new values. We can fetch via cy.database('find', 'users', {id: user.id}) and compare.
+
+Need to get current user id. After loginByXstate, we can get win.authService.state.context.user.id. Use cy.window().then(win=>...). Use cy.window().then(win=>{const userId=win.authService.state.context.user.id; ...}). Then use cy.database('find','users',{id:userId}) to get updated.
+
+Implement tests: 1) renders form with current values. 2) validation errors when empty fields. 3) invalid email shows error. 4) invalid phone shows error. 5) successful update changes data.
+
+Use beforeEach: cy.task('db:seed'); cy.loginByXstate('user1','password'); maybe default password env. Use Cypress.env('defaultPassword'). Use username from seed? Not known. Assume seed creates users with usernames 'user1','user2'. Use 'user1'.
+
+Implement.
+
+
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+// cypress/tests/ui/user-settings.spec.ts
+// Acceptance tests for the User Settings feature
+
+describe('User Settings', () => {
+  const username = 'user1';
+  const password = Cypress.env('defaultPassword');
+
+  // Seed the database and log in before each test
+  beforeEach(() => {
+    cy.task('db:seed');
+    cy.loginByXstate(username, password);
+  });
+
+  // Helper to get the current logged‑in user id
+  const getCurrentUserId = () =>
+    cy.window().then((win) => win.authService.state.context.user.id);
+
+  it('renders the form with the current user profile values', () => {
+    getCurrentUserId().then((userId) => {
+      cy.database('find', 'users', { id: userId }).then((user) => {
+        cy.getBySel('user-settings-form').should('be.visible');
+
+        cy.getBySel('user-settings-firstName-input')
+          .should('have.value', user.firstName);
+        cy.getBySel('user-settings-lastName-input')
+          .should('have.value', user.lastName);
+        cy.getBySel('user-settings-email-input')
+          .should('have.value', user.email);
+        cy.getBySel('user-settings-phoneNumber-input')
+          .should('have.value', user.phoneNumber);
+      });
+    });
+  });
+
+  it('shows validation errors when required fields are empty', () => {
+    cy.getBySel('user-settings-firstName-input').clear();
+    cy.getBySel('user-settings-lastName-input').clear();
+    cy.getBySel('user-settings-email-input').clear();
+    cy.getBySel('user-settings-phoneNumber-input').clear();
+
+    // The submit button should be disabled
+    cy.getBySel('user-settings-submit').should('be.disabled');
+
+    // Error messages should appear
+    cy.getBySel('user-settings-firstName-input')
+      .parent()
+      .find('.MuiFormHelperText-root')
+      .should('contain', 'Enter a first name');
+
+    cy.getBySel('user-settings-lastName-input')
+      .parent()
+      .find('.MuiFormHelperText-root')
+      .should('contain', 'Enter a last name');
+
+    cy.getBySel('user-settings-email-input')
+      .parent()
+      .find('.MuiFormHelperText-root')
+      .should('contain', 'Enter an email address');
+
+    cy.getBySel('user-settings-phoneNumber-input')
+      .parent()
+      .find('.MuiFormHelperText-root')
+      .should('contain', 'Enter a phone number');
+  });
+
+  it('shows an error for an invalid email address', () => {
+    cy.getBySel('user-settings-email-input')
+      .clear()
+      .type('invalid-email');
+
+    cy.getBySel('user-settings-submit').should('be.disabled');
+
+    cy.getBySel('user-settings-email-input')
+      .parent()
+      .find('.MuiFormHelperText-root')
+      .should('contain', 'Must contain a valid email address');
+  });
+
+  it('shows an error for an invalid phone number', () => {
+    cy.getBySel('user-settings-phoneNumber-input')
+      .clear()
+      .type('123');
+
+    cy.getBySel('user-settings-submit').should('be.disabled');
+
+    cy.getBySel('user-settings-phoneNumber-input')
+      .parent()
+      .find('.MuiFormHelperText-root')
+      .should('contain', 'Phone number is not valid');
+  });
+
+  it('updates the user profile successfully', () => {
+    const newFirstName = 'UpdatedFirst';
+    const newLastName = 'UpdatedLast';
+    const newEmail = 'updated@example.com';
+    const newPhone = '+1 (555) 123-4567';
+
+    cy.getBySel('user-settings-firstName-input')
+      .clear()
+      .type(newFirstName);
+    cy.getBySel('user-settings-lastName-input')
+      .clear()
+      .type(newLastName);
+    cy.getBySel('user-settings-email-input')
+      .clear()
+      .type(newEmail);
+    cy.getBySel('user-settings-phoneNumber-input')
+      .clear()
+      .type(newPhone);
+
+    // The submit button should now be enabled
+    cy.getBySel('user-settings-submit').should('not.be.disabled');
+
+    // Submit the form
+    cy.getBySel('user-settings-submit').click();
+
+    // Wait for the XState transition to complete
+    cy.wait(500);
+
+    // Verify that the UI shows the updated values
+    cy.getBySel('user-settings-firstName-input')
+      .should('have.value', newFirstName);
+    cy.getBySel('user-settings-lastName-input')
+      .should('have.value', newLastName);
+    cy.getBySel('user-settings-email-input')
+      .should('have.value', newEmail);
+    cy.getBySel('user-settings-phoneNumber-input')
+      .should('have.value', newPhone);
+
+    // Verify that the backend has been updated
+    getCurrentUserId().then((userId) => {
+      cy.database('find', 'users', { id: userId }).then((user) => {
+        expect(user.firstName).to.eq(newFirstName);
+        expect(user.lastName).to.eq(newLastName);
+        expect(user.email).to.eq(newEmail);
+        expect(user.phoneNumber).to.eq(newPhone);
+      });
+    });
+  });
+});
+```

@@ -1,0 +1,496 @@
+{
+  "mode": "suite",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-23T13:04:36.373Z",
+  "specsCount": 7,
+  "specs": [
+    {
+      "specFile": "auth.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Authentication should allow a user to sign up",
+            "passed": false,
+            "durationMs": 158,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\nThe task 'find:database' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.\n\nThe task handler was:\n\nfunction (queryPayload) {\n            return queryDatabase(queryPayload, function (data, attrs) { return lodash_1.default.find(data.results, attrs); });\n "
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 315,
+          "skipped": 0,
+          "pct": 51.81
+        },
+        "statements": {
+          "total": 657,
+          "covered": 319,
+          "skipped": 0,
+          "pct": 48.55
+        },
+        "functions": {
+          "total": 161,
+          "covered": 9,
+          "skipped": 0,
+          "pct": 5.59
+        },
+        "branches": {
+          "total": 69,
+          "covered": 2,
+          "skipped": 0,
+          "pct": 2.9
+        }
+      }
+    },
+    {
+      "specFile": "bankaccounts.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Bank Accounts should display a list of bank accounts",
+            "passed": false,
+            "durationMs": 118,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\nThe task 'find:database' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.\n\nThe task handler was:\n\nfunction (queryPayload) {\n            return queryDatabase(queryPayload, function (data, attrs) { return lodash_1.default.find(data.results, attrs); });\n "
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 315,
+          "skipped": 0,
+          "pct": 51.81
+        },
+        "statements": {
+          "total": 657,
+          "covered": 319,
+          "skipped": 0,
+          "pct": 48.55
+        },
+        "functions": {
+          "total": 161,
+          "covered": 9,
+          "skipped": 0,
+          "pct": 5.59
+        },
+        "branches": {
+          "total": 69,
+          "covered": 2,
+          "skipped": 0,
+          "pct": 2.9
+        }
+      }
+    },
+    {
+      "specFile": "new-transaction.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 3,
+        "testsDeclared": 3,
+        "testsTotal": 3,
+        "testsPassed": 0,
+        "testsFailed": 3,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 3,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 3
+        },
+        "testDetails": [
+          {
+            "title": "New Transaction submits a payment transaction to a contact",
+            "passed": false,
+            "durationMs": 1045,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "New Transaction submits a request transaction to a contact",
+            "passed": false,
+            "durationMs": 330,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "New Transaction displays validation errors for empty amount and description in transaction form",
+            "passed": false,
+            "durationMs": 291,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 459,
+          "skipped": 0,
+          "pct": 38.83
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 466,
+          "skipped": 0,
+          "pct": 36.49
+        },
+        "functions": {
+          "total": 395,
+          "covered": 30,
+          "skipped": 0,
+          "pct": 7.59
+        },
+        "branches": {
+          "total": 460,
+          "covered": 29,
+          "skipped": 0,
+          "pct": 6.3
+        }
+      }
+    },
+    {
+      "specFile": "notifications.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 3,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Notifications renders notifications and updates badge count when viewing notifications",
+            "passed": false,
+            "durationMs": 146,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\nThe task 'find:database' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.\n\nThe task handler was:\n\nfunction (queryPayload) {\n            return queryDatabase(queryPayload, function (data, attrs) { return lodash_1.default.find(data.results, attrs); });\n "
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 321,
+          "skipped": 0,
+          "pct": 52.8
+        },
+        "statements": {
+          "total": 657,
+          "covered": 326,
+          "skipped": 0,
+          "pct": 49.62
+        },
+        "functions": {
+          "total": 161,
+          "covered": 12,
+          "skipped": 0,
+          "pct": 7.45
+        },
+        "branches": {
+          "total": 69,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 4.35
+        }
+      }
+    },
+    {
+      "specFile": "transaction-feeds.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction Feeds renders transaction feeds tabs and navigates between Everyone, Friends, and Mine",
+            "passed": false,
+            "durationMs": 132,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\nThe task 'find:database' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.\n\nThe task handler was:\n\nfunction (queryPayload) {\n            return queryDatabase(queryPayload, function (data, attrs) { return lodash_1.default.find(data.results, attrs); });\n "
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 321,
+          "skipped": 0,
+          "pct": 52.8
+        },
+        "statements": {
+          "total": 657,
+          "covered": 326,
+          "skipped": 0,
+          "pct": 49.62
+        },
+        "functions": {
+          "total": 161,
+          "covered": 12,
+          "skipped": 0,
+          "pct": 7.45
+        },
+        "branches": {
+          "total": 69,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 4.35
+        }
+      }
+    },
+    {
+      "specFile": "transaction-view.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction View renders transaction detail view with header, participants, amount, and comments",
+            "passed": false,
+            "durationMs": 165,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\nThe task 'find:database' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.\n\nThe task handler was:\n\nfunction (queryPayload) {\n            return queryDatabase(queryPayload, function (data, attrs) { return lodash_1.default.find(data.results, attrs); });\n "
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 321,
+          "skipped": 0,
+          "pct": 52.8
+        },
+        "statements": {
+          "total": 657,
+          "covered": 326,
+          "skipped": 0,
+          "pct": 49.62
+        },
+        "functions": {
+          "total": 161,
+          "covered": 12,
+          "skipped": 0,
+          "pct": 7.45
+        },
+        "branches": {
+          "total": 69,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 4.35
+        }
+      }
+    },
+    {
+      "specFile": "user-settings.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 3,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "User Settings renders user settings form with existing user data",
+            "passed": false,
+            "durationMs": 127,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.task('seed:database')` failed with the following error:\n\nThe task 'seed:database' was not handled in the plugins file. The following tasks are registered: percyHealthCheck, db:seed, filter:database, find:database, resetCoverage, combineCoverage, coverageReport\n\nFix this in your plugins file here:\n/opt/packt-rwa/cypress-realworld-app/cypress/plugins/index.ts\n\nhttps://on.cypress.io/api/task\n\nBec"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 321,
+          "skipped": 0,
+          "pct": 52.8
+        },
+        "statements": {
+          "total": 657,
+          "covered": 326,
+          "skipped": 0,
+          "pct": 49.62
+        },
+        "functions": {
+          "total": 161,
+          "covered": 12,
+          "skipped": 0,
+          "pct": 7.45
+        },
+        "branches": {
+          "total": 69,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 4.35
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1186,
+      "covered": 458,
+      "skipped": 0,
+      "pct": 38.62
+    },
+    "statements": {
+      "total": 1273,
+      "covered": 465,
+      "skipped": 0,
+      "pct": 36.53
+    },
+    "functions": {
+      "total": 394,
+      "covered": 29,
+      "skipped": 0,
+      "pct": 7.36
+    },
+    "branches": {
+      "total": 454,
+      "covered": 24,
+      "skipped": 0,
+      "pct": 5.29
+    }
+  }
+}

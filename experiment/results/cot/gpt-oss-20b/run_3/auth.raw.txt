@@ -1,0 +1,262 @@
+=== MODEL REASONING ===
+Need to write tests using Cypress 5.4.0. Use custom commands like login, loginByApi, database, etc. Use cy.database to seed. Use cy.login. Use selectors data-test. Write tests: sign up success, sign up validation errors, sign in success, sign in error, session persistence (remember me), redirect after login, logout, form validation. Use beforeEach to seed db. Use cy.visit. Use cy.getBySel. Use cy.percySnapshot maybe optional. Use cy.loginByApi to set session? For UI tests, use login command. Use cy.getBySel('signin-username') etc. Use assertions. Use cy.url to check redirect to /transactions? maybe default route after login. Use cy.getBySel('user-onboarding-dialog')? Not needed. Use cy.getBySel('signin-error') for error. Use cy.getBySel('signup-submit') etc. Use cy.getBySel('signup-title'). Use cy.getBySel('signup-submit').should('be.disabled') when invalid. Use cy.getBySel('signup-first-name') etc. Use cy.getBySel('signup-confirmPassword'). etc. Use cy.getBySel('signup-submit').should('not.be.disabled') after valid.
+
+Also test remember me: login with remember true, then close browser? In Cypress can't close. But can check cookie. Use cy.getCookie('connect.sid')? But session cookie. Use cy.getCookie('connect.sid').should('exist'). For remember, cookie maxAge set. But we can check cookie expiration? Use cy.getCookie('connect.sid').then(c=> expect(c.expiration).to.be.greaterThan(Date.now())).
+
+Also test that after login, visiting /signin redirects to /transactions. Use cy.visit('/signin') then cy.url().should('not.include','signin').
+
+Test logout: after login, click logout button? There is logout button maybe in nav. Use cy.getBySel('logout')? Not sure. Use cy.logoutByXstate command. Then assert redirected to /signin.
+
+Also test that unauthenticated access to /transactions redirects to /signin. Use cy.visit('/transactions') then cy.url().should('include','signin').
+
+Use cy.database('find','users', {username:'testuser'}) to get user id.
+
+Use cy.loginByApi to create session? For UI tests, use login command.
+
+Let's craft tests.
+
+Use beforeEach(() => { cy.task('db:seed'); });
+
+Use describe('Authentication', () => { ... });
+
+Test 'should sign up a new user successfully' - use cy.visit('/signup'), fill fields, submit, expect redirect to /transactions, maybe check user-onboarding dialog? But after signup, user is logged in. So check that user name appears in sidenav? Use cy.getBySel('sidenav-username').contains('newuser'). Should be visible.
+
+Test 'should show validation errors on sign up form' - fill only firstName, etc. Check error messages.
+
+Test 'should sign in existing user' - use cy.login('testuser', 'password')? Need default password from env. Use cy.login('testuser', 'password'). Then check redirect.
+
+Test 'should show error on wrong credentials' - cy.login('testuser','wrong'). Expect error alert data-test="signin-error".
+
+Test 'should persist session when remember me checked' - cy.login('testuser','password',true). Then check cookie expiration > now.
+
+Test 'should redirect authenticated user away from signin page' - cy.login then cy.visit('/signin') then url not include signin.
+
+Test 'should logout successfully' - cy.login then cy.logoutByXstate() then url includes signin.
+
+Test 'unauthenticated access to protected route redirects' - cy.visit('/transactions') then url includes signin.
+
+Also test form validation: sign in form required fields.
+
+Use cy.getBySel('signin-username').should('have.attr','data-test','signin-username') etc.
+
+Let's write code.
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+// cypress/tests/ui/auth.spec.ts
+// Cypress 5.4.0 – Authentication acceptance tests
+
+describe('Authentication', () => {
+  const apiUrl = Cypress.env('apiUrl');
+  const defaultPassword = Cypress.env('defaultPassword') || 'password';
+
+  // Seed the database before each test
+  beforeEach(() => {
+    cy.task('db:seed');
+  });
+
+  // ------------------------------------------------------------------
+  // Helper: create a user via the API (used for sign‑up tests)
+  // ------------------------------------------------------------------
+  const createUserViaApi = (payload: any) => {
+    return cy.request({
+      method: 'POST',
+      url: `${apiUrl}/users`,
+      body: payload,
+    });
+  };
+
+  // ------------------------------------------------------------------
+  // Sign‑up tests
+  // ------------------------------------------------------------------
+  it('should sign up a new user successfully', () => {
+    const newUser = {
+      firstName: 'John',
+      lastName: 'Doe',
+      username: `john${Date.now()}`,
+      password: 'secret123',
+    };
+
+    cy.visit('/signup');
+
+    // Fill the form
+    cy.getBySel('signup-first-name').type(newUser.firstName);
+    cy.getBySel('signup-last-name').type(newUser.lastName);
+    cy.getBySel('signup-username').type(newUser.username);
+    cy.getBySel('signup-password').type(newUser.password);
+    cy.getBySel('signup-confirmPassword').type(newUser.password);
+
+    // Submit
+    cy.getBySel('signup-submit').should('not.be.disabled').click();
+
+    // After successful sign‑up the user is logged in and redirected
+    cy.url().should('not.include', '/signup');
+    cy.url().should('include', '/transactions');
+
+    // The user name should appear in the side‑nav
+    cy.getBySel('sidenav-username').should('contain', newUser.username);
+  });
+
+  it('should show validation errors on the sign‑up form', () => {
+    cy.visit('/signup');
+
+    // Submit empty form
+    cy.getBySel('signup-submit').should('be.disabled');
+
+    // Fill only first name
+    cy.getBySel('signup-first-name').type('Jane');
+    cy.getBySel('signup-submit').should('be.disabled');
+
+    // Fill last name
+    cy.getBySel('signup-last-name').type('Doe');
+    cy.getBySel('signup-submit').should('be.disabled');
+
+    // Fill username
+    cy.getBySel('signup-username').type('janedoe');
+    cy.getBySel('signup-submit').should('be.disabled');
+
+    // Fill password but not confirm
+    cy.getBySel('signup-password').type('pass1234');
+    cy.getBySel('signup-submit').should('be.disabled');
+
+    // Now fill confirm password with mismatch
+    cy.getBySel('signup-confirmPassword').type('different');
+    cy.getBySel('signup-submit').should('be.disabled');
+
+    // Check error messages
+    cy.getBySel('signup-confirmPassword')
+      .parent()
+      .find('.MuiFormHelperText-root')
+      .should('contain', 'Password does not match');
+  });
+
+  // ------------------------------------------------------------------
+  // Sign‑in tests
+  // ------------------------------------------------------------------
+  it('should sign in an existing user', () => {
+    // Create a user first
+    const user = {
+      firstName: 'Alice',
+      lastName: 'Smith',
+      username: `alice${Date.now()}`,
+      password: 'mypassword',
+    };
+    createUserViaApi(user);
+
+    cy.visit('/signin');
+
+    cy.getBySel('signin-username').type(user.username);
+    cy.getBySel('signin-password').type(user.password);
+    cy.getBySel('signin-submit').should('not.be.disabled').click();
+
+    // Should redirect to transactions
+    cy.url().should('include', '/transactions');
+
+    // Username should appear in side‑nav
+    cy.getBySel('sidenav-username').should('contain', user.username);
+  });
+
+  it('should show an error for wrong credentials', () => {
+    // Create a user
+    const user = {
+      firstName: 'Bob',
+      lastName: 'Brown',
+      username: `bob${Date.now()}`,
+      password: 'correctpass',
+    };
+    createUserViaApi(user);
+
+    cy.visit('/signin');
+
+    cy.getBySel('signin-username').type(user.username);
+    cy.getBySel('signin-password').type('wrongpass');
+    cy.getBySel('signin-submit').should('not.be.disabled').click();
+
+    // Error alert should appear
+    cy.getBySel('signin-error')
+      .should('be.visible')
+      .and('contain', 'Incorrect username or password.');
+  });
+
+  it('should persist session when "Remember me" is checked', () => {
+    // Create a user
+    const user = {
+      firstName: 'Carol',
+      lastName: 'White',
+      username: `carol${Date.now()}`,
+      password: 'rememberme',
+    };
+    createUserViaApi(user);
+
+    cy.visit('/signin');
+
+    cy.getBySel('signin-username').type(user.username);
+    cy.getBySel('signin-password').type(user.password);
+    cy.getBySel('signin-remember-me').find('input').check();
+    cy.getBySel('signin-submit').click();
+
+    // After login, check the session cookie
+    cy.getCookie('connect.sid').should('exist').then((cookie) => {
+      // Cookie should have an expiration date in the future
+      expect(cookie.expiration).to.be.greaterThan(Date.now());
+    });
+  });
+
+  it('should redirect authenticated users away from the sign‑in page', () => {
+    // Create and login a user
+    const user = {
+      firstName: 'Dave',
+      lastName: 'Green',
+      username: `dave${Date.now()}`,
+      password: 'redirect',
+    };
+    createUserViaApi(user);
+
+    cy.login(user.username, user.password);
+
+    // Visit the sign‑in page
+    cy.visit('/signin');
+
+    // Should be redirected to the default authenticated route
+    cy.url().should('not.include', '/signin');
+    cy.url().should('include', '/transactions');
+  });
+
+  // ------------------------------------------------------------------
+  // Logout tests
+  // ------------------------------------------------------------------
+  it('should log out successfully', () => {
+    // Create and login a user
+    const user = {
+      firstName: 'Eve',
+      lastName: 'Black',
+      username: `eve${Date.now()}`,
+      password: 'logout',
+    };
+    createUserViaApi(user);
+
+    cy.login(user.username, user.password);
+
+    // Use the custom XState logout command
+    cy.logoutByXstate();
+
+    // Should be redirected to sign‑in
+    cy.url().should('include', '/signin');
+
+    // Side‑nav should no longer show the username
+    cy.getBySel('sidenav-username').should('not.exist');
+  });
+
+  // ------------------------------------------------------------------
+  // Protected route access
+  // ------------------------------------------------------------------
+  it('should redirect unauthenticated users from protected routes', () => {
+    cy.visit('/transactions');
+
+    // Should be redirected to sign‑in
+    cy.url().should('include', '/signin');
+  });
+});
+```

@@ -1,0 +1,56 @@
+{
+  "strategy": "few-shot",
+  "model_slug": "gpt-oss-20b",
+  "model_display_name": "GPT-OSS-20B",
+  "model_architecture": "MoE, 20B total (open-weight reasoning)",
+  "provider": "groq",
+  "api_model_requested": "openai/gpt-oss-20b",
+  "spec_id": "bankaccounts",
+  "spec_filename": "bankaccounts.spec.ts",
+  "run": 2,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 3072,
+    "reasoning_effort": "low",
+    "seed": null
+  },
+  "context_mode": "compact",
+  "context_file": "experiment/contexts/bankaccounts.txt",
+  "context_chars": 18599,
+  "context_sha256": "e06f2407d6d200393decd040ab753a45a32aa4533de292c0bc657284ba64c5d0",
+  "prompt_sha256": "e2244169882b11808ced542769462ae8b55e325e462c738d3b97e3f325816b05",
+  "status": "ok",
+  "generation": {
+    "provider": "groq",
+    "api_model_requested": "openai/gpt-oss-20b",
+    "api_model_resolved": "openai/gpt-oss-20b",
+    "system_fingerprint": "fp_63473661d7",
+    "finish_reason": "stop",
+    "prompt_tokens": 5538,
+    "completion_tokens": 1466,
+    "reasoning_tokens": null,
+    "total_tokens": 7004,
+    "latency_seconds": 2.168,
+    "timestamp_utc": "2026-12-24T00:34:56.139278+00:00",
+    "sdk_version": "1.7.0",
+    "has_reasoning_text": true
+  },
+  "extraction": {
+    "had_code_fence": true,
+    "unclosed_fence": false,
+    "code_block_count": 1,
+    "it_count": 5,
+    "describe_count": 1,
+    "cy_intercept_count": 0,
+    "cy_server_route_count": 4,
+    "async_await_count": 0,
+    "imports": [],
+    "code_chars": 4214,
+    "code_lines": 126
+  },
+  "artifacts": {
+    "raw_file": "few-shot/gpt-oss-20b/run_2/bankaccounts.raw.txt",
+    "spec_file": "few-shot/gpt-oss-20b/run_2/bankaccounts.spec.ts"
+  }
+}

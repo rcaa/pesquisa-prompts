@@ -1,0 +1,58 @@
+{
+  "strategy": "zero-shot",
+  "model_slug": "gemini-3.1-flash-lite",
+  "model_display_name": "Gemini 3.1 Flash Lite",
+  "model_architecture": "Proprietary (lightweight Flash, gen 3.1)",
+  "provider": "gemini",
+  "api_model_requested": "gemini-3.1-flash-lite",
+  "spec_id": "bankaccounts",
+  "spec_filename": "bankaccounts.spec.ts",
+  "run": 3,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 8192,
+    "reasoning_effort": null,
+    "seed": null
+  },
+  "context_mode": "compact",
+  "context_file": "experiment/contexts/bankaccounts.txt",
+  "context_chars": 18599,
+  "context_sha256": "e06f2407d6d200393decd040ab753a45a32aa4533de292c0bc657284ba64c5d0",
+  "prompt_sha256": "3fd7f568611960c54db1dda4dd58cac77e3caa37d0c2fc0327206d18d69db900",
+  "status": "ok",
+  "generation": {
+    "provider": "gemini",
+    "api_model_requested": "gemini-3.1-flash-lite",
+    "api_model_resolved": "gemini-3.1-flash-lite",
+    "system_fingerprint": null,
+    "finish_reason": "FinishReason.STOP",
+    "prompt_tokens": 5933,
+    "completion_tokens": 844,
+    "reasoning_tokens": null,
+    "total_tokens": 6777,
+    "latency_seconds": 5.695,
+    "timestamp_utc": "2026-12-23T11:26:31.608302+00:00",
+    "sdk_version": "3.12.0",
+    "has_reasoning_text": false
+  },
+  "extraction": {
+    "had_code_fence": true,
+    "unclosed_fence": false,
+    "code_block_count": 1,
+    "it_count": 6,
+    "describe_count": 1,
+    "cy_intercept_count": 0,
+    "cy_server_route_count": 0,
+    "async_await_count": 0,
+    "imports": [
+      "../../../src/models"
+    ],
+    "code_chars": 2744,
+    "code_lines": 76
+  },
+  "artifacts": {
+    "raw_file": "zero-shot/gemini-3.1-flash-lite/run_3/bankaccounts.raw.txt",
+    "spec_file": "zero-shot/gemini-3.1-flash-lite/run_3/bankaccounts.spec.ts"
+  }
+}

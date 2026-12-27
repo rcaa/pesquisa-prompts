@@ -1,0 +1,56 @@
+{
+  "strategy": "cot",
+  "model_slug": "gemini-3.1-flash-lite",
+  "model_display_name": "Gemini 3.1 Flash Lite",
+  "model_architecture": "Proprietary (lightweight Flash, gen 3.1)",
+  "provider": "gemini",
+  "api_model_requested": "gemini-3.1-flash-lite",
+  "spec_id": "transaction-view",
+  "spec_filename": "transaction-view.spec.ts",
+  "run": 1,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 8192,
+    "reasoning_effort": null,
+    "seed": null
+  },
+  "context_mode": "compact",
+  "context_file": "experiment/contexts/transaction-view.txt",
+  "context_chars": 21965,
+  "context_sha256": "3c27c2ecc864f3807b40ceee3d35a5d610e20e673101810b744d818a12308210",
+  "prompt_sha256": "4a78cdaed4d42e2366101392c104eb02e7c43bf9ca61c7b49eb6785e014ae287",
+  "status": "ok",
+  "generation": {
+    "provider": "gemini",
+    "api_model_requested": "gemini-3.1-flash-lite",
+    "api_model_resolved": "gemini-3.1-flash-lite",
+    "system_fingerprint": null,
+    "finish_reason": "FinishReason.STOP",
+    "prompt_tokens": 6719,
+    "completion_tokens": 1101,
+    "reasoning_tokens": null,
+    "total_tokens": 7820,
+    "latency_seconds": 3.904,
+    "timestamp_utc": "2026-12-23T11:30:00.271983+00:00",
+    "sdk_version": "3.12.0",
+    "has_reasoning_text": false
+  },
+  "extraction": {
+    "had_code_fence": true,
+    "unclosed_fence": false,
+    "code_block_count": 1,
+    "it_count": 5,
+    "describe_count": 1,
+    "cy_intercept_count": 0,
+    "cy_server_route_count": 0,
+    "async_await_count": 0,
+    "imports": [],
+    "code_chars": 2696,
+    "code_lines": 70
+  },
+  "artifacts": {
+    "raw_file": "cot/gemini-3.1-flash-lite/run_1/transaction-view.raw.txt",
+    "spec_file": "cot/gemini-3.1-flash-lite/run_1/transaction-view.spec.ts"
+  }
+}

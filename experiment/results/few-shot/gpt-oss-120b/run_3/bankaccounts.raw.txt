@@ -1,0 +1,307 @@
+=== MODEL REASONING ===
+We need to write a Cypress test suite for bank accounts feature. Use existing commands: login, loginByXstate, switchUser, createTransaction, etc. For bank accounts, we have commands maybe not defined for bank accounts. We'll need to use UI interactions.
+
+We need to seed DB before tests: use cy.task('db:seed')? In plugins, there is task "db:seed". Actually task defined is "db:seed" (async). So we can call cy.task('db:seed').
+
+Authentication: use cy.loginByXstate or cy.login (UI). Use cy.loginByXstate for speed.
+
+Routes: backend bankaccount routes: GET /bankAccounts, POST, DELETE. In UI, the container uses bankAccountsService to fetch. The UI uses data-test selectors: bankaccount-list, bankaccount-list-item-<id>, bankaccount-new button, bankaccount-form, fields: bankaccount-bankName-input, routingNumber, accountNumber, submit button bankaccount-submit, delete button bankaccount-delete.
+
+Empty list: EmptyList component shows data-test empty-list-header etc.
+
+Onboarding: maybe there is a flow where if no bank accounts, they show onboarding? Not needed.
+
+We need tests:
+
+1. List bank accounts: after login, navigate to /bankaccounts, ensure list items appear, count >0.
+
+2. Create new bank account: click create button, fill form with valid data, submit, verify request (cy.server route POST /bankAccounts) and UI shows new account in list.
+
+3. Form validation: attempt to submit with invalid data (e.g., short bank name, routing number length not 9, account number too short). Verify error messages appear (Material UI TextField helper text). Need to know error selectors: they use data-test on inputs, but error messages likely appear as sibling with role="alert"? Not defined. Could check that submit button disabled when form invalid.
+
+4. Delete bank account: click delete button on a list item, verify request DELETE, UI shows "(Deleted)" label and button disappears.
+
+5. Empty state: after deleting all accounts (maybe seed with none). Could seed DB with no bank accounts for a user. Use cy.task('db:seed') seeds default data includes some accounts. Might need to use database task to delete accounts. Could use cy.task('filter:database') to find accounts for user and then delete via UI? Simpler: create a new user with no accounts. Use test data? Not sure. Could use cy.task('db:seed') then create a new user via API? There is /users route but not commands. Could use cy.loginByApi to login as a new user (maybe default seeded user). The seed includes default user with bank accounts. Might be okay to test empty state by deleting all accounts via UI then checking empty list.
+
+We'll write tests with beforeEach: cy.task('db:seed'), cy.loginByXstate('user1', defaultPassword). Then navigate to /bankaccounts.
+
+Need to know default username: maybe "demo" or "test". Not given. Could use environment variable defaultPassword but not username. In seed data, typical RealWorld app uses "demo" user with password "password". We'll assume "demo". Use Cypress.env('defaultPassword') for password.
+
+We'll use cy.loginByXstate('demo').
+
+Test steps:
+
+- beforeEach: cy.task('db:seed'); cy.loginByXstate('demo'); cy.visit('/bankaccounts'); cy.wait('@getBankAccounts')? Need to stub GET. Use cy.server(); cy.route('GET', '/bankAccounts*').as('fetchBankAccounts'); Then after visit, wait.
+
+But the UI uses XState service that triggers fetch; we can wait for network.
+
+Implement tests:
+
+Test 1: "displays a list of bank accounts for authenticated user". Expect list items >0.
+
+Test 2: "creates a new bank account with valid data". Click create button, fill fields, stub POST, submit, wait, then verify new list item contains bank name.
+
+Test 3: "validates form fields and disables submit when invalid". Click create, leave fields empty, check submit disabled, type invalid routing number (8 digits) and check error message appears (maybe using .should('contain', 'Must contain a valid routing number')). Use .closest('p')? Not sure. We'll assert that submit remains disabled.
+
+Test 4: "soft deletes a bank account". Find first list item, click delete, wait DELETE, then verify that list item now shows "(Deleted)" and delete button not present.
+
+Test 5: "shows empty state when no bank accounts". Delete all accounts (loop through delete buttons) then verify EmptyList component visible with header "No Bank Accounts". Use data-test empty-list-header.
+
+Implementation details:
+
+- Use cy.getBySel('bankaccount-new') to click create.
+
+- Use cy.getBySel('bankaccount-bankName-input') etc.
+
+- For network stubbing: cy.route('POST', '/bankAccounts').as('createBankAccount'); cy.route('DELETE', '/bankAccounts/*').as('deleteBankAccount'); cy.route('GET', '/bankAccounts*').as('fetchBankAccounts');
+
+- Use cy.wait('@createBankAccount').its('status').should('eq', 200);
+
+- After creation, UI may redirect to /bankaccounts automatically (BankAccountForm on submit pushes). So after wait, we can check list.
+
+- For delete, after click, wait '@deleteBankAccount'.
+
+Potential issues: The route path may be '/bankAccounts' (capital A). In backend routes, router is mounted at '/bankAccounts'. So use that.
+
+- Use cy.get('[data-test^=bankaccount-list-item-]') to get items.
+
+- For empty state, after deleting all, wait for fetch again and then check .getBySel('empty-list-header').
+
+Edge: after delete, the UI may still show list with deleted item flagged. The EmptyList appears only when no accounts at all. So we need to delete all accounts. We'll iterate over items: cy.get('[data-test^=bankaccount-list-item-]').each(($el, index, $list) => { cy.wrap($el).find('[data-test=bankaccount-delete]').click(); cy.wait('@deleteBankAccount'); }). Then after loop, wait for fetch and check empty.
+
+But after each delete, the list updates, causing stale elements. Better to use recursion: while there are delete buttons, click first.
+
+Simplify: Use cy.get('[data-test=bankaccount-delete]').then($buttons => { if ($buttons.length) { cy.wrap($buttons[0]).click(); cy.wait('@deleteBankAccount'); cy.wait('@fetchBankAccounts'); cy.reload(); // maybe not needed } }). But loops may be tricky.
+
+Alternative: Use cy.task to directly delete via API, then reload page to see empty state. Use cy.request DELETE for each account id. We can get ids via database task: cy.task('filter:database', {entity:'bankAccounts', query:{userId: <id>}}). But we need user id. Could get from auth state? Simpler: Use UI to delete first account repeatedly until no delete buttons.
+
+We'll implement a helper function deleteAllBankAccounts() using recursion.
+
+Implementation:
+
+function deleteAllBankAccounts() {
+  cy.get('body').then($body => {
+    if ($body.find('[data-test=bankaccount-delete]').length) {
+      cy.get('[data-test=bankaccount-delete]').first().click();
+      cy.wait('@deleteBankAccount');
+      // after deletion, wait for fetch to complete
+      cy.wait('@fetchBankAccounts');
+      deleteAllBankAccounts();
+    }
+  });
+}
+
+Will need to define function inside test.
+
+Now write the test file.
+
+Add reference types at top.
+
+Use beforeEach to seed DB and login.
+
+Add afterEach maybe not needed.
+
+Write tests.
+
+Make sure to import nothing.
+
+Let's craft final code.
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Cypress Real World App – Bank Accounts UI tests
+ *
+ * Covers:
+ *  • Listing bank accounts
+ *  • Creating a bank account (happy path)
+ *  • Form validation & disabled submit button
+ *  • Soft‑deleting a bank account
+ *  • Empty state (no bank accounts)
+ *
+ * Uses the project's custom commands:
+ *  - cy.loginByXstate()
+ *  - cy.getBySel() / cy.getBySelLike()
+ *  - cy.task('db:seed')
+ *
+ * Cypress version: 5.4.0
+ */
+
+describe('Bank Accounts Feature', () => {
+  const username = 'demo'; // default seeded user
+  const password = Cypress.env('defaultPassword');
+
+  // Network stubs used across the suite
+  const routes = () => {
+    cy.server();
+    cy.route('GET', '/bankAccounts*').as('fetchBankAccounts');
+    cy.route('POST', '/bankAccounts').as('createBankAccount');
+    cy.route('DELETE', '/bankAccounts/*').as('deleteBankAccount');
+  };
+
+  // Helper – recursively delete every visible bank account
+  const deleteAllBankAccounts = () => {
+    cy.get('body').then($body => {
+      if ($body.find('[data-test=bankaccount-delete]').length) {
+        cy.get('[data-test=bankaccount-delete]').first().click();
+        cy.wait('@deleteBankAccount');
+        // the service refetches the list after a delete
+        cy.wait('@fetchBankAccounts');
+        // recurse until no delete buttons remain
+        deleteAllBankAccounts();
+      }
+    });
+  };
+
+  beforeEach(() => {
+    // Reset DB to a known state
+    cy.task('db:seed');
+
+    // Authenticate via XState (fast, no UI)
+    cy.loginByXstate(username, password);
+
+    // Set up route aliases
+    routes();
+
+    // Navigate to the bank accounts page
+    cy.visit('/bankaccounts');
+
+    // Ensure the initial fetch has completed
+    cy.wait('@fetchBankAccounts');
+  });
+
+  it('displays a list of bank accounts for the authenticated user', () => {
+    cy.getBySelLike('bankaccount-list-item-')
+      .should('have.length.greaterThan', 0)
+      .each($item => {
+        cy.wrap($item)
+          .should('contain.attr', 'data-test')
+          .and('match', /bankaccount-list-item-/);
+      });
+  });
+
+  it('creates a new bank account with valid data', () => {
+    const newBank = {
+      bankName: 'Cypress Savings',
+      routingNumber: '123456789',
+      accountNumber: '1234567890',
+    };
+
+    // Open the creation form
+    cy.getBySel('bankaccount-new').click();
+
+    // Fill the form
+    cy.getBySel('bankaccount-bankName-input')
+      .type(newBank.bankName)
+      .should('have.value', newBank.bankName);
+    cy.getBySel('bankaccount-routingNumber-input')
+      .type(newBank.routingNumber)
+      .should('have.value', newBank.routingNumber);
+    cy.getBySel('bankaccount-accountNumber-input')
+      .type(newBank.accountNumber)
+      .should('have.value', newBank.accountNumber);
+
+    // Submit
+    cy.getBySel('bankaccount-submit').click();
+
+    // Wait for the POST request
+    cy.wait('@createBankAccount')
+      .its('status')
+      .should('eq', 200);
+
+    // After creation the UI redirects back to the list – wait for the refetch
+    cy.wait('@fetchBankAccounts');
+
+    // Verify the newly created account appears in the list
+    cy.getBySelLike('bankaccount-list-item-')
+      .should('contain', newBank.bankName);
+  });
+
+  it('prevents submission when the form is invalid and shows validation feedback', () => {
+    // Open the creation form
+    cy.getBySel('bankaccount-new').click();
+
+    // Initially the submit button is disabled
+    cy.getBySel('bankaccount-submit').should('be.disabled');
+
+    // Enter an invalid routing number (8 digits instead of 9)
+    cy.getBySel('bankaccount-routingNumber-input')
+      .type('12345678')
+      .blur();
+
+    // The helper text from Yup validation should be visible
+    cy.get('[data-test=routingNumber-input]') // fallback selector for the error element
+      .parent()
+      .find('p')
+      .should('be.visible')
+      .and('contain', 'Must contain a valid routing number');
+
+    // Submit button must still be disabled
+    cy.getBySel('bankaccount-submit').should('be.disabled');
+
+    // Fix the routing number and leave bank name empty (required)
+    cy.getBySel('bankaccount-routingNumber-input')
+      .clear()
+      .type('123456789')
+      .blur();
+
+    cy.getBySel('bankaccount-bankName-input')
+      .focus()
+      .blur();
+
+    // Bank name error should appear
+    cy.get('[data-test=bankaccount-bankName-input]')
+      .parent()
+      .find('p')
+      .should('be.visible')
+      .and('contain', 'Enter a bank name');
+
+    // Submit remains disabled
+    cy.getBySel('bankaccount-submit').should('be.disabled');
+  });
+
+  it('soft‑deletes a bank account and marks it as deleted', () => {
+    // Ensure at least one account exists
+    cy.getBySelLike('bankaccount-list-item-')
+      .first()
+      .as('firstItem');
+
+    // Click the delete button for the first item
+    cy.get('@firstItem')
+      .find('[data-test=bankaccount-delete]')
+      .click();
+
+    // Wait for the DELETE request
+    cy.wait('@deleteBankAccount')
+      .its('status')
+      .should('eq', 200);
+
+    // Wait for the list to refresh
+    cy.wait('@fetchBankAccounts');
+
+    // The item should now display "(Deleted)" and no delete button
+    cy.get('@firstItem')
+      .should('contain', '(Deleted)')
+      .find('[data-test=bankaccount-delete]')
+      .should('not.exist');
+  });
+
+  it('shows the empty state when the user has no bank accounts', () => {
+    // Remove every existing bank account
+    deleteAllBankAccounts();
+
+    // After all deletions the service refetches – wait for it
+    cy.wait('@fetchBankAccounts');
+
+    // The EmptyList component should be visible
+    cy.getBySel('empty-list-header')
+      .should('be.visible')
+      .and('contain', 'No Bank Accounts');
+
+    // No list should be rendered
+    cy.getBySel('bankaccount-list').should('not.exist');
+  });
+});
+```

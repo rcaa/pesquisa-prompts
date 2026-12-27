@@ -1,0 +1,547 @@
+{
+  "mode": "suite",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-23T12:41:03.164Z",
+  "specsCount": 7,
+  "specs": [
+    {
+      "specFile": "auth.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 3,
+        "testsDeclared": 4,
+        "testsTotal": 4,
+        "testsPassed": 1,
+        "testsFailed": 3,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 3,
+        "failureBreakdown": {
+          "other_runtime_error": 2,
+          "timeout_or_selector_not_found": 1
+        },
+        "testDetails": [
+          {
+            "title": "Authentication should allow a user to sign up, sign in, and sign out",
+            "passed": true,
+            "durationMs": 3605,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication should log in with seeded user credentials and log out",
+            "passed": false,
+            "durationMs": 115,
+            "category": "other_runtime_error",
+            "errorMessage": "A fixture file could not be found at any of the following paths:\n\n> cypress/fixtures/users\n> cypress/fixtures/users{{extension}}\n\nCypress looked for these file extensions at the provided path:\n\n> .json, .js, .coffee, .html, .txt, .csv, .png, .jpg, .jpeg, .gif, .tif, .tiff, .zip\n\nProvide a path to an existing fixture file."
+          },
+          {
+            "title": "Authentication should display validation errors on invalid sign-in attempt",
+            "passed": false,
+            "durationMs": 5027,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<div.MuiPaper-root.MuiAlert-root.MuiAlert-standardError.makeStyles-alertMessage-20.MuiPaper-elevation0>' to contain 'Incorrect username or password.'"
+          },
+          {
+            "title": "Authentication should validate required fields on the sign-in form",
+            "passed": false,
+            "durationMs": 363,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.clear()` failed because it requires a valid clearable element.\n\nThe element cleared was:\n\n  > `<div class=\"MuiFormControl-root MuiTextField-root MuiFormControl-marginNormal MuiFormControl-fullWidth\" data-test=\"signin-username\">...</div>`\n\nA clearable element matches one of the following selectors:\n  'a[href]'\n  'area[href]'\n  'input'\n  'select'\n  'textarea'\n  'button'\n  'iframe'\n  '[tabindex]'"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 1,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 695,
+          "skipped": 0,
+          "pct": 58.8
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 728,
+          "skipped": 0,
+          "pct": 57.01
+        },
+        "functions": {
+          "total": 395,
+          "covered": 140,
+          "skipped": 0,
+          "pct": 35.44
+        },
+        "branches": {
+          "total": 460,
+          "covered": 189,
+          "skipped": 0,
+          "pct": 41.09
+        }
+      }
+    },
+    {
+      "specFile": "bankaccounts.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 2,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 3,
+        "testsFailed": 2,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 2,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 1,
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Bank Accounts should display existing bank accounts for the logged-in user",
+            "passed": true,
+            "durationMs": 1336,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Bank Accounts should validate bank account form inputs and disable/enable submit button",
+            "passed": false,
+            "durationMs": 4754,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<button.MuiButtonBase-root.MuiButton-root.MuiButton-contained.makeStyles-submit-29.MuiButton-containedPrimary.MuiButton-fullWidth>' to be 'disabled'"
+          },
+          {
+            "title": "Bank Accounts should allow a user to create a new bank account",
+            "passed": true,
+            "durationMs": 1756,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Bank Accounts should allow a user to delete a bank account",
+            "passed": true,
+            "durationMs": 655,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Bank Accounts should display an empty state when the user has no bank accounts",
+            "passed": false,
+            "durationMs": 143,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.request()` failed on:\n\nhttp://localhost:3001/bankAccounts/RskoB7r4Bic\n\nThe response we received from your web server was:\n\n  > 401: Unauthorized\n\nThis was considered a failure because the status code was not `2xx` or `3xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n\n-----------------------------------------------------------\n\nThe request we s"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 3,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 724,
+          "skipped": 0,
+          "pct": 61.25
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 761,
+          "skipped": 0,
+          "pct": 59.59
+        },
+        "functions": {
+          "total": 395,
+          "covered": 154,
+          "skipped": 0,
+          "pct": 38.99
+        },
+        "branches": {
+          "total": 460,
+          "covered": 174,
+          "skipped": 0,
+          "pct": 37.83
+        }
+      }
+    },
+    {
+      "specFile": "new-transaction.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 3,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "New Transaction submits a payment transaction to a contact",
+            "passed": false,
+            "durationMs": 115,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.task('seed:database')` failed with the following error:\n\nThe task 'seed:database' was not handled in the plugins file. The following tasks are registered: percyHealthCheck, db:seed, filter:database, find:database, resetCoverage, combineCoverage, coverageReport\n\nFix this in your plugins file here:\n/opt/packt-rwa/cypress-realworld-app/cypress/plugins/index.ts\n\nhttps://on.cypress.io/api/task\n\nBec"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 429,
+          "skipped": 0,
+          "pct": 70.56
+        },
+        "statements": {
+          "total": 657,
+          "covered": 454,
+          "skipped": 0,
+          "pct": 69.1
+        },
+        "functions": {
+          "total": 161,
+          "covered": 80,
+          "skipped": 0,
+          "pct": 49.69
+        },
+        "branches": {
+          "total": 69,
+          "covered": 30,
+          "skipped": 0,
+          "pct": 43.48
+        }
+      }
+    },
+    {
+      "specFile": "notifications.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 3,
+        "testsDeclared": 3,
+        "testsTotal": 3,
+        "testsPassed": 0,
+        "testsFailed": 3,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 3,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 3
+        },
+        "testDetails": [
+          {
+            "title": "Notifications renders notifications and displays unread badge count in navigation",
+            "passed": false,
+            "durationMs": 991,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Notifications allows a user to dismiss a notification",
+            "passed": false,
+            "durationMs": 313,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Notifications displays empty notifications state when all notifications are read or none exist",
+            "passed": false,
+            "durationMs": 274,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 563,
+          "skipped": 0,
+          "pct": 47.63
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 590,
+          "skipped": 0,
+          "pct": 46.2
+        },
+        "functions": {
+          "total": 395,
+          "covered": 97,
+          "skipped": 0,
+          "pct": 24.56
+        },
+        "branches": {
+          "total": 460,
+          "covered": 56,
+          "skipped": 0,
+          "pct": 12.17
+        }
+      }
+    },
+    {
+      "specFile": "transaction-feeds.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction Feeds renders transaction feeds tabs and navigates between public, contacts, and personal feeds",
+            "passed": false,
+            "durationMs": 116,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.task('seed:database')` failed with the following error:\n\nThe task 'seed:database' was not handled in the plugins file. The following tasks are registered: percyHealthCheck, db:seed, filter:database, find:database, resetCoverage, combineCoverage, coverageReport\n\nFix this in your plugins file here:\n/opt/packt-rwa/cypress-realworld-app/cypress/plugins/index.ts\n\nhttps://on.cypress.io/api/task\n\nBec"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 429,
+          "skipped": 0,
+          "pct": 70.56
+        },
+        "statements": {
+          "total": 657,
+          "covered": 454,
+          "skipped": 0,
+          "pct": 69.1
+        },
+        "functions": {
+          "total": 161,
+          "covered": 80,
+          "skipped": 0,
+          "pct": 49.69
+        },
+        "branches": {
+          "total": 69,
+          "covered": 30,
+          "skipped": 0,
+          "pct": 43.48
+        }
+      }
+    },
+    {
+      "specFile": "transaction-view.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 4,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction View allows a user to view transaction details and like a transaction",
+            "passed": false,
+            "durationMs": 128,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "`cy.task('find:database')` failed with the following error:\n\nThe task 'find:database' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.\n\nThe task handler was:\n\nfunction (queryPayload) {\n            return queryDatabase(queryPayload, function (data, attrs) { return lodash_1.default.find(data.results, attrs); });\n "
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 429,
+          "skipped": 0,
+          "pct": 70.56
+        },
+        "statements": {
+          "total": 657,
+          "covered": 454,
+          "skipped": 0,
+          "pct": 69.1
+        },
+        "functions": {
+          "total": 161,
+          "covered": 80,
+          "skipped": 0,
+          "pct": 49.69
+        },
+        "branches": {
+          "total": 69,
+          "covered": 30,
+          "skipped": 0,
+          "pct": 43.48
+        }
+      }
+    },
+    {
+      "specFile": "user-settings.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 3,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "User Settings renders user settings form with current user profile data",
+            "passed": false,
+            "durationMs": 187,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.task('seed:database')` failed with the following error:\n\nThe task 'seed:database' was not handled in the plugins file. The following tasks are registered: percyHealthCheck, db:seed, filter:database, find:database, resetCoverage, combineCoverage, coverageReport\n\nFix this in your plugins file here:\n/opt/packt-rwa/cypress-realworld-app/cypress/plugins/index.ts\n\nhttps://on.cypress.io/api/task\n\nBec"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 608,
+          "covered": 429,
+          "skipped": 0,
+          "pct": 70.56
+        },
+        "statements": {
+          "total": 657,
+          "covered": 454,
+          "skipped": 0,
+          "pct": 69.1
+        },
+        "functions": {
+          "total": 161,
+          "covered": 80,
+          "skipped": 0,
+          "pct": 49.69
+        },
+        "branches": {
+          "total": 69,
+          "covered": 30,
+          "skipped": 0,
+          "pct": 43.48
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1186,
+      "covered": 772,
+      "skipped": 0,
+      "pct": 65.09
+    },
+    "statements": {
+      "total": 1273,
+      "covered": 816,
+      "skipped": 0,
+      "pct": 64.1
+    },
+    "functions": {
+      "total": 394,
+      "covered": 182,
+      "skipped": 0,
+      "pct": 46.19
+    },
+    "branches": {
+      "total": 454,
+      "covered": 236,
+      "skipped": 0,
+      "pct": 51.98
+    }
+  }
+}

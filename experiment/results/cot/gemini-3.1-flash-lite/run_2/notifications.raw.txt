@@ -1,0 +1,94 @@
+### Reasoning for Notifications Acceptance Test Suite
+
+1.  **Setup & Prerequisites**:
+    *   Use `cy.task("db:seed")` to ensure a clean state before tests.
+    *   Use `cy.loginByXstate` for authentication, as it is the standard pattern in this project.
+    *   The `notifications` feature relies on the `notificationsService` (XState) and the `/notifications` API route.
+
+2.  **Test Scenarios**:
+    *   **Badge Count**: Verify that the `nav-top-notifications-count` badge correctly reflects the number of unread notifications fetched from the API.
+    *   **Viewing Notifications**: Navigate to `/notifications` and verify that the list renders items using `notification-list-item-{id}` selectors.
+    *   **Dismissing Notifications**: Interact with the "Dismiss" button (`notification-mark-read-{id}`) and verify the UI updates (the item should be removed or the list should reflect the change).
+    *   **Empty State**: Verify that when no notifications exist, the `EmptyList` component is displayed.
+
+3.  **Selectors & Commands**:
+    *   Use `cy.getBySel` for data-test attributes.
+    *   Use `cy.getBySelLike` for dynamic IDs (e.g., `notification-list-item-`).
+    *   Leverage `cy.wait` on API routes if necessary, though XState services usually handle the data flow.
+
+4.  **Implementation Details**:
+    *   The test will seed the database, log in as a specific user, navigate to the notifications page, and perform assertions on the DOM elements.
+
+---
+
+### Cypress Test File: `cypress/tests/ui/notifications.spec.ts`
+
+```typescript
+describe("Notifications UI", () => {
+  beforeEach(() => {
+    cy.task("db:seed");
+    cy.loginByXstate("Katharina_Bernier");
+    cy.visit("/");
+  });
+
+  it("should display the correct number of unread notifications in the nav badge", () => {
+    // The badge count is derived from the notifications service
+    cy.getBySel("nav-top-notifications-count")
+      .should("be.visible")
+      .invoke("text")
+      .then((text) => {
+        const count = parseInt(text);
+        expect(count).to.be.greaterThan(0);
+      });
+  });
+
+  it("should navigate to notifications page and display list items", () => {
+    cy.getBySel("nav-top-notifications-link").click();
+    cy.location("pathname").should("equal", "/notifications");
+    
+    cy.getBySel("notifications-list").should("be.visible");
+    cy.getBySelLike("notification-list-item-").should("have.length.greaterThan", 0);
+  });
+
+  it("should dismiss a notification and update the UI", () => {
+    cy.getBySel("nav-top-notifications-link").click();
+    
+    // Get the first notification ID
+    cy.getBySelLike("notification-list-item-")
+      .first()
+      .invoke("attr", "data-test")
+      .then((dataTest) => {
+        const id = dataTest?.split("-").pop();
+        
+        // Dismiss the notification
+        cy.getBySel(`notification-mark-read-${id}`).click();
+        
+        // Verify it is removed from the list
+        cy.getBySel(`notification-list-item-${id}`).should("not.exist");
+      });
+  });
+
+  it("should show empty state when no notifications are present", () => {
+    // We use a user known to have no notifications or clear them
+    cy.logoutByXstate();
+    cy.loginByXstate("Edmond_Satterfield");
+    cy.visit("/notifications");
+    
+    cy.getBySel("notifications-list").should("not.exist");
+    cy.getBySel("empty-list-header").should("contain", "No Notifications");
+  });
+
+  it("should reflect notification types correctly", () => {
+    cy.getBySel("nav-top-notifications-link").click();
+    
+    // Verify that at least one notification has text indicating a type
+    // Based on NotificationListItem.tsx logic
+    cy.getBySelLike("notification-list-item-")
+      .first()
+      .should("contain.text", "commented")
+      .or("contain.text", "liked")
+      .or("contain.text", "requested")
+      .or("contain.text", "received");
+  });
+});
+```

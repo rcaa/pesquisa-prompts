@@ -1,0 +1,182 @@
+### Approach & Reasoning
+
+1. **Test Environment & Cypress Version**:
+   - The project uses Cypress `5.4.0` with `baseUrl: "http://localhost:3000"` and `apiUrl: "http://localhost:3001"`.
+   - Custom commands such as `cy.getBySel()`, `cy.login()`, and `cy.database()` are defined in `cypress/support/commands.ts`.
+   - Database operations use `cy.task("db:seed")` and `cy.database("find", "users")`.
+
+2. **Application Routes & Selectors Under Test**:
+   - **Sign In (`/signin`)**:
+     - Selectors: `signin-username`, `signin-password`, `signin-remember-me`, `signin-submit`, `signin-error`, helper texts `#username-helper-text`, `#password-helper-text`.
+   - **Sign Up (`/signup`)**:
+     - Selectors: `signup-first-name`, `signup-last-name`, `signup-username`, `signup-password`, `signup-confirmPassword`, `signup-submit`, helper texts (`#firstName-helper-text`, `#lastName-helper-text`, `#username-helper-text`, `#password-helper-text`, `#confirmPassword-helper-text`).
+   - **Onboarding Container**:
+     - Selectors: `user-onboarding-dialog`, `user-onboarding-dialog-title`, `user-onboarding-next`, `bankaccount-bankName-input`, `bankaccount-routingNumber-input`, `bankaccount-accountNumber-input`, `bankaccount-submit`.
+   - **Navigation & Logout**:
+     - Selectors: `sidenav-toggle` (for responsive/mobile screens), `sidenav-signout`.
+
+3. **Test Scenarios Covered**:
+   - **Unauthenticated Redirection**: Navigating to a protected route (e.g., `/`) redirects visitors to `/signin`.
+   - **Sign-in Redirection**: Valid authentication lands the user on `/`.
+   - **Session Persistence ("Remember Me")**: Logging in with "Remember me" checked keeps the session intact across page reloads.
+   - **End-to-End Visitor Workflow**: Visitor signs up, completes authentication, progresses through the three-step onboarding modal (including bank account creation), and successfully logs out.
+   - **Validation & Error Handling**:
+     - Sign-up form validation (required fields, password minimum length, confirmation mismatch).
+     - Sign-in form validation (required fields, password minimum length) and invalid credentials error alert.
+
+---
+
+### Cypress Acceptance Test Suite (`cypress/tests/ui/auth.spec.ts`)
+
+```typescript
+import { isMobile } from "../../support/utils";
+
+describe("User Sign-up and Login", function () {
+  const defaultPassword = Cypress.env("defaultPassword") || "s3cret";
+
+  beforeEach(function () {
+    cy.task("db:seed");
+  });
+
+  it("should redirect unauthenticated user to signin page", function () {
+    cy.visit("/");
+    cy.location("pathname").should("equal", "/signin");
+  });
+
+  it("should redirect to the home page after login", function () {
+    cy.database("find", "users").then((user: any) => {
+      cy.login(user.username, defaultPassword);
+      cy.location("pathname").should("equal", "/");
+    });
+  });
+
+  it("should remember a user", function () {
+    cy.database("find", "users").then((user: any) => {
+      cy.login(user.username, defaultPassword, true);
+      cy.reload();
+      cy.location("pathname").should("equal", "/");
+    });
+  });
+
+  it("should allow a visitor to sign-up, login, and logout", function () {
+    const timestamp = Date.now();
+    const newUser = {
+      firstName: "Alex",
+      lastName: "Morgan",
+      username: `alex_morgan_${timestamp}`,
+      password: "password123",
+    };
+
+    cy.server();
+    cy.route("POST", "/users").as("signupUser");
+    cy.route("POST", "/login").as("loginUser");
+
+    // 1. Visitor Sign Up
+    cy.visit("/signup");
+    cy.getBySel("signup-first-name").type(newUser.firstName);
+    cy.getBySel("signup-last-name").type(newUser.lastName);
+    cy.getBySel("signup-username").type(newUser.username);
+    cy.getBySel("signup-password").type(newUser.password);
+    cy.getBySel("signup-confirmPassword").type(newUser.password);
+    cy.getBySel("signup-submit").should("not.be.disabled").click();
+
+    cy.wait("@signupUser");
+    cy.location("pathname").should("equal", "/signin");
+
+    // 2. Visitor Sign In
+    cy.getBySel("signin-username").type(newUser.username);
+    cy.getBySel("signin-password").type(newUser.password);
+    cy.getBySel("signin-submit").click();
+
+    cy.wait("@loginUser");
+
+    // 3. Complete User Onboarding
+    cy.getBySel("user-onboarding-dialog").should("be.visible");
+    cy.getBySel("user-onboarding-dialog-title").should(
+      "contain",
+      "Get Started with Real World App"
+    );
+    cy.getBySel("user-onboarding-next").click();
+
+    // Step 2: Create Bank Account
+    cy.getBySel("user-onboarding-dialog-title").should("contain", "Create Bank Account");
+    cy.getBySel("bankaccount-bankName-input").type("First National Bank");
+    cy.getBySel("bankaccount-routingNumber-input").type("987654321");
+    cy.getBySel("bankaccount-accountNumber-input").type("123456789");
+    cy.getBySel("bankaccount-submit").click();
+
+    // Step 3: Finished
+    cy.getBySel("user-onboarding-dialog-title").should("contain", "Finished");
+    cy.getBySel("user-onboarding-next").click();
+    cy.getBySel("user-onboarding-dialog").should("not.exist");
+
+    // 4. Log Out
+    if (isMobile()) {
+      cy.getBySel("sidenav-toggle").click();
+    }
+    cy.getBySel("sidenav-signout").click();
+    cy.location("pathname").should("equal", "/signin");
+  });
+
+  it("should display signup errors", function () {
+    cy.visit("/signup");
+
+    // First name required
+    cy.getBySel("signup-first-name").type("a").clear().blur();
+    cy.get("#firstName-helper-text").should("be.visible").and("contain", "First Name is required");
+
+    // Last name required
+    cy.getBySel("signup-last-name").type("a").clear().blur();
+    cy.get("#lastName-helper-text").should("be.visible").and("contain", "Last Name is required");
+
+    // Username required
+    cy.getBySel("signup-username").type("a").clear().blur();
+    cy.get("#username-helper-text").should("be.visible").and("contain", "Username is required");
+
+    // Password minimum length validation
+    cy.getBySel("signup-password").type("abc").blur();
+    cy.get("#password-helper-text")
+      .should("be.visible")
+      .and("contain", "Password must contain at least 4 characters");
+
+    // Confirm password mismatch
+    cy.getBySel("signup-password").clear().type("password123");
+    cy.getBySel("signup-confirmPassword").type("password456").blur();
+    cy.get("#confirmPassword-helper-text")
+      .should("be.visible")
+      .and("contain", "Password does not match");
+
+    // Submit button remains disabled when form is invalid
+    cy.getBySel("signup-submit").should("be.disabled");
+  });
+
+  it("should display login errors", function () {
+    cy.visit("/signin");
+
+    // Username required
+    cy.getBySel("signin-username").type("a").clear().blur();
+    cy.get("#username-helper-text").should("be.visible").and("contain", "Username is required");
+
+    // Password required
+    cy.getBySel("signin-password").type("a").clear().blur();
+    cy.get("#password-helper-text").should("be.visible").and("contain", "Enter your password");
+
+    // Password minimum length validation
+    cy.getBySel("signin-password").type("abc").blur();
+    cy.get("#password-helper-text")
+      .should("be.visible")
+      .and("contain", "Password must contain at least 4 characters");
+
+    cy.getBySel("signin-submit").should("be.disabled");
+
+    // Invalid credentials alert
+    cy.getBySel("signin-username").type("invalid_user_name");
+    cy.getBySel("signin-password").clear().type("invalid_password");
+    cy.getBySel("signin-submit").should("not.be.disabled").click();
+
+    cy.getBySel("signin-error")
+      .should("be.visible")
+      .and("contain", "Incorrect username or password.");
+  });
+});
+```

@@ -1,0 +1,117 @@
+=== MODEL REASONING ===
+We need to write a Cypress test file for transaction view. Use commands defined: login, loginByXstate, switchUser, createTransaction, nextTransactionFeedPage, pickDateRange, database, etc. Need to test viewing transaction details, liking, commenting, accepting/rejecting request.
+
+We need to seed DB before tests: cy.task('db:seed') maybe. In plugins, there is task "db:seed". Use cy.task('db:seed').
+
+We need to login as a user, navigate to transaction list, click a transaction to view details (maybe route /transactions/:id). Need to find selectors: data-test attributes in components: transaction-detail-header, transaction-item-${id}, transaction-like-count-${id}, transaction-like-button-${id}, transaction-accept-request-${id}, transaction-reject-request-${id}, transaction-comment-input-${id}, comment-list-item-${comment.id}. Also comment form uses data-test for input.
+
+We need to ensure that after liking, like count increments. The like button disabled if already liked (currentUserLikesTransaction). So we can test that clicking like increments count and button becomes disabled.
+
+Comment: after submitting comment, comment appears in list.
+
+Accept/reject request: need a transaction that is a pending request where receiver is current user. Use database to find such transaction or create one via createTransaction command with transactionType maybe "REQUEST". Need to see transaction model. Not provided, but we can assume transactionType "REQUEST". In createTransaction command, payload includes transactionType, sender, receiver, amount, description. So we can create a transaction where sender is other user, receiver is current user, and transactionType is "REQUEST". Then view details, accept, verify status changes maybe UI changes (maybe button disappears). Not sure UI after accept. Could check that accept/reject buttons no longer exist.
+
+We need to use cy.loginByXstate or cy.login. Use loginByXstate for speed.
+
+Test steps:
+
+beforeEach: cy.task('db:seed'); cy.loginByXstate('user1'); maybe default user from seed. Use env defaultPassword.
+
+Then navigate to transaction list page: maybe root "/" shows feed. Use cy.visit('/').
+
+Find a transaction item: use cy.getBySelLike('transaction-item').first().click() maybe transaction item is clickable? Not sure. In UI, transaction list items likely have data-test like transaction-item-<id>. So we can locate first transaction and click its link (maybe the whole item). Use cy.get('[data-test^=transaction-item-]').first().click().
+
+Then verify transaction detail header visible.
+
+Like test: capture initial like count, click like button, wait for network? Like route is POST /likes/:transactionId. Use cy.server() and route. In commands, they didn't stub like. We'll stub: cy.route('POST', '/likes/*').as('like'); Then click like button, wait @like, then verify count increased by 1.
+
+Comment test: type comment, submit (maybe pressing Enter or clicking button? In CommentForm, there is no submit button; Formik onSubmit triggers when form submitted. Probably pressing Enter triggers submit? The form may have a button inside but not shown. Could simulate pressing Enter key on input. Use cy.get(`[data-test=transaction-comment-input-${id}]`).type('Nice work{enter}'); Then wait for POST /comments/:transactionId. Stub route. Then verify comment appears in list: cy.contains('Nice work'). Should have data-test comment-list-item-<id>. Use cy.get(`[data-test^=comment-list-item-]`).contains('Nice work').
+
+Accept/reject test: create a request transaction where current user is receiver. Use cy.createTransaction with payload: transactionType: 'REQUEST', sender: otherUser, receiver: currentUser, amount: 10, description: 'Request test'. Need otherUser info: we can fetch from database: cy.database('find:database','users',{username:'user2'}). Then create transaction. Then navigate to its detail page (maybe after creation, UI updates). Could directly visit `/transactions/${transaction.id}`.
+
+Then verify accept/reject buttons visible. Click accept, stub PATCH /transactions/:id. Wait, then verify buttons disappear.
+
+Implement test file with three it blocks.
+
+Need to import types: /// <reference types="cypress" /> at top.
+
+Use cy.getBySel etc.
+
+Let's craft.
+
+Potential issues: route paths: backend like routes are '/likes/:transactionId', comment routes '/comments/:transactionId', transaction patch '/transactions/:transactionId'.
+
+In Cypress, baseUrl is http://localhost:3000, API calls go to http://localhost:3001 but UI uses relative paths.
+
+We'll stub with cy.route('POST', '/likes/*') etc.
+
+Now write code.
+
+
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Transaction View Acceptance Tests
+ *
+ * Covers:
+ *  - Viewing a transaction detail page
+ *  - Liking a transaction (like count increments and button disables)
+ *  - Adding a comment (comment appears in the list)
+ *  - Accepting / rejecting a pending payment request
+ *
+ * Uses the custom commands defined in `cypress/support/commands.ts`
+ * and the database task helpers for seeding and querying test data.
+ */
+
+describe('Transaction View', () => {
+  // Seed the DB once per spec run
+  before(() => {
+    cy.task('db:seed');
+  });
+
+  // Log in before each test case
+  beforeEach(() => {
+    // Use the XState login helper (default user from seed)
+    cy.loginByXstate('user1');
+    // Ensure we are on the home feed where transactions are listed
+    cy.visit('/');
+  });
+
+  /**
+   * Helper to open the first transaction in the feed.
+   * Returns the transaction id extracted from the data-test attribute.
+   */
+  const openFirstTransaction = (): Cypress.Chainable<string> => {
+    // Transaction items have data-test="transaction-item-<id>"
+    return cy
+      .get('[data-test^=transaction-item-]')
+      .first()
+      .invoke('attr', 'data-test')
+      .then((attr) => {
+        const id = attr?.replace('transaction-item-', '');
+        if (!id) {
+          throw new Error('Unable to extract transaction id from data-test attribute');
+        }
+        // Click the item to navigate to the detail view
+        cy.get(`[data-test=transaction-item-${id}]`).click();
+        return cy.wrap(id);
+      });
+  };
+
+  it('displays transaction details correctly', () => {
+    openFirstTransaction().then((transactionId) => {
+      // Header should be visible
+      cy.getBySel('transaction-detail-header')
+        .should('be.visible')
+        .and('contain', 'Transaction Detail');
+
+      // Verify the transaction container is rendered
+      cy.get(`[data-test=transaction-item-${transactionId}]`).should('be.visible');
+
+      // Basic fields – avatar group, title, description, amount
+      cy.get(`[data-test=transaction-item-${transactionId}]`).within(() => {
+        cy.get('img[alt="sender"]').should('exist');
+        cy.get('img[alt="receiver"]').

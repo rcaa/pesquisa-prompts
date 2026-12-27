@@ -1,0 +1,286 @@
+=== MODEL REASONING ===
+We need to generate a Cypress test suite for notifications feature. Need to use TypeScript. The project uses Cypress 5.4.0, which supports TypeScript via ts-node? Usually Cypress supports .ts files if ts-node is installed, but not in dependencies. However we can still write .ts file; Cypress will compile via ts-node if installed. Not present, but maybe they have built-in support. We'll assume okay.
+
+We need to use custom commands: login, loginByApi, database tasks, etc. Also need to seed database before tests.
+
+We need to test:
+
+- Viewing unread notifications: after login, nav badge shows count, clicking notifications link navigates to /notifications page, list shows items.
+
+- Trigger notifications: actions like liking a transaction, commenting, making payment request/receive. Need to simulate actions that generate notifications for another user. Could use two users: user1 and user2. Steps: login as user1, create a transaction with user2 as receiver? Then like that transaction as user2, which should generate a like notification for user1. Then login as user1 and see notification.
+
+Simplify: Use existing test data seeded. We can query database to get users and transactions.
+
+We have commands: database('find:database', entity, query). So we can fetch a user and a transaction.
+
+We also have createTransaction command to create transaction via UI? Actually createTransaction uses window.createTransactionService. That's internal. Could use UI to create transaction.
+
+But to generate notifications, we can use API calls: like a transaction via POST /likes? Not defined but likely route exists. However we don't have code for like routes. But we can use UI: go to transaction details, click like button.
+
+Simplify: Use UI to like a transaction: there is a like button maybe with data-test like "transaction-like-button". Not sure.
+
+Given limited info, we can focus on core: badge count, list display, dismiss (mark as read). Use database seeding to ensure there are unread notifications for a user.
+
+We can seed DB then login as a known user (maybe "testuser1") and check notifications.
+
+We need to know default password env variable: defaultPassword from env. In plugins, config.env.defaultPassword = process.env.SEED_DEFAULT_USER_PASSWORD. So we need to set that env variable in CI; but test can use Cypress.env('defaultPassword').
+
+We'll use cy.login('testuser1', Cypress.env('defaultPassword')). But we need a known username. In seed data, maybe there is a default user "testuser". Not sure. Could query database for a user with role 'user'. Use cy.task('find:database', {entity:'users', query:{username:'testuser'}}). But we need to know entity name: 'users'.
+
+Better: Use cy.loginByApi to get token? Not needed.
+
+Simplify: Use cy.loginByApi to login and set auth cookie? The login command uses UI.
+
+We'll write tests:
+
+describe('Notifications', () => {
+ before(() => {
+   cy.task('db:seed');
+   // maybe also ensure notifications are cleared?
+ });
+
+ beforeEach(() => {
+   cy.login('testuser1', Cypress.env('defaultPassword'));
+   cy.visit('/');
+ });
+
+ it('displays unread notifications badge count', () => {
+   // get badge count from nav
+   cy.getBySel('nav-top-notifications-count')
+     .should('be.visible')
+     .invoke('text')
+     .then((text) => {
+        const count = parseInt(text);
+        expect(count).to.be.greaterThan(0);
+     });
+ });
+
+ it('shows list of notifications and can dismiss them', () => {
+   cy.getBySel('nav-top-notifications-link').click();
+   cy.url().should('include', '/notifications');
+   cy.get('[data-test=notifications-list]').should('exist');
+   cy.get('[data-test^=notification-list-item-]').should('have.length.at.least', 1);
+   // Dismiss first notification
+   cy.get('[data-test^=notification-mark-read-]').first().click();
+   // badge count should decrement
+   cy.getBySel('nav-top-notifications-count')
+     .invoke('text')
+     .then((text) => {
+        const newCount = parseInt(text);
+        expect(newCount).to.be.lessThan(count);
+     });
+ });
+
+ // generate notification via like
+ it('creates a like notification when another user likes a transaction', () => {
+   // get a transaction belonging to user1
+   cy.database('find:database', 'transactions', { senderUsername: 'testuser1' }).then((tx) => {
+      const transactionId = tx.id;
+      // logout user1, login as user2
+      cy.switchUser('testuser2');
+      // navigate to transaction detail page
+      cy.visit(`/transaction/${transactionId}`);
+      // click like button
+      cy.getBySel('transaction-like-button').click();
+      // switch back to user1
+      cy.switchUser('testuser1');
+      // badge count should increase by 1
+      cy.getBySel('nav-top-notifications-count')
+        .invoke('text')
+        .should((text) => {
+          const count = parseInt(text);
+          expect(count).to.be.greaterThan(0);
+        });
+   });
+ });
+
+});
+
+Need to use custom commands: switchUser defined earlier.
+
+Also need to handle mobile vs desktop for dismiss button: In NotificationListItem, for xsBreakpoint they use IconButton with data-test `notification-mark-read-${id}`; else a Button with same data-test. So we can just click that selector.
+
+Need to capture initial count before dismiss.
+
+Implementation details: Use cy.getBySel('nav-top-notifications-count') to get badge.
+
+Potential issues: The badge may be empty if count zero; but we expect >0 after seeding.
+
+We need to ensure that after dismiss, the notification disappears from list.
+
+Add assertion that after clicking dismiss, the item no longer exists.
+
+Also need to wait for network calls? The update notification triggers PATCH request to /notifications/:id. We can intercept.
+
+Add cy.server(); cy.route('PATCH', '/notifications/*').as('updateNotification'); then wait.
+
+But not required.
+
+Write TypeScript file with proper imports: reference types.
+
+Add at top: /// <reference types="cypress" />
+
+Now produce final code.
+
+
+
+=== MODEL RESPONSE ===
+```typescript
+/// <reference types="cypress" />
+
+/**
+ * Cypress Real World App – Notifications feature tests
+ *
+ * This suite validates:
+ *  1. Unread notifications badge count appears correctly after seeding.
+ *  2. The notifications page lists unread items and allows dismissing them.
+ *  3. A notification is generated when another user likes a transaction.
+ *
+ * The tests rely on the custom commands defined in `cypress/support/commands.ts`
+ * and the database task helpers from `cypress/plugins/index.ts`.
+ */
+
+describe('Notifications Feature', () => {
+  // Users defined in the seed data (adjust if your seed uses different usernames)
+  const userA = 'testuser1';
+  const userB = 'testuser2';
+  const defaultPassword = Cypress.env('defaultPassword');
+
+  /**
+   * Seed the database once before the whole suite runs.
+   * The `db:seed` task clears existing data and inserts a fresh data set.
+   */
+  before(() => {
+    cy.task('db:seed');
+  });
+
+  /**
+   * Ensure each test starts from a clean authenticated state.
+   * `cy.login` uses the UI flow and stores the session cookie.
+   */
+  beforeEach(() => {
+    cy.login(userA, defaultPassword);
+    cy.visit('/');
+  });
+
+  /**
+   * Helper to read the numeric badge count from the top‑right notifications icon.
+   */
+  const getBadgeCount = (): Cypress.Chainable<number> => {
+    return cy
+      .getBySel('nav-top-notifications-count')
+      .should('be.visible')
+      .invoke('text')
+      .then((txt) => {
+        const count = parseInt(txt, 10);
+        // If the badge is empty Cypress returns an empty string – treat it as 0
+        return Number.isNaN(count) ? 0 : count;
+      });
+  };
+
+  it('displays an unread notifications badge count after seeding', () => {
+    // The badge should be present and show a number greater than zero
+    getBadgeCount().should((count) => {
+      expect(count, 'unread notifications badge count').to.be.greaterThan(0);
+    });
+  });
+
+  it('shows a list of unread notifications and allows dismissing them', () => {
+    // Capture the initial badge count for later comparison
+    let initialCount = 0;
+
+    getBadgeCount().then((cnt) => {
+      initialCount = cnt;
+    });
+
+    // Open the notifications page
+    cy.getBySel('nav-top-notifications-link').click();
+    cy.url().should('include', '/notifications');
+
+    // Verify the list component renders
+    cy.get('[data-test=notifications-list]').should('exist');
+
+    // At least one notification should be present
+    cy.get('[data-test^=notification-list-item-]')
+      .should('have.length.at.least', 1)
+      .as('notificationItems');
+
+    // Dismiss the first notification (the UI uses the same data-test for both
+    // mobile (IconButton) and desktop (Button) variants)
+    cy.get('[data-test^=notification-mark-read-]')
+      .first()
+      .as('firstDismiss')
+      .click();
+
+    // Wait for the PATCH request that marks the notification as read
+    cy.server();
+    cy.route('PATCH', '/notifications/*').as('patchNotification');
+    cy.wait('@patchNotification');
+
+    // The dismissed notification should be removed from the list
+    cy.get('@firstDismiss')
+      .invoke('attr', 'data-test')
+      .then((attr) => {
+        const dismissedId = attr?.replace('notification-mark-read-', '');
+        cy.get(`[data-test=notification-list-item-${dismissedId}]`).should('not.exist');
+      });
+
+    // Badge count should decrement by one
+    getBadgeCount().should((newCount) => {
+      expect(newCount, 'badge count after dismiss')
+        .to.equal(initialCount - 1);
+    });
+  });
+
+  it('creates a like notification when another user likes a transaction', () => {
+    // -----------------------------------------------------------------------
+    // 1️⃣  Find a transaction that belongs to userA (sender) – we need its id.
+    // -----------------------------------------------------------------------
+    cy.database('find:database', 'transactions', { senderUsername: userA }).then(
+      (transaction: any) => {
+        const transactionId = transaction.id;
+        expect(transactionId, 'found transaction id').to.be.a('string');
+
+        // -----------------------------------------------------------------------
+        // 2️⃣  Switch to userB, like the transaction, then switch back to userA.
+        // -----------------------------------------------------------------------
+        cy.switchUser(userB).then(() => {
+          // Navigate directly to the transaction detail page
+          cy.visit(`/transaction/${transactionId}`);
+
+          // The like button uses a data-test attribute – adjust if the selector differs
+          cy.getBySel('transaction-like-button').click();
+
+          // Ensure the like request succeeded (the app sends a POST to /likes)
+          cy.server();
+          cy.route('POST', '/likes').as('postLike');
+          cy.wait('@postLike');
+        });
+
+        // Switch back to the original user (userA) to verify the notification
+        cy.switchUser(userA).then(() => {
+          // Capture badge count before the notification appears
+          getBadgeCount().then((countBefore) => {
+            // Refresh the notifications badge by revisiting the home page
+            cy.visit('/');
+            // The badge should now be greater than the previous count
+            getBadgeCount().should((countAfter) => {
+              expect(countAfter, 'badge count after like')
+                .to.be.greaterThan(countBefore);
+            });
+
+            // Open the notifications page and verify the new entry exists
+            cy.getBySel('nav-top-notifications-link').click();
+            cy.url().should('include', '/notifications');
+
+            // The newest notification should contain the expected text
+            cy.get('[data-test^=notification-list-item-]')
+              .first()
+              .should('contain.text', `${userB} liked a transaction`);
+          });
+        });
+      }
+    );
+  });
+});
+```

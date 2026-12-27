@@ -1,0 +1,56 @@
+{
+  "strategy": "cot",
+  "model_slug": "gemini-3.1-flash-lite",
+  "model_display_name": "Gemini 3.1 Flash Lite",
+  "model_architecture": "Proprietary (lightweight Flash, gen 3.1)",
+  "provider": "gemini",
+  "api_model_requested": "gemini-3.1-flash-lite",
+  "spec_id": "auth",
+  "spec_filename": "auth.spec.ts",
+  "run": 3,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 8192,
+    "reasoning_effort": null,
+    "seed": null
+  },
+  "context_mode": "compact",
+  "context_file": "experiment/contexts/auth.txt",
+  "context_chars": 24033,
+  "context_sha256": "42018128d2c898810573d3fcf9d1a574d96624caf6eece39da0f0a09c09e2aea",
+  "prompt_sha256": "267d9f54154af615d9d9c7f6ad6a78c26eea1fb4535398eb867a496217d8de68",
+  "status": "ok",
+  "generation": {
+    "provider": "gemini",
+    "api_model_requested": "gemini-3.1-flash-lite",
+    "api_model_resolved": "gemini-3.1-flash-lite",
+    "system_fingerprint": null,
+    "finish_reason": "FinishReason.STOP",
+    "prompt_tokens": 7634,
+    "completion_tokens": 1041,
+    "reasoning_tokens": null,
+    "total_tokens": 8675,
+    "latency_seconds": 5.238,
+    "timestamp_utc": "2026-12-23T11:32:51.219452+00:00",
+    "sdk_version": "3.12.0",
+    "has_reasoning_text": false
+  },
+  "extraction": {
+    "had_code_fence": true,
+    "unclosed_fence": false,
+    "code_block_count": 1,
+    "it_count": 6,
+    "describe_count": 1,
+    "cy_intercept_count": 0,
+    "cy_server_route_count": 0,
+    "async_await_count": 0,
+    "imports": [],
+    "code_chars": 2412,
+    "code_lines": 75
+  },
+  "artifacts": {
+    "raw_file": "cot/gemini-3.1-flash-lite/run_3/auth.raw.txt",
+    "spec_file": "cot/gemini-3.1-flash-lite/run_3/auth.spec.ts"
+  }
+}

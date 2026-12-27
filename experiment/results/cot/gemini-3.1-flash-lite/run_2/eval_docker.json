@@ -1,0 +1,633 @@
+{
+  "mode": "suite",
+  "disableRetries": true,
+  "timestampUtc": "2026-12-23T12:36:26.106Z",
+  "specsCount": 7,
+  "specs": [
+    {
+      "specFile": "auth.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 2,
+        "testsDeclared": 6,
+        "testsTotal": 6,
+        "testsPassed": 4,
+        "testsFailed": 2,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 2,
+        "failureBreakdown": {
+          "timeout_or_selector_not_found": 1,
+          "other_runtime_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Authentication should allow a user to sign up and complete onboarding",
+            "passed": false,
+            "durationMs": 6111,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=user-onboarding-dialog]`, but never found it."
+          },
+          {
+            "title": "Authentication should allow a user to sign in and redirect to the dashboard",
+            "passed": true,
+            "durationMs": 1006,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication should show error message for invalid credentials",
+            "passed": true,
+            "durationMs": 843,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication should validate form fields on sign up",
+            "passed": false,
+            "durationMs": 462,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.clear()` failed because it requires a valid clearable element.\n\nThe element cleared was:\n\n  > `<div class=\"MuiFormControl-root MuiTextField-root MuiFormControl-marginNormal MuiFormControl-fullWidth\" data-test=\"signup-password\">...</div>`\n\nA clearable element matches one of the following selectors:\n  'a[href]'\n  'area[href]'\n  'input'\n  'select'\n  'textarea'\n  'button'\n  'iframe'\n  '[tabindex]'"
+          },
+          {
+            "title": "Authentication should persist session on page reload",
+            "passed": true,
+            "durationMs": 904,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Authentication should allow a user to sign out",
+            "passed": true,
+            "durationMs": 609,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 4,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 721,
+          "skipped": 0,
+          "pct": 61
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 762,
+          "skipped": 0,
+          "pct": 59.67
+        },
+        "functions": {
+          "total": 395,
+          "covered": 159,
+          "skipped": 0,
+          "pct": 40.25
+        },
+        "branches": {
+          "total": 460,
+          "covered": 201,
+          "skipped": 0,
+          "pct": 43.7
+        }
+      }
+    },
+    {
+      "specFile": "bankaccounts.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 5,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "Bank Accounts should display a list of bank accounts",
+            "passed": false,
+            "durationMs": 911,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 549,
+          "skipped": 0,
+          "pct": 46.45
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 574,
+          "skipped": 0,
+          "pct": 44.95
+        },
+        "functions": {
+          "total": 395,
+          "covered": 90,
+          "skipped": 0,
+          "pct": 22.78
+        },
+        "branches": {
+          "total": 460,
+          "covered": 54,
+          "skipped": 0,
+          "pct": 11.74
+        }
+      }
+    },
+    {
+      "specFile": "new-transaction.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 4,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 1,
+        "testsFailed": 4,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 4,
+        "failureBreakdown": {
+          "other_runtime_error": 4
+        },
+        "testDetails": [
+          {
+            "title": "New Transaction should search for a user and navigate to the payment step",
+            "passed": true,
+            "durationMs": 2019,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "New Transaction should validate the transaction form and disable submit buttons",
+            "passed": false,
+            "durationMs": 894,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.click()` can only be called on a single element. Your subject contained 4 elements. Pass `{ multiple: true }` if you want to serially click each element.\n\nhttps://on.cypress.io/click"
+          },
+          {
+            "title": "New Transaction should submit a payment transaction",
+            "passed": false,
+            "durationMs": 909,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.click()` can only be called on a single element. Your subject contained 4 elements. Pass `{ multiple: true }` if you want to serially click each element.\n\nhttps://on.cypress.io/click"
+          },
+          {
+            "title": "New Transaction should submit a request transaction",
+            "passed": false,
+            "durationMs": 925,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.click()` can only be called on a single element. Your subject contained 4 elements. Pass `{ multiple: true }` if you want to serially click each element.\n\nhttps://on.cypress.io/click"
+          },
+          {
+            "title": "New Transaction should allow creating another transaction after completion",
+            "passed": false,
+            "durationMs": 1110,
+            "category": "other_runtime_error",
+            "errorMessage": "`cy.click()` can only be called on a single element. Your subject contained 4 elements. Pass `{ multiple: true }` if you want to serially click each element.\n\nhttps://on.cypress.io/click"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 1,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 753,
+          "skipped": 0,
+          "pct": 63.71
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 796,
+          "skipped": 0,
+          "pct": 62.33
+        },
+        "functions": {
+          "total": 395,
+          "covered": 173,
+          "skipped": 0,
+          "pct": 43.8
+        },
+        "branches": {
+          "total": 460,
+          "covered": 187,
+          "skipped": 0,
+          "pct": 40.65
+        }
+      }
+    },
+    {
+      "specFile": "notifications.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 4,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 1,
+        "testsFailed": 4,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 4,
+        "failureBreakdown": {
+          "assertion_failure": 1,
+          "timeout_or_selector_not_found": 1,
+          "runtime_type_or_api_error": 2
+        },
+        "testDetails": [
+          {
+            "title": "Notifications UI should display the correct number of unread notifications in the nav badge",
+            "passed": false,
+            "durationMs": 1667,
+            "category": "assertion_failure",
+            "errorMessage": "expected 0 to be above 0"
+          },
+          {
+            "title": "Notifications UI should navigate to notifications page and display list items",
+            "passed": true,
+            "durationMs": 628,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Notifications UI should dismiss a notification and update the UI",
+            "passed": false,
+            "durationMs": 4878,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: Expected to find element: `[data-test=notification-mark-read-uI5fQUF]`, but never found it."
+          },
+          {
+            "title": "Notifications UI should show empty state when no notifications are present",
+            "passed": false,
+            "durationMs": 874,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Notifications UI should reflect notification types correctly",
+            "passed": false,
+            "durationMs": 755,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "cy.getBySelLike(...).first(...).should(...).or is not a function"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 1,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 742,
+          "skipped": 0,
+          "pct": 62.77
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 782,
+          "skipped": 0,
+          "pct": 61.24
+        },
+        "functions": {
+          "total": 395,
+          "covered": 159,
+          "skipped": 0,
+          "pct": 40.25
+        },
+        "branches": {
+          "total": 460,
+          "covered": 172,
+          "skipped": 0,
+          "pct": 37.39
+        }
+      }
+    },
+    {
+      "specFile": "transaction-feeds.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 2,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 3,
+        "testsFailed": 2,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 2,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1,
+          "timeout_or_selector_not_found": 1
+        },
+        "testDetails": [
+          {
+            "title": "Transaction Feeds should navigate between public, contacts, and personal transaction feeds",
+            "passed": true,
+            "durationMs": 1803,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feeds should paginate through the transaction feed",
+            "passed": false,
+            "durationMs": 654,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "Cannot read property 'send' of undefined"
+          },
+          {
+            "title": "Transaction Feeds should filter transactions by amount range",
+            "passed": false,
+            "durationMs": 4694,
+            "category": "timeout_or_selector_not_found",
+            "errorMessage": "Timed out retrying: expected '<div.MuiButtonBase-root.MuiChip-root.MuiChip-colorPrimary.MuiChip-clickableColorPrimary.MuiChip-deletableColorPrimary.MuiChip-outlined.MuiChip-outlinedPrimary.MuiChip-clickable.MuiChip-deletable>' to contain 'Amount: $1.00 - $5.00'"
+          },
+          {
+            "title": "Transaction Feeds should filter transactions by date range",
+            "passed": true,
+            "durationMs": 1113,
+            "category": "passed",
+            "errorMessage": null
+          },
+          {
+            "title": "Transaction Feeds should display transaction details when clicking on an item",
+            "passed": true,
+            "durationMs": 575,
+            "category": "passed",
+            "errorMessage": null
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 3,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 798,
+          "skipped": 0,
+          "pct": 67.51
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 848,
+          "skipped": 0,
+          "pct": 66.41
+        },
+        "functions": {
+          "total": 395,
+          "covered": 197,
+          "skipped": 0,
+          "pct": 49.87
+        },
+        "branches": {
+          "total": 460,
+          "covered": 197,
+          "skipped": 0,
+          "pct": 42.83
+        }
+      }
+    },
+    {
+      "specFile": "transaction-view.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 5,
+        "testsDeclared": 5,
+        "testsTotal": 5,
+        "testsPassed": 0,
+        "testsFailed": 5,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 5,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 5
+        },
+        "testDetails": [
+          {
+            "title": "Transaction View should display transaction details and allow user interaction",
+            "passed": false,
+            "durationMs": 967,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction View should allow a user to like a transaction",
+            "passed": false,
+            "durationMs": 294,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction View should allow a user to comment on a transaction",
+            "passed": false,
+            "durationMs": 311,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction View should allow a user to accept a payment request",
+            "passed": false,
+            "durationMs": 289,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          },
+          {
+            "title": "Transaction View should allow a user to reject a payment request",
+            "passed": false,
+            "durationMs": 269,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 589,
+          "skipped": 0,
+          "pct": 49.83
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 625,
+          "skipped": 0,
+          "pct": 48.94
+        },
+        "functions": {
+          "total": 395,
+          "covered": 116,
+          "skipped": 0,
+          "pct": 29.37
+        },
+        "branches": {
+          "total": 460,
+          "covered": 70,
+          "skipped": 0,
+          "pct": 15.22
+        }
+      }
+    },
+    {
+      "specFile": "user-settings.spec.ts",
+      "level1_syntactic": {
+        "passed": true,
+        "errorCount": 0,
+        "errors": []
+      },
+      "level2_compilation": {
+        "passed": true,
+        "unresolvedImports": []
+      },
+      "level3_execution": {
+        "executed": true,
+        "exitCode": 1,
+        "testsDeclared": 3,
+        "testsTotal": 1,
+        "testsPassed": 0,
+        "testsFailed": 1,
+        "versionMismatchFailures": 0,
+        "genuineFailures": 1,
+        "failureBreakdown": {
+          "runtime_type_or_api_error": 1
+        },
+        "testDetails": [
+          {
+            "title": "User Settings should render the user settings form with current user data",
+            "passed": false,
+            "durationMs": 1008,
+            "category": "runtime_type_or_api_error",
+            "errorMessage": "The following error originated from your application code, not from Cypress.\n\n  > Cannot read property 'id' of undefined\n\nWhen Cypress detects uncaught errors originating from your application it will automatically fail the current test.\n\nThis behavior is configurable, and you can choose to turn this off by listening to the `uncaught:exception` event.\n\nhttps://on.cypress.io/uncaught-exception-from"
+          }
+        ]
+      },
+      "level4_logical": {
+        "testsLogicallyValidHeuristic": 0,
+        "trivialPassingTests": 0
+      },
+      "specCoverage": {
+        "lines": {
+          "total": 1182,
+          "covered": 589,
+          "skipped": 0,
+          "pct": 49.83
+        },
+        "statements": {
+          "total": 1277,
+          "covered": 625,
+          "skipped": 0,
+          "pct": 48.94
+        },
+        "functions": {
+          "total": 395,
+          "covered": 116,
+          "skipped": 0,
+          "pct": 29.37
+        },
+        "branches": {
+          "total": 460,
+          "covered": 70,
+          "skipped": 0,
+          "pct": 15.22
+        }
+      }
+    }
+  ],
+  "suiteCoverage": {
+    "lines": {
+      "total": 1182,
+      "covered": 901,
+      "skipped": 0,
+      "pct": 76.23
+    },
+    "statements": {
+      "total": 1277,
+      "covered": 960,
+      "skipped": 0,
+      "pct": 75.18
+    },
+    "functions": {
+      "total": 395,
+      "covered": 244,
+      "skipped": 0,
+      "pct": 61.77
+    },
+    "branches": {
+      "total": 460,
+      "covered": 289,
+      "skipped": 0,
+      "pct": 62.83
+    }
+  }
+}
